@@ -1,0 +1,38 @@
+# Neo4j for Dry run: the "production" graph an agent's write would reach.
+# Ports are bound to 127.0.0.1 only; the password is a local demo value (see .env.example).
+name: dryrun
+
+x-neo4j-image: &neo4j-image neo4j:2026.10.2-community
+
+services:
+  neo4j:
+    image: *neo4j-image
+    container_name: dryrun-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-dryrun-local-demo}
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512M
+    ports:
+      - "127.0.0.1:7484:7474"   # HTTP + Query API (what relate pull/push call)
+      - "127.0.0.1:7697:7687"   # Bolt
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 10s
+      retries: 60
+      start_period: 10s
+
+  # Loads the Relate docs graph once (skips when the database already holds nodes), then prints Neo4j's counts.
+  seed:
+    image: *neo4j-image
+    container_name: dryrun-seed
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    environment:
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-dryrun-local-demo}
+    volumes:
+      - ./data/docs-graph.seed.cypher:/seed/docs-graph.seed.cypher:ro
+      - ./scripts/seed.sh:/seed/seed.sh:ro
+    entrypoint: ["/bin/bash", "/seed/seed.sh"]
+    restart: "no"
