@@ -25,15 +25,18 @@ def _say(s: str = "") -> None:
 def _wait_for_seed(env_file: Path, timeout: float = 240) -> tuple[int, int]:
     from dryrun.neo4j_http import Neo4j, read_env
 
-    t0, last = time.time(), (0, 0)
+    t0, last, same = time.time(), (-1, -1), 0
     while time.time() - t0 < timeout:
         try:
             with Neo4j(read_env(env_file), timeout=5) as db:
-                last = (int(db.query("MATCH (n) RETURN count(n)").scalar()),
-                        int(db.query("MATCH ()-[r]->() RETURN count(r)").scalar()))
-                n_con = len(db.query("SHOW CONSTRAINTS YIELD name RETURN name").values)
-            if last[0] >= SEED_NODES and n_con >= 11:
-                return last
+                cur = (int(db.query("MATCH (n) RETURN count(n)").scalar()),
+                       int(db.query("MATCH ()-[r]->() RETURN count(r)").scalar()))
+            if cur == (SEED_NODES, SEED_RELS):
+                return cur
+            same = same + 1 if cur == last and cur[0] > 0 else 0
+            last = cur
+            if same >= 4:  # stable for ~12 s but not the seed: a finished seed plus an earlier push
+                return cur
         except Exception:  # noqa: BLE001 - not up yet
             pass
         time.sleep(3)
