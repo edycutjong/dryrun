@@ -1,3 +1,4 @@
+# Adapted from edycutjong/witness@8ad2141:.gitignore (Apache-2.0, same author)
 .env
 .env.*
 !.env.example

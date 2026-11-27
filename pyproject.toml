@@ -1,3 +1,4 @@
+# Adapted from edycutjong/witness@8ad2141:pyproject.toml (Apache-2.0, same author)
 [project]
 name = "dryrun"
 version = "0.1.0"

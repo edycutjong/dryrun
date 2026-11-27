@@ -3,7 +3,8 @@ Copyright 2026 Edy Cu
 
 This product includes files adapted from Witness (https://github.com/edycutjong/witness,
 commit 8ad2141), Copyright 2026 Edy Cu, published under the Apache License 2.0.
-Each adapted file names its origin in its first comment line. See docs/DISCLOSURE.md.
+Adapted files name their origin in their first comment line (LICENSE is the verbatim
+Apache-2.0 text). See docs/DISCLOSURE.md.
 
 data/docs-graph.cypher is the Relate documentation graph, published by the Relate project
 (https://relatedb.ai/docs/graph.cypher). The Relate project is licensed under the Apache
