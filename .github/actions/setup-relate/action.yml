@@ -1,0 +1,43 @@
+# Adapted from edycutjong/witness@8ad2141:.github/actions/setup-relate/action.yml (Apache-2.0, same author)
+name: Install the Relate CLI
+description: Pinned, signature-checked install of the Relate CLI (steps of the Relate CI guide).
+inputs:
+  version:
+    description: Relate CLI version
+    default: '1.4.0'
+runs:
+  using: composite
+  steps:
+    - name: Restore the relate download
+      id: relate-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: relate-download
+        key: relate-${{ inputs.version }}-relate-linux-amd64
+
+    - name: Download relate
+      if: steps.relate-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        RELATE_VERSION: ${{ inputs.version }}   # passed through env, never interpolated into the script
+      run: |
+        mkdir -p relate-download && cd relate-download
+        BASE="https://github.com/relatedb/relate/releases/download/v${RELATE_VERSION}"
+        curl -sSfLO "$BASE/relate-linux-amd64"
+        curl -sSfLO "$BASE/SHA256SUMS"
+        curl -sSfLO "$BASE/SHA256SUMS.sig"
+
+    - name: Verify and install relate
+      shell: bash
+      working-directory: relate-download
+      env:
+        RELATE_VERSION: ${{ inputs.version }}
+      run: |
+        SIGNER=relate-release
+        echo "$SIGNER ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHgv/GHY5mtv/HopH/J/T7KrTT7eOVFEG2ueT4iRKwbK $SIGNER" > allowed_signers
+        ssh-keygen -Y verify -f allowed_signers -I "$SIGNER" -n "$SIGNER" -s SHA256SUMS.sig < SHA256SUMS
+        test "$(head -n 1 SHA256SUMS)" = "# $SIGNER-version: v${RELATE_VERSION}"
+        grep '  relate-linux-amd64$' SHA256SUMS | sha256sum -c -
+        mkdir -p "$HOME/.local/bin"
+        install -m 0755 relate-linux-amd64 "$HOME/.local/bin/relate"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"

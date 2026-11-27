@@ -1,0 +1,77 @@
+# Adapted from edycutjong/witness@8ad2141:.github/workflows/ci.yml (Apache-2.0, same author)
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'   # Relate telemetry is on by default
+
+jobs:
+  quality:
+    name: "Quality · ruff, mypy, unit tests (real Relate)"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Lint (ruff)
+        run: uv run ruff check --output-format=github .
+      - name: Typecheck (mypy)
+        run: uv run mypy src --ignore-missing-imports
+      - name: Tests (Neo4j tests skip with a printed reason here; the round-trip job runs them)
+        run: uv run pytest -rs
+
+  roundtrip:
+    name: "Round trip · Docker Neo4j, relate pull/push, spike gates"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: '3.12'
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Install the pinned Relate CLI (signature + SHA-256 checked)
+        run: bash scripts/install_relate.sh
+      - name: Neo4j up + seeded
+        run: |
+          docker compose up -d neo4j
+          docker compose up seed
+      - name: Local demo credentials (loopback-only demo password from .env.example)
+        run: |
+          mkdir -p ~/.config/dryrun
+          umask 077
+          printf 'NEO4J_URI=http://127.0.0.1:7484\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD=%s\n' \
+            "$(grep '^NEO4J_PASSWORD=' .env.example | cut -d= -f2)" > ~/.config/dryrun/neo4j.env
+      - name: Neo4j tests
+        run: uv run pytest -rs -m neo4j
+      - name: Spike gates (pull, rehearse, trials, push, parity, re-push)
+        run: uv run python bench/spike.py --trials 300 --out /tmp/spike-ci --skip-reset
+
+  secret-scan:
+    name: "Secret scan · gitleaks (full history)"
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
