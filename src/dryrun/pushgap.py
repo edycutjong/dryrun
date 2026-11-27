@@ -1,0 +1,80 @@
+"""The push-gap classifier (DR1): can `relate push` carry each change of a rehearsal?
+
+Rules follow the push reference (docs/reference/cli/push, relate 1.4.0) under the flags Dry run uses:
+`--query <scope> --rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip`. Every row's live behaviour
+is measured against Neo4j by bench/spike.py (evidence/pushgap-*.json); a row that was never measured is reported as such.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from dryrun.changeset import Change, Keyer, Snapshot
+
+
+@dataclass
+class Verdict:
+    change: Change
+    carried: bool
+    reason: str
+
+
+def classify(changes: Sequence[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer,
+             rel_keys: dict[str, tuple[str, ...]] | None = None) -> list[Verdict]:
+    rel_keys = rel_keys or {}
+    out: list[Verdict] = []
+
+    def keyed(eid: str | None) -> bool:
+        rec = s1.nodes.get(eid or "") or s0.nodes.get(eid or "")
+        return rec is not None and keyer.key_of(rec) is not None
+
+    # (type, start, end) -> number of relationships in S1, to spot parallel relationships (keyed mode collapses them)
+    par: dict[tuple[str, str, str], int] = {}
+    for r in s1.rels.values():
+        trio = (r.type, r.start, r.end)
+        par[trio] = par.get(trio, 0) + 1
+
+    for c in changes:
+        k = c.kind
+        if k == "NodeCreate":
+            ok = keyed(c.eid)
+            out.append(Verdict(c, ok, "MERGE on the label's merge key" if ok else "label has no merge key: skipped"))
+        elif k in ("NodeDelete", "RelDelete"):
+            out.append(Verdict(c, False, "push never deletes on the remote"))
+        elif k == "KeyChange":
+            out.append(Verdict(c, False, "merge-key property changed: push would MERGE a second node"))
+        elif k in ("PropSet", "LabelAdd"):
+            ok = keyed(c.eid)
+            out.append(Verdict(c, ok, "SET n += props on the keyed node" if ok else "node has no merge key: skipped"))
+        elif k == "PropRemove":
+            out.append(Verdict(c, False, "--nodes-update add keeps remote-only properties"))
+        elif k == "LabelRemove":
+            out.append(Verdict(c, False, "push generates no REMOVE of a label"))
+        elif k in ("RelCreate", "RelPropSet"):
+            if not (keyed(c.start) and keyed(c.end)):
+                out.append(Verdict(c, False, "an endpoint has no merge key: not written"))
+                continue
+            rk = rel_keys.get(c.rtype or "")
+            if rk:
+                rel = s1.rels.get(c.eid)
+                ok = rel is not None and all(p in rel.props for p in rk)
+                out.append(Verdict(c, ok, "MERGE on the relationship key" if ok else "relationship key missing: aborts"))
+                continue
+            rel = s1.rels.get(c.eid)
+            n = par.get((rel.type, rel.start, rel.end), 0) if rel else 0
+            if n > 1:
+                out.append(Verdict(c, False, f"{n} parallel {c.rtype} between the same nodes collapse into one"))
+            else:
+                out.append(Verdict(c, True, "keyed mode without a key: the one relationship of its type between the "
+                                            "two nodes"))
+        elif k == "RelPropRemove":
+            out.append(Verdict(c, False, "--rels-update add keeps remote-only properties"))
+        else:  # pragma: no cover
+            out.append(Verdict(c, False, f"unknown change kind {k}"))
+    return out
+
+
+def summary(verdicts: Sequence[Verdict]) -> str:
+    n = sum(not v.carried for v in verdicts)
+    return f"push cannot apply {n} of {len(verdicts)} changes" if n else f"push can apply all {len(verdicts)} changes"
