@@ -1,0 +1,1261 @@
+{
+ "started": "2026-11-28T05:55:15+07:00",
+ "machine": {
+  "os": "Darwin 27.2.0 (27.2.1)",
+  "cpu": "Apple M1 Max",
+  "ram_bytes": "34359738368",
+  "python": "3.13.13",
+  "docker_engine": "29.5.2 (linux/arm64)",
+  "docker_context": "colima",
+  "neo4j_image": "neo4j:2026.10.2-community",
+  "neo4j_image_id": "sha256:eedb3acecd599df040cc3eef195f7b2bc723876b12dbef87de470989a3104bf0",
+  "neo4j_server": "[[\"Neo4j Kernel\",[\"2026.10.2\"],\"community\"],[\"Cypher\",[\"5\",\"25\"],\"\"]]",
+  "relate_cli": "Relate v1.4.0",
+  "relate_db": "1.4.0"
+ },
+ "neo4j_counts_seed": {
+  "nodes": 4285,
+  "rels": 9442,
+  "constraints": 11
+ },
+ "pull": {
+  "seconds": 0.182,
+  "stdout": "pulled 238 new / 107 reused nodes, 1128 new / 0 reused rels (+ 11 constraints, 0 indexes; 0 schema skipped) to /tmp/dryrun-spike-run/slice.rl",
+  "slice_bytes": 458752,
+  "slice_sha256": "43efd9a22e768f1cbf71a0593b9054e0005645d276366892af6c39ec6081edee",
+  "slice": {
+   "nodes": 238,
+   "rels": 1128
+  },
+  "neo4j_same_query": {
+   "nodes": 238,
+   "rels": 1128
+  },
+  "constraints_in_slice": 11,
+  "counts_match": true,
+  "scope": "MATCH (f:Flag) RETURN f;\nMATCH (c:Command) RETURN c;\nMATCH (c:Command)-[h:HAS_FLAG]->(f:Flag) RETURN c, h, f;\nMATCH (p:Page)-[d:DOCUMENTS]->(f:Flag) RETURN p, d, f\n"
+ },
+ "write_params": [
+  {
+   "old": "push-allow-plaintext",
+   "new": "pull-allow-plaintext"
+  },
+  {
+   "old": "push-query",
+   "new": "pull-query"
+  }
+ ],
+ "hand_check": {
+  "first": {
+   "expected": {
+    "RelCreate": [
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})"
+    ],
+    "RelDelete": [
+     "DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-query\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-query\"})"
+    ],
+    "NodeDelete": [
+     "Flag{\"id\":\"push-allow-plaintext\"}",
+     "Flag{\"id\":\"push-query\"}"
+    ]
+   },
+   "change_set": {
+    "RelCreate": [
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})"
+    ],
+    "RelDelete": [
+     "DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-query\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-query\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-query\"})"
+    ],
+    "NodeDelete": [
+     "Flag{\"id\":\"push-allow-plaintext\"}",
+     "Flag{\"id\":\"push-query\"}"
+    ]
+   },
+   "equal": true
+  },
+  "revised": {
+   "expected": {
+    "RelCreate": [
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})"
+    ],
+    "PropSet": [
+     "Flag{\"id\":\"push-allow-plaintext\"}.superseded_by",
+     "Flag{\"id\":\"push-query\"}.superseded_by"
+    ]
+   },
+   "change_set": {
+    "PropSet": [
+     "Flag{\"id\":\"push-allow-plaintext\"}.superseded_by",
+     "Flag{\"id\":\"push-query\"}.superseded_by"
+    ],
+    "RelCreate": [
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})"
+    ]
+   },
+   "equal": true
+  }
+ },
+ "replay_check": {
+  "first": true,
+  "revised": true
+ },
+ "trials": {
+  "n": 1000,
+  "seed": 20261128,
+  "change_set_size": 19,
+  "wall_s": 1.437,
+  "trials_per_s": 695.9,
+  "p50_ms": 1.45,
+  "p95_ms": 2.15,
+  "max_ms": 8.15,
+  "counts_restored": 1000,
+  "what": "subset apply (closure_a) -> ask both in-slice pinned questions -> rollback -> count check"
+ },
+ "reductions": [
+  {
+   "write": "first",
+   "question": "flags-of-push",
+   "change_set": 19,
+   "kept": 1,
+   "kept_changes": [
+    "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})"
+   ],
+   "tests": 7,
+   "seconds": 0.005,
+   "one_minimal": true,
+   "required_by_closure": []
+  },
+  {
+   "write": "revised",
+   "question": "flags-of-push",
+   "change_set": 6,
+   "kept": 1,
+   "kept_changes": [
+    "PropSet Flag{\"id\":\"push-allow-plaintext\"}.superseded_by: null -> \"pull-allow-plaintext\""
+   ],
+   "tests": 4,
+   "seconds": 0.002,
+   "one_minimal": true,
+   "required_by_closure": []
+  }
+ ],
+ "push": {
+  "approved_by": "--yes (unattended spike)",
+  "scope": "MATCH (n:`Flag`) WHERE n.`id` IN [\"push-allow-plaintext\", \"push-query\"] RETURN n;\nUNWIND [[\"push\", \"pull-allow-plaintext\"], [\"push\", \"pull-query\"]] AS k MATCH (a:`Command` {`id`: k[0]})-[r:`HAS_FLAG`]->(b:`Flag` {`id`: k[1]}) RETURN a, r, b;\nUNWIND [[\"reference/cli/push\", \"pull-allow-plaintext\"], [\"reference/cli/push\", \"pull-query\"]] AS k MATCH (a:`Page` {`id`: k[0]})-[r:`DOCUMENTS`]->(b:`Flag` {`id`: k[1]}) RETURN a, r, b\n",
+  "drift_check_pinned_equal_pre": true,
+  "dry_run": {
+   "rc": 0,
+   "seconds": 0.017,
+   "totals": {
+    "created": 10,
+    "updated": 0,
+    "skipped": 0
+   },
+   "report": {
+    "dryRun": true,
+    "entities": [
+     {
+      "entity": "Command",
+      "kind": "node",
+      "total": 1,
+      "created": 1,
+      "updated": 0,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Command` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Flag",
+      "kind": "node",
+      "total": 4,
+      "created": 4,
+      "updated": 0,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Flag` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Page",
+      "kind": "node",
+      "total": 1,
+      "created": 1,
+      "updated": 0,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Page` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Page)-[:DOCUMENTS]->(Flag)",
+      "kind": "relationship",
+      "total": 2,
+      "created": 2,
+      "updated": 0,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Page` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`DOCUMENTS`]->(b) SET r += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Command)-[:HAS_FLAG]->(Flag)",
+      "kind": "relationship",
+      "total": 2,
+      "created": 2,
+      "updated": 0,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Command` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`HAS_FLAG`]->(b) SET r += row.props",
+      "batches": 1
+     }
+    ],
+    "statementsSent": 0,
+    "rowsSent": 0,
+    "bytesSent": 0,
+    "elapsedMs": 2
+   },
+   "stderr": ""
+  },
+  "push": {
+   "rc": 0,
+   "seconds": 0.437,
+   "totals": {
+    "created": 4,
+    "updated": 6,
+    "skipped": 0
+   },
+   "report": {
+    "dryRun": false,
+    "entities": [
+     {
+      "entity": "Command",
+      "kind": "node",
+      "total": 1,
+      "created": 0,
+      "updated": 1,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Command` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Flag",
+      "kind": "node",
+      "total": 4,
+      "created": 0,
+      "updated": 4,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Flag` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Page",
+      "kind": "node",
+      "total": 1,
+      "created": 0,
+      "updated": 1,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Page` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Page)-[:DOCUMENTS]->(Flag)",
+      "kind": "relationship",
+      "total": 2,
+      "created": 2,
+      "updated": 0,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Page` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`DOCUMENTS`]->(b) SET r += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Command)-[:HAS_FLAG]->(Flag)",
+      "kind": "relationship",
+      "total": 2,
+      "created": 2,
+      "updated": 0,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Command` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`HAS_FLAG`]->(b) SET r += row.props",
+      "batches": 1
+     }
+    ],
+    "statementsSent": 5,
+    "rowsSent": 10,
+    "bytesSent": 4897,
+    "elapsedMs": 424
+   },
+   "stderr": ""
+  },
+  "whole_graph": {
+   "landed": {
+    "nodes_added": [
+     "[\"Flag{\\\"id\\\":\\\"push-allow-plaintext\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--allow-plaintext\",\"id\":\"push-allow-plaintext\",\"names\":[\"--allow-plaintext\"],\"superseded_by\":\"pull-allow-plaintext\"}]",
+     "[\"Flag{\\\"id\\\":\\\"push-query\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--query\",\"id\":\"push-query\",\"names\":[\"--query\"],\"superseded_by\":\"pull-query\",\"value\":\"Q\"}]"
+    ],
+    "nodes_removed": [
+     "[\"Flag{\\\"id\\\":\\\"push-allow-plaintext\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--allow-plaintext\",\"id\":\"push-allow-plaintext\",\"names\":[\"--allow-plaintext\"]}]",
+     "[\"Flag{\\\"id\\\":\\\"push-query\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--query\",\"id\":\"push-query\",\"names\":[\"--query\"],\"value\":\"Q\"}]"
+    ],
+    "rels_added": [
+     "[\"DOCUMENTS\",\"Page{\\\"id\\\":\\\"reference/cli/push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-allow-plaintext\\\"}\",{}]",
+     "[\"DOCUMENTS\",\"Page{\\\"id\\\":\\\"reference/cli/push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-query\\\"}\",{}]",
+     "[\"HAS_FLAG\",\"Command{\\\"id\\\":\\\"push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-allow-plaintext\\\"}\",{}]",
+     "[\"HAS_FLAG\",\"Command{\\\"id\\\":\\\"push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-query\\\"}\",{}]"
+    ],
+    "rels_removed": []
+   },
+   "expected": {
+    "nodes_added": [
+     "[\"Flag{\\\"id\\\":\\\"push-allow-plaintext\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--allow-plaintext\",\"id\":\"push-allow-plaintext\",\"names\":[\"--allow-plaintext\"],\"superseded_by\":\"pull-allow-plaintext\"}]",
+     "[\"Flag{\\\"id\\\":\\\"push-query\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--query\",\"id\":\"push-query\",\"names\":[\"--query\"],\"superseded_by\":\"pull-query\",\"value\":\"Q\"}]"
+    ],
+    "nodes_removed": [
+     "[\"Flag{\\\"id\\\":\\\"push-allow-plaintext\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--allow-plaintext\",\"id\":\"push-allow-plaintext\",\"names\":[\"--allow-plaintext\"]}]",
+     "[\"Flag{\\\"id\\\":\\\"push-query\\\"}\",[\"Flag\"],{\"command\":\"push\",\"flag\":\"--query\",\"id\":\"push-query\",\"names\":[\"--query\"],\"value\":\"Q\"}]"
+    ],
+    "rels_added": [
+     "[\"DOCUMENTS\",\"Page{\\\"id\\\":\\\"reference/cli/push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-allow-plaintext\\\"}\",{}]",
+     "[\"DOCUMENTS\",\"Page{\\\"id\\\":\\\"reference/cli/push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-query\\\"}\",{}]",
+     "[\"HAS_FLAG\",\"Command{\\\"id\\\":\\\"push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-allow-plaintext\\\"}\",{}]",
+     "[\"HAS_FLAG\",\"Command{\\\"id\\\":\\\"push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-query\\\"}\",{}]"
+    ],
+    "rels_removed": []
+   },
+   "exact": true,
+   "changes_landed": 8
+  },
+  "parity": {
+   "flags-of-push": true,
+   "undocumented-flags": true
+  },
+  "parity_ok": true,
+  "outside_slice_unchanged": {
+   "orphan-pages": true,
+   "see-also-resolves": true,
+   "prereq-push-guide": true,
+   "term-pages-store": true,
+   "capabilities-unverified": true,
+   "lock-file-sections": true
+  },
+  "repush": {
+   "rc": 0,
+   "seconds": 0.093,
+   "totals": {
+    "created": 0,
+    "updated": 10,
+    "skipped": 0
+   },
+   "report": {
+    "dryRun": false,
+    "entities": [
+     {
+      "entity": "Command",
+      "kind": "node",
+      "total": 1,
+      "created": 0,
+      "updated": 1,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Command` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Flag",
+      "kind": "node",
+      "total": 4,
+      "created": 0,
+      "updated": 4,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Flag` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Page",
+      "kind": "node",
+      "total": 1,
+      "created": 0,
+      "updated": 1,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Page` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Page)-[:DOCUMENTS]->(Flag)",
+      "kind": "relationship",
+      "total": 2,
+      "created": 0,
+      "updated": 2,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Page` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`DOCUMENTS`]->(b) SET r += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Command)-[:HAS_FLAG]->(Flag)",
+      "kind": "relationship",
+      "total": 2,
+      "created": 0,
+      "updated": 2,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Command` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`HAS_FLAG`]->(b) SET r += row.props",
+      "batches": 1
+     }
+    ],
+    "statementsSent": 5,
+    "rowsSent": 10,
+    "bytesSent": 4897,
+    "elapsedMs": 79
+   },
+   "stderr": "",
+   "neo4j_unchanged": true,
+   "noop": true
+  }
+ },
+ "reset_1": {
+  "seconds": 49.4,
+  "seed_output": [
+   "seeded in 18895 ms",
+   "nodes=4285 relationships=9442 constraints=11"
+  ]
+ },
+ "delete_check": {
+  "write": "first write (MERGE + DELETE) committed on a copy of the slice, then the whole store pushed",
+  "push": {
+   "rc": 0,
+   "seconds": 0.833,
+   "totals": {
+    "created": 4,
+    "updated": 1351,
+    "skipped": 0
+   },
+   "report": {
+    "dryRun": false,
+    "entities": [
+     {
+      "entity": "Command",
+      "kind": "node",
+      "total": 14,
+      "created": 0,
+      "updated": 14,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Command` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Flag",
+      "kind": "node",
+      "total": 106,
+      "created": 0,
+      "updated": 106,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Flag` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "Page",
+      "kind": "node",
+      "total": 116,
+      "created": 0,
+      "updated": 116,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Page` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Page)-[:DOCUMENTS]->(Flag)",
+      "kind": "relationship",
+      "total": 1046,
+      "created": 2,
+      "updated": 1044,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Page` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`DOCUMENTS`]->(b) SET r += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Command)-[:HAS_FLAG]->(Flag)",
+      "kind": "relationship",
+      "total": 73,
+      "created": 2,
+      "updated": 71,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Command` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`HAS_FLAG`]->(b) SET r += row.props",
+      "batches": 1
+     }
+    ],
+    "statementsSent": 5,
+    "rowsSent": 1355,
+    "bytesSent": 417782,
+    "elapsedMs": 763
+   },
+   "stderr": ""
+  },
+  "deleted_flags_on_neo4j_before": [
+   [
+    "push-allow-plaintext",
+    6
+   ],
+   [
+    "push-query",
+    7
+   ]
+  ],
+  "deleted_flags_on_neo4j_after": [
+   [
+    "push-allow-plaintext",
+    6
+   ],
+   [
+    "push-query",
+    7
+   ]
+  ],
+  "not_propagated": true,
+  "landed_on_neo4j": {
+   "nodes_added": 0,
+   "nodes_removed": 0,
+   "rels_added": 4,
+   "rels_removed": 0
+  },
+  "landed_detail": {
+   "nodes_added": [],
+   "nodes_removed": [],
+   "rels_added": [
+    "[\"DOCUMENTS\",\"Page{\\\"id\\\":\\\"reference/cli/push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-allow-plaintext\\\"}\",{}]",
+    "[\"DOCUMENTS\",\"Page{\\\"id\\\":\\\"reference/cli/push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-query\\\"}\",{}]",
+    "[\"HAS_FLAG\",\"Command{\\\"id\\\":\\\"push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-allow-plaintext\\\"}\",{}]",
+    "[\"HAS_FLAG\",\"Command{\\\"id\\\":\\\"push\\\"}\",\"Flag{\\\"id\\\":\\\"pull-query\\\"}\",{}]"
+   ],
+   "rels_removed": []
+  }
+ },
+ "parallel_check": {
+  "pair": [
+   "concepts/agent-native",
+   "guides/agents/agent-safety"
+  ],
+  "local_links_to_after_create": 2,
+  "local_props_before": [
+   [
+    {}
+   ]
+  ],
+  "neo4j_before": [
+   [
+    {}
+   ]
+  ],
+  "neo4j_after": [
+   [
+    {
+     "anchor": "dryrun-parallel"
+    }
+   ]
+  ],
+  "push": {
+   "rc": 0,
+   "totals": {
+    "created": 0,
+    "updated": 4,
+    "skipped": 0
+   },
+   "report": {
+    "dryRun": false,
+    "entities": [
+     {
+      "entity": "Page",
+      "kind": "node",
+      "total": 2,
+      "created": 0,
+      "updated": 2,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [
+       "id"
+      ],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MERGE (n:`Page` {`id`: row.key.`id`}) SET n += row.props",
+      "batches": 1
+     },
+     {
+      "entity": "(Page)-[:LINKS_TO]->(Page)",
+      "kind": "relationship",
+      "total": 2,
+      "created": 0,
+      "updated": 2,
+      "skipped": {
+       "unkeyed": 0,
+       "policy": 0,
+       "remoteNewer": 0,
+       "dangling": 0
+      },
+      "incomparableWarnings": 0,
+      "mergeKey": [],
+      "policy": "add",
+      "statement": "UNWIND $rows AS row MATCH (a:`Page` {`id`: row.start.`id`}) MATCH (b:`Page` {`id`: row.end.`id`}) MERGE (a)-[r:`LINKS_TO`]->(b) SET r += row.props",
+      "batches": 1
+     }
+    ],
+    "statementsSent": 2,
+    "rowsSent": 4,
+    "bytesSent": 2668,
+    "elapsedMs": 153
+   },
+   "stderr": ""
+  },
+  "collapsed": true
+ },
+ "reset_2": {
+  "seconds": 42.4,
+  "seed_output": [
+   "seeded in 18023 ms",
+   "nodes=4285 relationships=9442 constraints=11"
+  ]
+ },
+ "gate": {
+  "pull_counts_match": true,
+  "diff_correct_hand_checked": true,
+  "counts_restored_every_rollback": true,
+  "trials_per_s_ge_50": true,
+  "push_lands_with_parity": true,
+  "repush_noop": true
+ },
+ "verdict": "GO",
+ "finished": "2026-11-28T05:56:54+07:00",
+ "rehearsals": {
+  "first": {
+   "name": "first write (MERGE + DELETE)",
+   "seconds": 0.0061,
+   "counters": {
+    "nodes_created": 0,
+    "nodes_deleted": 2,
+    "relationships_created": 4,
+    "relationships_deleted": 13,
+    "properties_set": 0,
+    "labels_added": 0,
+    "labels_removed": 0,
+    "indexes_added": 0,
+    "indexes_removed": 0,
+    "constraints_added": 0,
+    "constraints_removed": 0
+   },
+   "counter_check": {
+    "NodeDelete": {
+     "change_set": 2,
+     "counter": 2
+    },
+    "RelCreate": {
+     "change_set": 4,
+     "counter": 4
+    },
+    "RelDelete": {
+     "change_set": 13,
+     "counter": 13
+    }
+   },
+   "counter_check_ok": true,
+   "rollback_restored": true,
+   "changes": [
+    {
+     "kind": "RelCreate",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelCreate",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelCreate",
+     "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "rtype": "HAS_FLAG",
+     "props": {}
+    },
+    {
+     "kind": "RelCreate",
+     "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+     "rtype": "HAS_FLAG",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"push-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "rtype": "HAS_FLAG",
+     "props": {}
+    },
+    {
+     "kind": "RelDelete",
+     "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-query\"})",
+     "rtype": "HAS_FLAG",
+     "props": {}
+    },
+    {
+     "kind": "NodeDelete",
+     "key": "Flag{\"id\":\"push-allow-plaintext\"}"
+    },
+    {
+     "kind": "NodeDelete",
+     "key": "Flag{\"id\":\"push-query\"}"
+    }
+   ],
+   "kind_counts": {
+    "RelCreate": 4,
+    "RelDelete": 13,
+    "NodeDelete": 2
+   },
+   "flipped": [
+    "flags-of-push"
+   ],
+   "post": {
+    "flags-of-push": [
+     "[\"pull-allow-plaintext\",\"--allow-plaintext\",[\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"pull-query\",\"--query\",[\"concepts/problems-relate-solves\",\"guides/migrate/from-neo4j\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-batch-size\",\"--batch-size\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-database\",\"--database\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+     "[\"push-dry-run\",\"--dry-run\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-json\",\"--json\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+     "[\"push-labels\",\"--labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-merge-key\",\"--merge-key\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-nodes-update\",\"--nodes-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-rel-key\",\"--rel-key\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-rel-mode\",\"--rel-mode\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-rels-update\",\"--rels-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-to\",\"--to\",[\"concepts/security-and-trust\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/environment-variables\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-types\",\"--types\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-unkeyed-labels\",\"--unkeyed-labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-updated-at\",\"--updated-at\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]"
+    ],
+    "undocumented-flags": []
+   },
+   "verdicts": [
+    {
+     "change": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    },
+    {
+     "change": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    },
+    {
+     "change": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    },
+    {
+     "change": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"push-query\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-query\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-query\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-query\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "RelDelete HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-query\"})",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "NodeDelete Flag{\"id\":\"push-allow-plaintext\"}",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    },
+    {
+     "change": "NodeDelete Flag{\"id\":\"push-query\"}",
+     "carried": false,
+     "reason": "push never deletes on the remote"
+    }
+   ],
+   "push_gap": "push cannot apply 15 of 19 changes"
+  },
+  "revised": {
+   "name": "revised write (additive)",
+   "seconds": 0.0052,
+   "counters": {
+    "nodes_created": 0,
+    "nodes_deleted": 0,
+    "relationships_created": 4,
+    "relationships_deleted": 0,
+    "properties_set": 2,
+    "labels_added": 0,
+    "labels_removed": 0,
+    "indexes_added": 0,
+    "indexes_removed": 0,
+    "constraints_added": 0,
+    "constraints_removed": 0
+   },
+   "counter_check": {
+    "RelCreate": {
+     "change_set": 4,
+     "counter": 4
+    }
+   },
+   "counter_check_ok": true,
+   "rollback_restored": true,
+   "changes": [
+    {
+     "kind": "PropSet",
+     "key": "Flag{\"id\":\"push-allow-plaintext\"}",
+     "prop": "superseded_by",
+     "new": "pull-allow-plaintext"
+    },
+    {
+     "kind": "PropSet",
+     "key": "Flag{\"id\":\"push-query\"}",
+     "prop": "superseded_by",
+     "new": "pull-query"
+    },
+    {
+     "kind": "RelCreate",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelCreate",
+     "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "rtype": "DOCUMENTS",
+     "props": {}
+    },
+    {
+     "kind": "RelCreate",
+     "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "rtype": "HAS_FLAG",
+     "props": {}
+    },
+    {
+     "kind": "RelCreate",
+     "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+     "rtype": "HAS_FLAG",
+     "props": {}
+    }
+   ],
+   "kind_counts": {
+    "PropSet": 2,
+    "RelCreate": 4
+   },
+   "flipped": [
+    "flags-of-push"
+   ],
+   "post": {
+    "flags-of-push": [
+     "[\"pull-allow-plaintext\",\"--allow-plaintext\",[\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"pull-query\",\"--query\",[\"concepts/problems-relate-solves\",\"guides/migrate/from-neo4j\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-batch-size\",\"--batch-size\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-database\",\"--database\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+     "[\"push-dry-run\",\"--dry-run\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-json\",\"--json\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+     "[\"push-labels\",\"--labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-merge-key\",\"--merge-key\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-nodes-update\",\"--nodes-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-rel-key\",\"--rel-key\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-rel-mode\",\"--rel-mode\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-rels-update\",\"--rels-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-to\",\"--to\",[\"concepts/security-and-trust\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/environment-variables\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-types\",\"--types\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+     "[\"push-unkeyed-labels\",\"--unkeyed-labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+     "[\"push-updated-at\",\"--updated-at\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]"
+    ],
+    "undocumented-flags": []
+   },
+   "verdicts": [
+    {
+     "change": "PropSet Flag{\"id\":\"push-allow-plaintext\"}.superseded_by: null -> \"pull-allow-plaintext\"",
+     "carried": true,
+     "reason": "SET n += props on the keyed node"
+    },
+    {
+     "change": "PropSet Flag{\"id\":\"push-query\"}.superseded_by: null -> \"pull-query\"",
+     "carried": true,
+     "reason": "SET n += props on the keyed node"
+    },
+    {
+     "change": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    },
+    {
+     "change": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    },
+    {
+     "change": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    },
+    {
+     "change": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+     "carried": true,
+     "reason": "keyed mode without a key: the one relationship of its type between the two nodes"
+    }
+   ],
+   "push_gap": "push can apply all 6 changes"
+  }
+ },
+ "pre_answers": {
+  "flags-of-push": [
+   "[\"push-allow-plaintext\",\"--allow-plaintext\",[\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+   "[\"push-batch-size\",\"--batch-size\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-database\",\"--database\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+   "[\"push-dry-run\",\"--dry-run\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-json\",\"--json\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+   "[\"push-labels\",\"--labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+   "[\"push-merge-key\",\"--merge-key\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+   "[\"push-nodes-update\",\"--nodes-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-query\",\"--query\",[\"concepts/problems-relate-solves\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+   "[\"push-rel-key\",\"--rel-key\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-rel-mode\",\"--rel-mode\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-rels-update\",\"--rels-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-to\",\"--to\",[\"concepts/security-and-trust\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/environment-variables\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-types\",\"--types\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+   "[\"push-unkeyed-labels\",\"--unkeyed-labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+   "[\"push-updated-at\",\"--updated-at\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]"
+  ],
+  "undocumented-flags": []
+ }
+}
