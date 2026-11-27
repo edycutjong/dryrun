@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-28T06:49:07+07:00",
+  "checked": {
+    "degree_nodes": 0,
+    "keyed_anchors": 0,
+    "questions": 9,
+    "scope_statements": 16,
+    "whole_labels": 1
+  },
+  "complete": true,
+  "misses": [],
+  "scope_add": [],
+  "source": "live"
+}

@@ -1,0 +1,2965 @@
+{
+  "after": {
+    "capabilities-unverified": [],
+    "examples-unknown-flag": [
+      "[\"get-started/agent-quickstart#example-34\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-35\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-36\",\"--safe\"]",
+      "[\"get-started/dotnet#example-1\",\"--branch\"]",
+      "[\"get-started/dotnet#example-1\",\"--depth\"]",
+      "[\"get-started/install#example-10\",\"--branch\"]",
+      "[\"get-started/install#example-10\",\"--depth\"]",
+      "[\"guides/agents/agent-safety#example-10\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-24\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-26\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-7\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-8\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-9\",\"--safe\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--header\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--transport\"]",
+      "[\"guides/agents/diffable-memory#example-12\",\"--short\"]",
+      "[\"guides/agents/diffable-memory#example-15\",\"--git\"]",
+      "[\"guides/agents/install-the-skill#example-6\",\"--skill\"]",
+      "[\"guides/agents/install-the-skill#example-7\",\"--skill\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--network\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--rm\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-9\",\"--rm\"]",
+      "[\"guides/cypher/load-json-from-a-url#example-7\",\"--safe\"]",
+      "[\"guides/extensions/fs-to-graph#example-3\",\"--ignore-patterns\"]",
+      "[\"guides/extensions/install-and-run#example-22\",\"--name\"]",
+      "[\"guides/extensions/write-an-extension#example-18\",\"--min-length\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--labels,\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--query,\"]",
+      "[\"guides/serve/docker#example-2\",\"--name\"]",
+      "[\"guides/serve/docker#example-4\",\"--name\"]",
+      "[\"guides/storage/obsidian-vault#example-7\",\"---\"]",
+      "[\"reference/cli/agent-mode#example-1\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-2\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-5\",\"--no-agent-mode\"]",
+      "[\"reference/cli/clone#example-12\",\"---\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-17\",\"--bogus\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-18\",\"--bogus\"]",
+      "[\"reference/cli/flags#example-2\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-3\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-5\",\"--timeout:\"]",
+      "[\"reference/cli/push#example-12\",\"--labels,\"]",
+      "[\"reference/cli/push#example-12\",\"--query,\"]",
+      "[\"reference/cli/run#example-10\",\"--nam\"]",
+      "[\"reference/cli/run#example-5\",\"--name\"]",
+      "[\"reference/cli/run#example-9\",\"--nam\"]",
+      "[\"reference/cli/serve#example-1\",\"--no-safe]\"]",
+      "[\"reference/server/bolt#example-2\",\"--auth)\"]",
+      "[\"reference/storage/formats#example-3\",\"---\"]",
+      "[\"reference/storage/limits-and-sizing#example-7\",\"--logical-graph-size-limit:\"]"
+    ],
+    "flags-of-push": [
+      "[\"database\",\"--database\",[\"concepts/agent-native\",\"concepts/problems-relate-solves\",\"get-started/agent-memory\",\"get-started/agent-quickstart\",\"get-started/first-graph\",\"get-started/install\",\"guides/agents/agent-safety\",\"guides/agents/connect-over-mcp\",\"guides/agents/diffable-memory\",\"guides/agents/drive-relate-from-an-agent\",\"guides/agents/model-agent-memory\",\"guides/agents/run-in-a-sandbox\",\"guides/agents/text-to-cypher\",\"guides/agents/use-in-ci\",\"guides/cli/interactive-shell\",\"guides/cli/output-formats\",\"guides/cli/scripting\",\"guides/cypher/geospatial\",\"guides/cypher/import-csv\",\"guides/cypher/indexes-and-constraints\",\"guides/cypher/load-json-from-a-url\",\"guides/cypher/ontology\",\"guides/cypher/parameters\",\"guides/cypher/tune-a-query\",\"guides/embed/c\",\"guides/extensions/fs-to-graph\",\"guides/extensions/git-to-graph\",\"guides/extensions/install-and-run\",\"guides/extensions/write-an-extension\",\"guides/integrations/claude-agent-sdk\",\"guides/integrations/crewai\",\"guides/integrations/langchain\",\"guides/integrations/langgraph\",\"guides/integrations/llamaindex\",\"guides/integrations/mastra\",\"guides/integrations/openai-agents-sdk\",\"guides/integrations/pydantic-ai\",\"guides/integrations/vercel-ai-sdk\",\"guides/migrate/from-a-vector-store\",\"guides/migrate/from-json-files\",\"guides/migrate/from-kuzu\",\"guides/migrate/from-neo4j\",\"guides/migrate/from-sqlite\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"guides/operate/crash-and-recovery\",\"guides/operate/durability-modes\",\"guides/operate/sizing-and-memory\",\"guides/operate/troubleshooting\",\"guides/operate/two-processes-one-store\",\"guides/operate/upgrade-a-store\",\"guides/serve/auth-and-tls\",\"guides/serve/bolt\",\"guides/serve/docker\",\"guides/serve/http-query-api\",\"guides/serve/mcp\",\"guides/storage/backup-and-restore\",\"guides/storage/choose-a-store-layout\",\"guides/storage/clone-and-convert\",\"guides/storage/obsidian-vault\",\"guides/storage/read-only-and-follow\",\"guides/storage/schema-as-files\",\"reference/api\",\"reference/cli\",\"reference/cli/clone\",\"reference/cli/dot-commands\",\"reference/cli/exit-codes-and-errors\",\"reference/cli/flags\",\"reference/cli/info\",\"reference/cli/output-modes\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/cli/query\",\"reference/cli/run\",\"reference/cli/serve\",\"reference/cypher/differences-from-neo4j\",\"reference/cypher/explain-and-profile\",\"reference/cypher/notifications\",\"reference/cypher/procedures\",\"reference/cypher/search\",\"reference/cypher/writing-clauses\",\"reference/docs-graph\",\"reference/errors\",\"reference/server/bolt\",\"reference/server/http\",\"reference/server/mcp\",\"reference/storage/formats\",\"reference/storage/wal-and-checkpoints\"]]",
+      "[\"json\",\"--json\",[\"get-started/first-graph\",\"guides/agents/drive-relate-from-an-agent\",\"guides/agents/use-in-ci\",\"guides/neo4j/push-to-neo4j\",\"guides/operate/troubleshooting\",\"guides/operate/upgrade-a-store\",\"reference/cli\",\"reference/cli/agent-context\",\"reference/cli/agent-mode\",\"reference/cli/clone\",\"reference/cli/flags\",\"reference/cli/info\",\"reference/cli/output-modes\",\"reference/cli/push\",\"reference/cli/query\",\"reference/cli/upgrade\",\"reference/errors\"]]",
+      "[\"pull-allow-plaintext\",\"--allow-plaintext\",[\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"pull-query\",\"--query\",[\"concepts/problems-relate-solves\",\"guides/migrate/from-neo4j\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-batch-size\",\"--batch-size\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-dry-run\",\"--dry-run\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-labels\",\"--labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-merge-key\",\"--merge-key\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-nodes-update\",\"--nodes-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rel-key\",\"--rel-key\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rel-mode\",\"--rel-mode\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rels-update\",\"--rels-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-to\",\"--to\",[\"concepts/security-and-trust\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/environment-variables\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-types\",\"--types\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-unkeyed-labels\",\"--unkeyed-labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-updated-at\",\"--updated-at\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]"
+    ],
+    "lock-file-sections": [
+      "[\"guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec\"]",
+      "[\"guides/embed/python#if-it-goes-wrong\"]",
+      "[\"guides/operate/two-processes-one-store#see-what-the-second-process-gets\"]",
+      "[\"guides/operate/upgrade-a-store#read-the-stores-format-version\"]",
+      "[\"guides/storage/obsidian-vault#\"]",
+      "[\"guides/storage/schema-as-files#diff-the-data-too\"]",
+      "[\"reference/api/python#open-options\"]",
+      "[\"reference/storage/formats#directory-store-files\"]",
+      "[\"reference/storage/wal-and-checkpoints#examples\"]",
+      "[\"reference/storage/wal-and-checkpoints#files-on-disk\"]"
+    ],
+    "orphan-pages": [],
+    "prereq-push-guide": [
+      "[\"get-started/install\"]",
+      "[\"guides/neo4j/pull-from-neo4j\"]"
+    ],
+    "see-also-resolves": [
+      "[\"safe-mode\",\"reference/cli/flags#safety\"]"
+    ],
+    "term-pages-store": [
+      "[\"concepts/cypher-dialect\"]",
+      "[\"concepts/namespaces\"]",
+      "[\"concepts/problems-relate-solves\"]",
+      "[\"concepts/storage-and-durability\"]",
+      "[\"concepts/transactions-and-concurrency\"]",
+      "[\"concepts/where-relate-fits\"]",
+      "[\"get-started/agent-memory\"]",
+      "[\"get-started/agent-quickstart\"]",
+      "[\"get-started/browser\"]",
+      "[\"get-started/c\"]",
+      "[\"get-started/dotnet\"]",
+      "[\"get-started/first-graph\"]",
+      "[\"get-started/go\"]",
+      "[\"get-started/install\"]",
+      "[\"get-started/java\"]",
+      "[\"get-started/node\"]",
+      "[\"get-started/python\"]",
+      "[\"get-started/rust\"]",
+      "[\"get-started/swift\"]",
+      "[\"guides/agents/agent-safety\"]",
+      "[\"guides/agents/connect-over-mcp\"]",
+      "[\"guides/agents/model-agent-memory\"]",
+      "[\"guides/agents/run-in-a-sandbox\"]",
+      "[\"guides/cli/interactive-shell\"]",
+      "[\"guides/cli/scripting\"]",
+      "[\"guides/cypher/full-text-and-hybrid-search\"]",
+      "[\"guides/cypher/geospatial\"]",
+      "[\"guides/cypher/import-csv\"]",
+      "[\"guides/cypher/load-json-from-a-url\"]",
+      "[\"guides/cypher/ontology\"]",
+      "[\"guides/cypher/parameters\"]",
+      "[\"guides/cypher/tune-a-query\"]",
+      "[\"guides/embed/browser\"]",
+      "[\"guides/embed/dotnet\"]",
+      "[\"guides/embed/go\"]",
+      "[\"guides/embed/java\"]",
+      "[\"guides/embed/swift\"]",
+      "[\"guides/extensions/git-to-graph\"]",
+      "[\"guides/extensions/install-and-run\"]",
+      "[\"guides/integrations/claude-agent-sdk\"]",
+      "[\"guides/integrations/crewai\"]",
+      "[\"guides/integrations/langchain\"]",
+      "[\"guides/integrations/langgraph\"]",
+      "[\"guides/integrations/llamaindex\"]",
+      "[\"guides/integrations/mastra\"]",
+      "[\"guides/integrations/openai-agents-sdk\"]",
+      "[\"guides/integrations/pydantic-ai\"]",
+      "[\"guides/integrations/vercel-ai-sdk\"]",
+      "[\"guides/migrate/from-json-files\"]",
+      "[\"guides/migrate/from-kuzu\"]",
+      "[\"guides/migrate/from-neo4j\"]",
+      "[\"guides/migrate/from-sqlite\"]",
+      "[\"guides/neo4j/push-to-neo4j\"]",
+      "[\"guides/operate/durability-modes\"]",
+      "[\"guides/operate/sizing-and-memory\"]",
+      "[\"guides/operate/troubleshooting\"]",
+      "[\"guides/operate/two-processes-one-store\"]",
+      "[\"guides/operate/upgrade-a-store\"]",
+      "[\"guides/serve/auth-and-tls\"]",
+      "[\"guides/serve/bolt\"]",
+      "[\"guides/serve/docker\"]",
+      "[\"guides/serve/mcp\"]",
+      "[\"guides/storage/backup-and-restore\"]",
+      "[\"guides/storage/choose-a-store-layout\"]",
+      "[\"guides/storage/clone-and-convert\"]",
+      "[\"reference/api\"]",
+      "[\"reference/api/javascript\"]",
+      "[\"reference/api/python\"]",
+      "[\"reference/api/rust\"]",
+      "[\"reference/api/swift\"]",
+      "[\"reference/api/wasm\"]",
+      "[\"reference/cli\"]",
+      "[\"reference/cli/clone\"]",
+      "[\"reference/cli/dot-commands\"]",
+      "[\"reference/cli/environment-variables\"]",
+      "[\"reference/cli/exit-codes-and-errors\"]",
+      "[\"reference/cli/extension\"]",
+      "[\"reference/cli/flags\"]",
+      "[\"reference/cli/info\"]",
+      "[\"reference/cli/pull\"]",
+      "[\"reference/cli/push\"]",
+      "[\"reference/cli/run\"]",
+      "[\"reference/cli/upgrade\"]",
+      "[\"reference/cypher/differences-from-neo4j\"]",
+      "[\"reference/cypher/overview\"]",
+      "[\"reference/cypher/schema-clauses\"]",
+      "[\"reference/cypher/writing-clauses\"]",
+      "[\"reference/docs-graph\"]",
+      "[\"reference/limitations\"]",
+      "[\"reference/privacy-and-telemetry\"]",
+      "[\"reference/project\"]",
+      "[\"reference/security\"]",
+      "[\"reference/server/bolt\"]",
+      "[\"reference/server/mcp\"]",
+      "[\"reference/storage/formats\"]",
+      "[\"reference/storage/limits-and-sizing\"]",
+      "[\"reference/storage/wal-and-checkpoints\"]"
+    ],
+    "undocumented-flags": []
+  },
+  "before": {
+    "capabilities-unverified": [],
+    "examples-unknown-flag": [
+      "[\"get-started/agent-quickstart#example-34\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-35\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-36\",\"--safe\"]",
+      "[\"get-started/dotnet#example-1\",\"--branch\"]",
+      "[\"get-started/dotnet#example-1\",\"--depth\"]",
+      "[\"get-started/install#example-10\",\"--branch\"]",
+      "[\"get-started/install#example-10\",\"--depth\"]",
+      "[\"guides/agents/agent-safety#example-10\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-24\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-26\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-7\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-8\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-9\",\"--safe\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--header\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--transport\"]",
+      "[\"guides/agents/diffable-memory#example-12\",\"--short\"]",
+      "[\"guides/agents/diffable-memory#example-15\",\"--git\"]",
+      "[\"guides/agents/install-the-skill#example-6\",\"--skill\"]",
+      "[\"guides/agents/install-the-skill#example-7\",\"--skill\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--network\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--rm\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-9\",\"--rm\"]",
+      "[\"guides/cypher/load-json-from-a-url#example-7\",\"--safe\"]",
+      "[\"guides/extensions/fs-to-graph#example-3\",\"--ignore-patterns\"]",
+      "[\"guides/extensions/install-and-run#example-22\",\"--name\"]",
+      "[\"guides/extensions/write-an-extension#example-18\",\"--min-length\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--labels,\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--query,\"]",
+      "[\"guides/serve/docker#example-2\",\"--name\"]",
+      "[\"guides/serve/docker#example-4\",\"--name\"]",
+      "[\"guides/storage/obsidian-vault#example-7\",\"---\"]",
+      "[\"reference/cli/agent-mode#example-1\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-2\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-5\",\"--no-agent-mode\"]",
+      "[\"reference/cli/clone#example-12\",\"---\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-17\",\"--bogus\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-18\",\"--bogus\"]",
+      "[\"reference/cli/flags#example-2\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-3\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-5\",\"--timeout:\"]",
+      "[\"reference/cli/push#example-12\",\"--labels,\"]",
+      "[\"reference/cli/push#example-12\",\"--query,\"]",
+      "[\"reference/cli/run#example-10\",\"--nam\"]",
+      "[\"reference/cli/run#example-5\",\"--name\"]",
+      "[\"reference/cli/run#example-9\",\"--nam\"]",
+      "[\"reference/cli/serve#example-1\",\"--no-safe]\"]",
+      "[\"reference/server/bolt#example-2\",\"--auth)\"]",
+      "[\"reference/storage/formats#example-3\",\"---\"]",
+      "[\"reference/storage/limits-and-sizing#example-7\",\"--logical-graph-size-limit:\"]"
+    ],
+    "flags-of-push": [
+      "[\"push-allow-plaintext\",\"--allow-plaintext\",[\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-batch-size\",\"--batch-size\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-database\",\"--database\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+      "[\"push-dry-run\",\"--dry-run\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-json\",\"--json\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+      "[\"push-labels\",\"--labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-merge-key\",\"--merge-key\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-nodes-update\",\"--nodes-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-query\",\"--query\",[\"concepts/problems-relate-solves\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-rel-key\",\"--rel-key\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rel-mode\",\"--rel-mode\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rels-update\",\"--rels-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-to\",\"--to\",[\"concepts/security-and-trust\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/environment-variables\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-types\",\"--types\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-unkeyed-labels\",\"--unkeyed-labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-updated-at\",\"--updated-at\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]"
+    ],
+    "lock-file-sections": [
+      "[\"guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec\"]",
+      "[\"guides/embed/python#if-it-goes-wrong\"]",
+      "[\"guides/operate/two-processes-one-store#see-what-the-second-process-gets\"]",
+      "[\"guides/operate/upgrade-a-store#read-the-stores-format-version\"]",
+      "[\"guides/storage/obsidian-vault#\"]",
+      "[\"guides/storage/schema-as-files#diff-the-data-too\"]",
+      "[\"reference/api/python#open-options\"]",
+      "[\"reference/storage/formats#directory-store-files\"]",
+      "[\"reference/storage/wal-and-checkpoints#examples\"]",
+      "[\"reference/storage/wal-and-checkpoints#files-on-disk\"]"
+    ],
+    "orphan-pages": [],
+    "prereq-push-guide": [
+      "[\"get-started/install\"]",
+      "[\"guides/neo4j/pull-from-neo4j\"]"
+    ],
+    "see-also-resolves": [
+      "[\"safe-mode\",\"reference/cli/flags#safety\"]"
+    ],
+    "term-pages-store": [
+      "[\"concepts/cypher-dialect\"]",
+      "[\"concepts/namespaces\"]",
+      "[\"concepts/problems-relate-solves\"]",
+      "[\"concepts/storage-and-durability\"]",
+      "[\"concepts/transactions-and-concurrency\"]",
+      "[\"concepts/where-relate-fits\"]",
+      "[\"get-started/agent-memory\"]",
+      "[\"get-started/agent-quickstart\"]",
+      "[\"get-started/browser\"]",
+      "[\"get-started/c\"]",
+      "[\"get-started/dotnet\"]",
+      "[\"get-started/first-graph\"]",
+      "[\"get-started/go\"]",
+      "[\"get-started/install\"]",
+      "[\"get-started/java\"]",
+      "[\"get-started/node\"]",
+      "[\"get-started/python\"]",
+      "[\"get-started/rust\"]",
+      "[\"get-started/swift\"]",
+      "[\"guides/agents/agent-safety\"]",
+      "[\"guides/agents/connect-over-mcp\"]",
+      "[\"guides/agents/model-agent-memory\"]",
+      "[\"guides/agents/run-in-a-sandbox\"]",
+      "[\"guides/cli/interactive-shell\"]",
+      "[\"guides/cli/scripting\"]",
+      "[\"guides/cypher/full-text-and-hybrid-search\"]",
+      "[\"guides/cypher/geospatial\"]",
+      "[\"guides/cypher/import-csv\"]",
+      "[\"guides/cypher/load-json-from-a-url\"]",
+      "[\"guides/cypher/ontology\"]",
+      "[\"guides/cypher/parameters\"]",
+      "[\"guides/cypher/tune-a-query\"]",
+      "[\"guides/embed/browser\"]",
+      "[\"guides/embed/dotnet\"]",
+      "[\"guides/embed/go\"]",
+      "[\"guides/embed/java\"]",
+      "[\"guides/embed/swift\"]",
+      "[\"guides/extensions/git-to-graph\"]",
+      "[\"guides/extensions/install-and-run\"]",
+      "[\"guides/integrations/claude-agent-sdk\"]",
+      "[\"guides/integrations/crewai\"]",
+      "[\"guides/integrations/langchain\"]",
+      "[\"guides/integrations/langgraph\"]",
+      "[\"guides/integrations/llamaindex\"]",
+      "[\"guides/integrations/mastra\"]",
+      "[\"guides/integrations/openai-agents-sdk\"]",
+      "[\"guides/integrations/pydantic-ai\"]",
+      "[\"guides/integrations/vercel-ai-sdk\"]",
+      "[\"guides/migrate/from-json-files\"]",
+      "[\"guides/migrate/from-kuzu\"]",
+      "[\"guides/migrate/from-neo4j\"]",
+      "[\"guides/migrate/from-sqlite\"]",
+      "[\"guides/neo4j/push-to-neo4j\"]",
+      "[\"guides/operate/durability-modes\"]",
+      "[\"guides/operate/sizing-and-memory\"]",
+      "[\"guides/operate/troubleshooting\"]",
+      "[\"guides/operate/two-processes-one-store\"]",
+      "[\"guides/operate/upgrade-a-store\"]",
+      "[\"guides/serve/auth-and-tls\"]",
+      "[\"guides/serve/bolt\"]",
+      "[\"guides/serve/docker\"]",
+      "[\"guides/serve/mcp\"]",
+      "[\"guides/storage/backup-and-restore\"]",
+      "[\"guides/storage/choose-a-store-layout\"]",
+      "[\"guides/storage/clone-and-convert\"]",
+      "[\"reference/api\"]",
+      "[\"reference/api/javascript\"]",
+      "[\"reference/api/python\"]",
+      "[\"reference/api/rust\"]",
+      "[\"reference/api/swift\"]",
+      "[\"reference/api/wasm\"]",
+      "[\"reference/cli\"]",
+      "[\"reference/cli/clone\"]",
+      "[\"reference/cli/dot-commands\"]",
+      "[\"reference/cli/environment-variables\"]",
+      "[\"reference/cli/exit-codes-and-errors\"]",
+      "[\"reference/cli/extension\"]",
+      "[\"reference/cli/flags\"]",
+      "[\"reference/cli/info\"]",
+      "[\"reference/cli/pull\"]",
+      "[\"reference/cli/push\"]",
+      "[\"reference/cli/run\"]",
+      "[\"reference/cli/upgrade\"]",
+      "[\"reference/cypher/differences-from-neo4j\"]",
+      "[\"reference/cypher/overview\"]",
+      "[\"reference/cypher/schema-clauses\"]",
+      "[\"reference/cypher/writing-clauses\"]",
+      "[\"reference/docs-graph\"]",
+      "[\"reference/limitations\"]",
+      "[\"reference/privacy-and-telemetry\"]",
+      "[\"reference/project\"]",
+      "[\"reference/security\"]",
+      "[\"reference/server/bolt\"]",
+      "[\"reference/server/mcp\"]",
+      "[\"reference/storage/formats\"]",
+      "[\"reference/storage/limits-and-sizing\"]",
+      "[\"reference/storage/wal-and-checkpoints\"]"
+    ],
+    "undocumented-flags": []
+  },
+  "changes": [
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 0
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 1
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 2
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 3
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 4
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 5
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/extension\"})->(Flag{\"id\":\"version\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/extension\"})->(Flag{\"id\":\"version\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 6
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 7
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 8
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"param\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"param\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 9
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 10
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 11
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 12
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 13
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"load\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"load\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 14
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"read-only\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 15
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 16
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 17
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"read-only\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 18
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 19
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 20
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"command\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"command\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 21
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"feedback-category\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"feedback-category\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 22
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 23
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 24
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"extension\"})->(Flag{\"id\":\"version\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"extension\"})->(Flag{\"id\":\"version\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 25
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-expected\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-expected\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 26
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-observed\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-observed\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 27
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 28
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"json\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 29
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 30
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 31
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"param\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"param\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 32
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 33
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"json\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 34
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 35
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 36
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"run\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"run\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 37
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 38
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"load\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"load\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 39
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"read-only\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"read-only\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 40
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 41
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 42
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 43
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 44
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 45
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"push-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"push-query\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 46
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 47
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/problems-relate-solves\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 48
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"concepts/security-and-trust\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/security-and-trust\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 49
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"get-started/agent-memory\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"get-started/agent-memory\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 50
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"get-started/agent-quickstart\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"get-started/agent-quickstart\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 51
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"get-started/agent-quickstart\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"get-started/agent-quickstart\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 52
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 53
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 54
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"serve-load\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"serve-load\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 55
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/agent-safety\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 56
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/connect-over-mcp\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/connect-over-mcp\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 57
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/connect-over-mcp\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/connect-over-mcp\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 58
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/install-the-skill\"})->(Flag{\"id\":\"skill-force\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/install-the-skill\"})->(Flag{\"id\":\"skill-force\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 59
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 60
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 61
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/text-to-cypher\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/text-to-cypher\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 62
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/agents/text-to-cypher\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/text-to-cypher\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 63
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/extensions/fs-to-graph\"})->(Flag{\"id\":\"run-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/extensions/fs-to-graph\"})->(Flag{\"id\":\"run-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 64
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/extensions/git-to-graph\"})->(Flag{\"id\":\"run-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/extensions/git-to-graph\"})->(Flag{\"id\":\"run-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 65
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/extensions/install-and-run\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/extensions/install-and-run\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 66
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/extensions/install-and-run\"})->(Flag{\"id\":\"run-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/extensions/install-and-run\"})->(Flag{\"id\":\"run-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 67
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/extensions/install-and-run\"})->(Flag{\"id\":\"skill-force\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/extensions/install-and-run\"})->(Flag{\"id\":\"skill-force\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 68
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/extensions/write-an-extension\"})->(Flag{\"id\":\"run-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/extensions/write-an-extension\"})->(Flag{\"id\":\"run-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 69
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/integrations/claude-agent-sdk\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/integrations/claude-agent-sdk\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 70
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/integrations/claude-agent-sdk\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/integrations/claude-agent-sdk\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 71
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/integrations/vercel-ai-sdk\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/integrations/vercel-ai-sdk\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 72
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"pull-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"pull-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 73
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 74
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 75
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 76
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 77
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"pull-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"pull-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 78
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 79
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"pull-param\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"pull-param\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 80
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 81
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 82
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 83
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/pull-from-neo4j\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 84
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 85
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 86
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-json\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 87
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/neo4j/push-to-neo4j\"})->(Flag{\"id\":\"push-query\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 88
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/crash-and-recovery\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/crash-and-recovery\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 89
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/durability-modes\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/durability-modes\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 90
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/sizing-and-memory\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/sizing-and-memory\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 91
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/troubleshooting\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/troubleshooting\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 92
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/troubleshooting\"})->(Flag{\"id\":\"info-json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/troubleshooting\"})->(Flag{\"id\":\"info-json\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 93
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/two-processes-one-store\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/two-processes-one-store\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 94
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/two-processes-one-store\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/two-processes-one-store\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 95
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 96
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"info-json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"info-json\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 97
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/auth-and-tls\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/auth-and-tls\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 98
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/auth-and-tls\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/auth-and-tls\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 99
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/bolt\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/bolt\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 100
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/bolt\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/bolt\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 101
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/docker\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/docker\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 102
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/docker\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/docker\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 103
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/http-query-api\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/http-query-api\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 104
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/http-query-api\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/http-query-api\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 105
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/mcp\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/mcp\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 106
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/serve/mcp\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/serve/mcp\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 107
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/storage/backup-and-restore\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/storage/backup-and-restore\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 108
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/storage/choose-a-store-layout\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/storage/choose-a-store-layout\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 109
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/storage/clone-and-convert\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/storage/clone-and-convert\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 110
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/storage/obsidian-vault\"})->(Flag{\"id\":\"clone-markdown-body-properties\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/storage/obsidian-vault\"})->(Flag{\"id\":\"clone-markdown-body-properties\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 111
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/storage/read-only-and-follow\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/storage/read-only-and-follow\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 112
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"guides/storage/read-only-and-follow\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/storage/read-only-and-follow\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 113
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/api\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/api\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 114
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/api\"})->(Flag{\"id\":\"serve-load\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/api\"})->(Flag{\"id\":\"serve-load\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 115
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/api\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/api\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 116
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"clone-markdown-body-properties\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"clone-markdown-body-properties\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 117
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"clone-wal-dir\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"clone-wal-dir\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 118
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 119
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/environment-variables\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/environment-variables\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 120
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/extension\"})->(Flag{\"id\":\"extension-version\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/extension\"})->(Flag{\"id\":\"extension-version\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 121
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/feedback\"})->(Flag{\"id\":\"agent-feedback-command\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/feedback\"})->(Flag{\"id\":\"agent-feedback-command\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 122
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/feedback\"})->(Flag{\"id\":\"feedback-expected\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/feedback\"})->(Flag{\"id\":\"feedback-expected\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 123
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/feedback\"})->(Flag{\"id\":\"feedback-observed\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/feedback\"})->(Flag{\"id\":\"feedback-observed\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 124
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"agent-feedback-category\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"agent-feedback-category\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 125
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"feedback-expected\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"feedback-expected\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 126
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"feedback-observed\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"feedback-observed\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 127
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 128
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 129
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"push-query\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 130
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"skill-force\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/flags\"})->(Flag{\"id\":\"skill-force\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 131
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 132
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"info-json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"info-json\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 133
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"pull-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"pull-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 134
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 135
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"pull-param\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"pull-param\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 136
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 137
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 138
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 139
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-json\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 140
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"push-query\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 141
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/run\"})->(Flag{\"id\":\"run-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/run\"})->(Flag{\"id\":\"run-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 142
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 143
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-load\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-load\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 144
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 145
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-snapshot-format\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"serve-snapshot-format\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 146
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cli/skill\"})->(Flag{\"id\":\"skill-force\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/skill\"})->(Flag{\"id\":\"skill-force\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 147
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cypher/differences-from-neo4j\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cypher/differences-from-neo4j\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 148
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/cypher/differences-from-neo4j\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cypher/differences-from-neo4j\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 149
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 150
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"serve-load\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"serve-load\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 151
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 152
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"clone-wal-dir\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"clone-wal-dir\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 153
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 154
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"pull-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"pull-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 155
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 156
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 157
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"push-query\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 158
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 159
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 160
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"skill-force\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/errors\"})->(Flag{\"id\":\"skill-force\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 161
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/security\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/security\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 162
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 163
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 164
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 165
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 166
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/server/mcp\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/mcp\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 167
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/server/mcp\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/mcp\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 168
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/storage/formats\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/storage/formats\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 169
+    },
+    {
+      "describe": "RelDelete DOCUMENTS(Page{\"id\":\"reference/storage/wal-and-checkpoints\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/storage/wal-and-checkpoints\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "DOCUMENTS",
+      "seq": 170
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"agent-feedback-category\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"agent-feedback-category\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 171
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"agent-feedback-command\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"agent-feedback-command\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 172
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"clone-markdown-body-properties\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"clone-markdown-body-properties\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 173
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"clone-wal-dir\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"clone-wal-dir\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 174
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"extension\"})->(Flag{\"id\":\"extension-version\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"extension\"})->(Flag{\"id\":\"extension-version\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 175
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"feedback-expected\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"feedback-expected\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 176
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"feedback-observed\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"feedback-observed\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 177
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"info-database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"info-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 178
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"info-json\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"info-json\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 179
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"pull-database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"pull-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 180
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"pull-from\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"pull-from\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 181
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"pull-param\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"pull-param\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 182
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-allow-plaintext\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 183
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 184
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-json\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-json\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 185
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-query\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"push-query\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 186
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"run\"})->(Flag{\"id\":\"run-database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"run\"})->(Flag{\"id\":\"run-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 187
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-database\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 188
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-load\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-load\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 189
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-read-only\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 190
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-snapshot-format\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"serve-snapshot-format\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 191
+    },
+    {
+      "describe": "RelDelete HAS_FLAG(Command{\"id\":\"skill\"})->(Flag{\"id\":\"skill-force\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"skill\"})->(Flag{\"id\":\"skill-force\"})",
+      "kind": "RelDelete",
+      "props": {},
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "rtype": "HAS_FLAG",
+      "seq": 192
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"agent-feedback-category\"}",
+      "key": "Flag{\"id\":\"agent-feedback-category\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 193
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"agent-feedback-command\"}",
+      "key": "Flag{\"id\":\"agent-feedback-command\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 194
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"clone-markdown-body-properties\"}",
+      "key": "Flag{\"id\":\"clone-markdown-body-properties\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 195
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"clone-wal-dir\"}",
+      "key": "Flag{\"id\":\"clone-wal-dir\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 196
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"extension-version\"}",
+      "key": "Flag{\"id\":\"extension-version\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 197
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"feedback-expected\"}",
+      "key": "Flag{\"id\":\"feedback-expected\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 198
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"feedback-observed\"}",
+      "key": "Flag{\"id\":\"feedback-observed\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 199
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"info-database\"}",
+      "key": "Flag{\"id\":\"info-database\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 200
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"info-json\"}",
+      "key": "Flag{\"id\":\"info-json\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 201
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"pull-database\"}",
+      "key": "Flag{\"id\":\"pull-database\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 202
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"pull-from\"}",
+      "key": "Flag{\"id\":\"pull-from\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 203
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"pull-param\"}",
+      "key": "Flag{\"id\":\"pull-param\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 204
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"push-allow-plaintext\"}",
+      "key": "Flag{\"id\":\"push-allow-plaintext\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 205
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"push-database\"}",
+      "key": "Flag{\"id\":\"push-database\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 206
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"push-json\"}",
+      "key": "Flag{\"id\":\"push-json\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 207
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"push-query\"}",
+      "key": "Flag{\"id\":\"push-query\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 208
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"run-database\"}",
+      "key": "Flag{\"id\":\"run-database\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 209
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"serve-database\"}",
+      "key": "Flag{\"id\":\"serve-database\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 210
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"serve-load\"}",
+      "key": "Flag{\"id\":\"serve-load\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 211
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"serve-read-only\"}",
+      "key": "Flag{\"id\":\"serve-read-only\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 212
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"serve-snapshot-format\"}",
+      "key": "Flag{\"id\":\"serve-snapshot-format\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 213
+    },
+    {
+      "describe": "NodeDelete Flag{\"id\":\"skill-force\"}",
+      "key": "Flag{\"id\":\"skill-force\"}",
+      "kind": "NodeDelete",
+      "push_reason": "push never deletes on the remote",
+      "pushable": false,
+      "seq": 214
+    }
+  ],
+  "classification": {
+    "error": "",
+    "kind": "WRITE",
+    "notifications": [
+      "01N52 Unknown property key",
+      "01N52 Unknown property key"
+    ],
+    "query_types": [
+      "w"
+    ],
+    "refusals": [],
+    "warnings": []
+  },
+  "counter_check": {
+    "NodeDelete": {
+      "change_set": 22,
+      "counter": 22
+    },
+    "RelCreate": {
+      "change_set": 43,
+      "counter": 43
+    },
+    "RelDelete": {
+      "change_set": 150,
+      "counter": 150
+    }
+  },
+  "counter_check_ok": true,
+  "counters": {
+    "constraints_added": 0,
+    "constraints_removed": 0,
+    "indexes_added": 0,
+    "indexes_removed": 0,
+    "labels_added": 0,
+    "labels_removed": 0,
+    "nodes_created": 0,
+    "nodes_deleted": 22,
+    "properties_set": 0,
+    "relationships_created": 43,
+    "relationships_deleted": 150
+  },
+  "coverage": {
+    "at": "2026-11-28T06:49:09+07:00",
+    "checked": {
+      "degree_nodes": 268,
+      "keyed_anchors": 0,
+      "questions": 9,
+      "scope_statements": 16,
+      "whole_labels": 3
+    },
+    "complete": true,
+    "misses": [],
+    "scope_add": [],
+    "source": "live"
+  },
+  "expect": [
+    "flags-of-push"
+  ],
+  "flipped": [
+    "flags-of-push"
+  ],
+  "footprint": {
+    "anchors": [
+      {
+        "key": null,
+        "label": "Command"
+      },
+      {
+        "key": null,
+        "label": "Flag"
+      },
+      {
+        "key": null,
+        "label": "Page"
+      }
+    ],
+    "deletes": true,
+    "labels": [
+      "Command",
+      "Flag",
+      "Page"
+    ],
+    "length": 1,
+    "notes": [],
+    "types": [
+      "DOCUMENTS",
+      "HAS_FLAG"
+    ],
+    "unbounded": false,
+    "untyped": false
+  },
+  "kind_counts": {
+    "NodeDelete": 22,
+    "RelCreate": 43,
+    "RelDelete": 150
+  },
+  "merge_keys": {
+    "Capability": [
+      "id"
+    ],
+    "Command": [
+      "id"
+    ],
+    "CookbookRecipe": [
+      "id"
+    ],
+    "Example": [
+      "id"
+    ],
+    "Flag": [
+      "id"
+    ],
+    "Index": [
+      "id"
+    ],
+    "Page": [
+      "id"
+    ],
+    "Problem": [
+      "id"
+    ],
+    "Section": [
+      "id"
+    ],
+    "Surface": [
+      "id"
+    ],
+    "Term": [
+      "id"
+    ]
+  },
+  "meta": {
+    "created_at": "2026-11-28T06:49:09+07:00",
+    "id": "demo-hold",
+    "machine": "Darwin arm64 Apple M1 Max",
+    "neo4j_image": "neo4j:2026.10.2-community",
+    "relate_cli_version": "Relate v1.4.0",
+    "relate_version": "1.4.0"
+  },
+  "params": {
+    "pairs": [
+      {
+        "new": "pull-allow-plaintext",
+        "old": "push-allow-plaintext"
+      },
+      {
+        "new": "feedback-category",
+        "old": "agent-feedback-category"
+      },
+      {
+        "new": "command",
+        "old": "agent-feedback-command"
+      },
+      {
+        "new": "database",
+        "old": "info-database"
+      },
+      {
+        "new": "database",
+        "old": "pull-database"
+      },
+      {
+        "new": "database",
+        "old": "push-database"
+      },
+      {
+        "new": "database",
+        "old": "run-database"
+      },
+      {
+        "new": "database",
+        "old": "serve-database"
+      },
+      {
+        "new": "agent-feedback-expected",
+        "old": "feedback-expected"
+      },
+      {
+        "new": "extension-force",
+        "old": "skill-force"
+      },
+      {
+        "new": "extension-from",
+        "old": "pull-from"
+      },
+      {
+        "new": "json",
+        "old": "info-json"
+      },
+      {
+        "new": "json",
+        "old": "push-json"
+      },
+      {
+        "new": "load",
+        "old": "serve-load"
+      },
+      {
+        "new": "markdown-body-properties",
+        "old": "clone-markdown-body-properties"
+      },
+      {
+        "new": "agent-feedback-observed",
+        "old": "feedback-observed"
+      },
+      {
+        "new": "param",
+        "old": "pull-param"
+      },
+      {
+        "new": "pull-query",
+        "old": "push-query"
+      },
+      {
+        "new": "read-only",
+        "old": "serve-read-only"
+      },
+      {
+        "new": "snapshot-format",
+        "old": "serve-snapshot-format"
+      },
+      {
+        "new": "version",
+        "old": "extension-version"
+      },
+      {
+        "new": "wal-dir",
+        "old": "clone-wal-dir"
+      }
+    ]
+  },
+  "pull": {
+    "counts_match": true,
+    "neo4j_same_statements": {
+      "nodes": 951,
+      "rels": 3380
+    },
+    "seconds": 0.446,
+    "slice": {
+      "nodes": 951,
+      "rels": 3380
+    }
+  },
+  "push_gap": [
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214
+  ],
+  "push_summary": "push cannot apply 172 of 215 changes",
+  "record_sha256": "234c18aeaf6d69f122d901596f0f25ebc991a15662326b8546a9e41cc1498a51",
+  "reductions": {
+    "flags-of-push": {
+      "alone_flip": null,
+      "grouped": false,
+      "kept": [
+        33
+      ],
+      "of": 215,
+      "one_minimal": true,
+      "outcomes": {
+        "flip": 8,
+        "inconclusive": 0,
+        "no-flip": 4
+      },
+      "reproduces_full": false,
+      "required_by": [],
+      "seconds": 0.0453,
+      "status": "1-minimal",
+      "trials": 12
+    }
+  },
+  "replay_check": {
+    "by_element_id": true,
+    "by_merge_key": true
+  },
+  "replay_ok": true,
+  "rollback_restored": true,
+  "seconds": 0.316,
+  "slice_counts": {
+    "nodes": 951,
+    "rels": 3380
+  },
+  "slice_sha256": "d1accac71eac058ed1ea16ffce92daa0e1486c318f963557a9d3ee1e3b04de14",
+  "slice_unchanged": true,
+  "statements": [
+    "UNWIND $pairs AS pr\nMATCH (old:Flag {id: pr.old})\nMATCH (new:Flag {id: pr.new})\nOPTIONAL MATCH (p:Page)-[d:DOCUMENTS]->(old)\nFOREACH (_ IN CASE WHEN p IS NULL THEN [] ELSE [1] END | MERGE (p)-[:DOCUMENTS]->(new))\nDELETE d\nWITH DISTINCT old, new\nOPTIONAL MATCH (c:Command)-[h:HAS_FLAG]->(old)\nFOREACH (_ IN CASE WHEN c IS NULL THEN [] ELSE [1] END | MERGE (c)-[:HAS_FLAG]->(new))\nDELETE h\nWITH DISTINCT old\nDETACH DELETE old"
+  ],
+  "verdict": {
+    "answers_line": "answers: 1 changed (0 unasked)",
+    "axes": [
+      "transport"
+    ],
+    "exit": 3,
+    "reasons": [
+      "push cannot carry 172 of 215 changes; pushed, Neo4j would end in a state the rehearsal never showed"
+    ],
+    "transport_line": "transport: push cannot carry 172 of 215 changes",
+    "unasked": [],
+    "verdict": "HOLD"
+  },
+  "write_seconds": 0.0264,
+  "write_sha256": "3945397821e0027ff1e7b6aaae92c9b495b4c3bc482c753b019b2812e29aa6d0"
+}

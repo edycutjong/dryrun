@@ -1,0 +1,1325 @@
+{
+  "after": {
+    "capabilities-unverified": [],
+    "examples-unknown-flag": [
+      "[\"get-started/agent-quickstart#example-34\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-35\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-36\",\"--safe\"]",
+      "[\"get-started/dotnet#example-1\",\"--branch\"]",
+      "[\"get-started/dotnet#example-1\",\"--depth\"]",
+      "[\"get-started/install#example-10\",\"--branch\"]",
+      "[\"get-started/install#example-10\",\"--depth\"]",
+      "[\"guides/agents/agent-safety#example-10\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-24\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-26\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-7\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-8\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-9\",\"--safe\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--header\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--transport\"]",
+      "[\"guides/agents/diffable-memory#example-12\",\"--short\"]",
+      "[\"guides/agents/diffable-memory#example-15\",\"--git\"]",
+      "[\"guides/agents/install-the-skill#example-6\",\"--skill\"]",
+      "[\"guides/agents/install-the-skill#example-7\",\"--skill\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--network\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--rm\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-9\",\"--rm\"]",
+      "[\"guides/cypher/load-json-from-a-url#example-7\",\"--safe\"]",
+      "[\"guides/extensions/fs-to-graph#example-3\",\"--ignore-patterns\"]",
+      "[\"guides/extensions/install-and-run#example-22\",\"--name\"]",
+      "[\"guides/extensions/write-an-extension#example-18\",\"--min-length\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--labels,\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--query,\"]",
+      "[\"guides/serve/docker#example-2\",\"--name\"]",
+      "[\"guides/serve/docker#example-4\",\"--name\"]",
+      "[\"guides/storage/obsidian-vault#example-7\",\"---\"]",
+      "[\"reference/cli/agent-mode#example-1\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-2\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-5\",\"--no-agent-mode\"]",
+      "[\"reference/cli/clone#example-12\",\"---\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-17\",\"--bogus\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-18\",\"--bogus\"]",
+      "[\"reference/cli/flags#example-2\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-3\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-5\",\"--timeout:\"]",
+      "[\"reference/cli/push#example-12\",\"--labels,\"]",
+      "[\"reference/cli/push#example-12\",\"--query,\"]",
+      "[\"reference/cli/run#example-10\",\"--nam\"]",
+      "[\"reference/cli/run#example-5\",\"--name\"]",
+      "[\"reference/cli/run#example-9\",\"--nam\"]",
+      "[\"reference/cli/serve#example-1\",\"--no-safe]\"]",
+      "[\"reference/server/bolt#example-2\",\"--auth)\"]",
+      "[\"reference/storage/formats#example-3\",\"---\"]",
+      "[\"reference/storage/limits-and-sizing#example-7\",\"--logical-graph-size-limit:\"]"
+    ],
+    "flags-of-push": [
+      "[\"database\",\"--database\",[\"concepts/agent-native\",\"concepts/problems-relate-solves\",\"get-started/agent-memory\",\"get-started/agent-quickstart\",\"get-started/first-graph\",\"get-started/install\",\"guides/agents/agent-safety\",\"guides/agents/connect-over-mcp\",\"guides/agents/diffable-memory\",\"guides/agents/drive-relate-from-an-agent\",\"guides/agents/model-agent-memory\",\"guides/agents/run-in-a-sandbox\",\"guides/agents/text-to-cypher\",\"guides/agents/use-in-ci\",\"guides/cli/interactive-shell\",\"guides/cli/output-formats\",\"guides/cli/scripting\",\"guides/cypher/geospatial\",\"guides/cypher/import-csv\",\"guides/cypher/indexes-and-constraints\",\"guides/cypher/load-json-from-a-url\",\"guides/cypher/ontology\",\"guides/cypher/parameters\",\"guides/cypher/tune-a-query\",\"guides/embed/c\",\"guides/extensions/fs-to-graph\",\"guides/extensions/git-to-graph\",\"guides/extensions/install-and-run\",\"guides/extensions/write-an-extension\",\"guides/integrations/claude-agent-sdk\",\"guides/integrations/crewai\",\"guides/integrations/langchain\",\"guides/integrations/langgraph\",\"guides/integrations/llamaindex\",\"guides/integrations/mastra\",\"guides/integrations/openai-agents-sdk\",\"guides/integrations/pydantic-ai\",\"guides/integrations/vercel-ai-sdk\",\"guides/migrate/from-a-vector-store\",\"guides/migrate/from-json-files\",\"guides/migrate/from-kuzu\",\"guides/migrate/from-neo4j\",\"guides/migrate/from-sqlite\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"guides/operate/crash-and-recovery\",\"guides/operate/durability-modes\",\"guides/operate/sizing-and-memory\",\"guides/operate/troubleshooting\",\"guides/operate/two-processes-one-store\",\"guides/operate/upgrade-a-store\",\"guides/serve/auth-and-tls\",\"guides/serve/bolt\",\"guides/serve/docker\",\"guides/serve/http-query-api\",\"guides/serve/mcp\",\"guides/storage/backup-and-restore\",\"guides/storage/choose-a-store-layout\",\"guides/storage/clone-and-convert\",\"guides/storage/obsidian-vault\",\"guides/storage/read-only-and-follow\",\"guides/storage/schema-as-files\",\"reference/api\",\"reference/cli\",\"reference/cli/clone\",\"reference/cli/dot-commands\",\"reference/cli/exit-codes-and-errors\",\"reference/cli/flags\",\"reference/cli/info\",\"reference/cli/output-modes\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/cli/query\",\"reference/cli/run\",\"reference/cli/serve\",\"reference/cypher/differences-from-neo4j\",\"reference/cypher/explain-and-profile\",\"reference/cypher/notifications\",\"reference/cypher/procedures\",\"reference/cypher/search\",\"reference/cypher/writing-clauses\",\"reference/docs-graph\",\"reference/errors\",\"reference/server/bolt\",\"reference/server/http\",\"reference/server/mcp\",\"reference/storage/formats\",\"reference/storage/wal-and-checkpoints\"]]",
+      "[\"json\",\"--json\",[\"get-started/first-graph\",\"guides/agents/drive-relate-from-an-agent\",\"guides/agents/use-in-ci\",\"guides/neo4j/push-to-neo4j\",\"guides/operate/troubleshooting\",\"guides/operate/upgrade-a-store\",\"reference/cli\",\"reference/cli/agent-context\",\"reference/cli/agent-mode\",\"reference/cli/clone\",\"reference/cli/flags\",\"reference/cli/info\",\"reference/cli/output-modes\",\"reference/cli/push\",\"reference/cli/query\",\"reference/cli/upgrade\",\"reference/errors\"]]",
+      "[\"pull-allow-plaintext\",\"--allow-plaintext\",[\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"pull-query\",\"--query\",[\"concepts/problems-relate-solves\",\"guides/migrate/from-neo4j\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/pull\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-batch-size\",\"--batch-size\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-dry-run\",\"--dry-run\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-labels\",\"--labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-merge-key\",\"--merge-key\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-nodes-update\",\"--nodes-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rel-key\",\"--rel-key\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rel-mode\",\"--rel-mode\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rels-update\",\"--rels-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-to\",\"--to\",[\"concepts/security-and-trust\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/environment-variables\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-types\",\"--types\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-unkeyed-labels\",\"--unkeyed-labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-updated-at\",\"--updated-at\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]"
+    ],
+    "lock-file-sections": [
+      "[\"guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec\"]",
+      "[\"guides/embed/python#if-it-goes-wrong\"]",
+      "[\"guides/operate/two-processes-one-store#see-what-the-second-process-gets\"]",
+      "[\"guides/operate/upgrade-a-store#read-the-stores-format-version\"]",
+      "[\"guides/storage/obsidian-vault#\"]",
+      "[\"guides/storage/schema-as-files#diff-the-data-too\"]",
+      "[\"reference/api/python#open-options\"]",
+      "[\"reference/storage/formats#directory-store-files\"]",
+      "[\"reference/storage/wal-and-checkpoints#examples\"]",
+      "[\"reference/storage/wal-and-checkpoints#files-on-disk\"]"
+    ],
+    "orphan-pages": [],
+    "prereq-push-guide": [
+      "[\"get-started/install\"]",
+      "[\"guides/neo4j/pull-from-neo4j\"]"
+    ],
+    "see-also-resolves": [
+      "[\"safe-mode\",\"reference/cli/flags#safety\"]"
+    ],
+    "term-pages-store": [
+      "[\"concepts/cypher-dialect\"]",
+      "[\"concepts/namespaces\"]",
+      "[\"concepts/problems-relate-solves\"]",
+      "[\"concepts/storage-and-durability\"]",
+      "[\"concepts/transactions-and-concurrency\"]",
+      "[\"concepts/where-relate-fits\"]",
+      "[\"get-started/agent-memory\"]",
+      "[\"get-started/agent-quickstart\"]",
+      "[\"get-started/browser\"]",
+      "[\"get-started/c\"]",
+      "[\"get-started/dotnet\"]",
+      "[\"get-started/first-graph\"]",
+      "[\"get-started/go\"]",
+      "[\"get-started/install\"]",
+      "[\"get-started/java\"]",
+      "[\"get-started/node\"]",
+      "[\"get-started/python\"]",
+      "[\"get-started/rust\"]",
+      "[\"get-started/swift\"]",
+      "[\"guides/agents/agent-safety\"]",
+      "[\"guides/agents/connect-over-mcp\"]",
+      "[\"guides/agents/model-agent-memory\"]",
+      "[\"guides/agents/run-in-a-sandbox\"]",
+      "[\"guides/cli/interactive-shell\"]",
+      "[\"guides/cli/scripting\"]",
+      "[\"guides/cypher/full-text-and-hybrid-search\"]",
+      "[\"guides/cypher/geospatial\"]",
+      "[\"guides/cypher/import-csv\"]",
+      "[\"guides/cypher/load-json-from-a-url\"]",
+      "[\"guides/cypher/ontology\"]",
+      "[\"guides/cypher/parameters\"]",
+      "[\"guides/cypher/tune-a-query\"]",
+      "[\"guides/embed/browser\"]",
+      "[\"guides/embed/dotnet\"]",
+      "[\"guides/embed/go\"]",
+      "[\"guides/embed/java\"]",
+      "[\"guides/embed/swift\"]",
+      "[\"guides/extensions/git-to-graph\"]",
+      "[\"guides/extensions/install-and-run\"]",
+      "[\"guides/integrations/claude-agent-sdk\"]",
+      "[\"guides/integrations/crewai\"]",
+      "[\"guides/integrations/langchain\"]",
+      "[\"guides/integrations/langgraph\"]",
+      "[\"guides/integrations/llamaindex\"]",
+      "[\"guides/integrations/mastra\"]",
+      "[\"guides/integrations/openai-agents-sdk\"]",
+      "[\"guides/integrations/pydantic-ai\"]",
+      "[\"guides/integrations/vercel-ai-sdk\"]",
+      "[\"guides/migrate/from-json-files\"]",
+      "[\"guides/migrate/from-kuzu\"]",
+      "[\"guides/migrate/from-neo4j\"]",
+      "[\"guides/migrate/from-sqlite\"]",
+      "[\"guides/neo4j/push-to-neo4j\"]",
+      "[\"guides/operate/durability-modes\"]",
+      "[\"guides/operate/sizing-and-memory\"]",
+      "[\"guides/operate/troubleshooting\"]",
+      "[\"guides/operate/two-processes-one-store\"]",
+      "[\"guides/operate/upgrade-a-store\"]",
+      "[\"guides/serve/auth-and-tls\"]",
+      "[\"guides/serve/bolt\"]",
+      "[\"guides/serve/docker\"]",
+      "[\"guides/serve/mcp\"]",
+      "[\"guides/storage/backup-and-restore\"]",
+      "[\"guides/storage/choose-a-store-layout\"]",
+      "[\"guides/storage/clone-and-convert\"]",
+      "[\"reference/api\"]",
+      "[\"reference/api/javascript\"]",
+      "[\"reference/api/python\"]",
+      "[\"reference/api/rust\"]",
+      "[\"reference/api/swift\"]",
+      "[\"reference/api/wasm\"]",
+      "[\"reference/cli\"]",
+      "[\"reference/cli/clone\"]",
+      "[\"reference/cli/dot-commands\"]",
+      "[\"reference/cli/environment-variables\"]",
+      "[\"reference/cli/exit-codes-and-errors\"]",
+      "[\"reference/cli/extension\"]",
+      "[\"reference/cli/flags\"]",
+      "[\"reference/cli/info\"]",
+      "[\"reference/cli/pull\"]",
+      "[\"reference/cli/push\"]",
+      "[\"reference/cli/run\"]",
+      "[\"reference/cli/upgrade\"]",
+      "[\"reference/cypher/differences-from-neo4j\"]",
+      "[\"reference/cypher/overview\"]",
+      "[\"reference/cypher/schema-clauses\"]",
+      "[\"reference/cypher/writing-clauses\"]",
+      "[\"reference/docs-graph\"]",
+      "[\"reference/limitations\"]",
+      "[\"reference/privacy-and-telemetry\"]",
+      "[\"reference/project\"]",
+      "[\"reference/security\"]",
+      "[\"reference/server/bolt\"]",
+      "[\"reference/server/mcp\"]",
+      "[\"reference/storage/formats\"]",
+      "[\"reference/storage/limits-and-sizing\"]",
+      "[\"reference/storage/wal-and-checkpoints\"]"
+    ],
+    "undocumented-flags": []
+  },
+  "before": {
+    "capabilities-unverified": [],
+    "examples-unknown-flag": [
+      "[\"get-started/agent-quickstart#example-34\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-35\",\"--safe\"]",
+      "[\"get-started/agent-quickstart#example-36\",\"--safe\"]",
+      "[\"get-started/dotnet#example-1\",\"--branch\"]",
+      "[\"get-started/dotnet#example-1\",\"--depth\"]",
+      "[\"get-started/install#example-10\",\"--branch\"]",
+      "[\"get-started/install#example-10\",\"--depth\"]",
+      "[\"guides/agents/agent-safety#example-10\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-24\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-26\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-7\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-8\",\"--safe\"]",
+      "[\"guides/agents/agent-safety#example-9\",\"--safe\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--header\"]",
+      "[\"guides/agents/connect-over-mcp#example-22\",\"--transport\"]",
+      "[\"guides/agents/diffable-memory#example-12\",\"--short\"]",
+      "[\"guides/agents/diffable-memory#example-15\",\"--git\"]",
+      "[\"guides/agents/install-the-skill#example-6\",\"--skill\"]",
+      "[\"guides/agents/install-the-skill#example-7\",\"--skill\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--network\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-8\",\"--rm\"]",
+      "[\"guides/agents/run-in-a-sandbox#example-9\",\"--rm\"]",
+      "[\"guides/cypher/load-json-from-a-url#example-7\",\"--safe\"]",
+      "[\"guides/extensions/fs-to-graph#example-3\",\"--ignore-patterns\"]",
+      "[\"guides/extensions/install-and-run#example-22\",\"--name\"]",
+      "[\"guides/extensions/write-an-extension#example-18\",\"--min-length\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--labels,\"]",
+      "[\"guides/neo4j/push-to-neo4j#example-11\",\"--query,\"]",
+      "[\"guides/serve/docker#example-2\",\"--name\"]",
+      "[\"guides/serve/docker#example-4\",\"--name\"]",
+      "[\"guides/storage/obsidian-vault#example-7\",\"---\"]",
+      "[\"reference/cli/agent-mode#example-1\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-2\",\"--agent-mode\"]",
+      "[\"reference/cli/agent-mode#example-5\",\"--no-agent-mode\"]",
+      "[\"reference/cli/clone#example-12\",\"---\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-17\",\"--bogus\"]",
+      "[\"reference/cli/exit-codes-and-errors#example-18\",\"--bogus\"]",
+      "[\"reference/cli/flags#example-2\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-3\",\"--readonly\"]",
+      "[\"reference/cli/flags#example-5\",\"--timeout:\"]",
+      "[\"reference/cli/push#example-12\",\"--labels,\"]",
+      "[\"reference/cli/push#example-12\",\"--query,\"]",
+      "[\"reference/cli/run#example-10\",\"--nam\"]",
+      "[\"reference/cli/run#example-5\",\"--name\"]",
+      "[\"reference/cli/run#example-9\",\"--nam\"]",
+      "[\"reference/cli/serve#example-1\",\"--no-safe]\"]",
+      "[\"reference/server/bolt#example-2\",\"--auth)\"]",
+      "[\"reference/storage/formats#example-3\",\"---\"]",
+      "[\"reference/storage/limits-and-sizing#example-7\",\"--logical-graph-size-limit:\"]"
+    ],
+    "flags-of-push": [
+      "[\"push-allow-plaintext\",\"--allow-plaintext\",[\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-batch-size\",\"--batch-size\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-database\",\"--database\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+      "[\"push-dry-run\",\"--dry-run\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-json\",\"--json\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/push\"]]",
+      "[\"push-labels\",\"--labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-merge-key\",\"--merge-key\",[\"concepts/problems-relate-solves\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-nodes-update\",\"--nodes-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-query\",\"--query\",[\"concepts/problems-relate-solves\",\"guides/neo4j/pull-from-neo4j\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-rel-key\",\"--rel-key\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rel-mode\",\"--rel-mode\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-rels-update\",\"--rels-update\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-to\",\"--to\",[\"concepts/security-and-trust\",\"guides/neo4j/push-to-neo4j\",\"reference/cli/environment-variables\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-types\",\"--types\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\",\"reference/errors\"]]",
+      "[\"push-unkeyed-labels\",\"--unkeyed-labels\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]",
+      "[\"push-updated-at\",\"--updated-at\",[\"guides/neo4j/push-to-neo4j\",\"reference/cli/flags\",\"reference/cli/push\"]]"
+    ],
+    "lock-file-sections": [
+      "[\"guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec\"]",
+      "[\"guides/embed/python#if-it-goes-wrong\"]",
+      "[\"guides/operate/two-processes-one-store#see-what-the-second-process-gets\"]",
+      "[\"guides/operate/upgrade-a-store#read-the-stores-format-version\"]",
+      "[\"guides/storage/obsidian-vault#\"]",
+      "[\"guides/storage/schema-as-files#diff-the-data-too\"]",
+      "[\"reference/api/python#open-options\"]",
+      "[\"reference/storage/formats#directory-store-files\"]",
+      "[\"reference/storage/wal-and-checkpoints#examples\"]",
+      "[\"reference/storage/wal-and-checkpoints#files-on-disk\"]"
+    ],
+    "orphan-pages": [],
+    "prereq-push-guide": [
+      "[\"get-started/install\"]",
+      "[\"guides/neo4j/pull-from-neo4j\"]"
+    ],
+    "see-also-resolves": [
+      "[\"safe-mode\",\"reference/cli/flags#safety\"]"
+    ],
+    "term-pages-store": [
+      "[\"concepts/cypher-dialect\"]",
+      "[\"concepts/namespaces\"]",
+      "[\"concepts/problems-relate-solves\"]",
+      "[\"concepts/storage-and-durability\"]",
+      "[\"concepts/transactions-and-concurrency\"]",
+      "[\"concepts/where-relate-fits\"]",
+      "[\"get-started/agent-memory\"]",
+      "[\"get-started/agent-quickstart\"]",
+      "[\"get-started/browser\"]",
+      "[\"get-started/c\"]",
+      "[\"get-started/dotnet\"]",
+      "[\"get-started/first-graph\"]",
+      "[\"get-started/go\"]",
+      "[\"get-started/install\"]",
+      "[\"get-started/java\"]",
+      "[\"get-started/node\"]",
+      "[\"get-started/python\"]",
+      "[\"get-started/rust\"]",
+      "[\"get-started/swift\"]",
+      "[\"guides/agents/agent-safety\"]",
+      "[\"guides/agents/connect-over-mcp\"]",
+      "[\"guides/agents/model-agent-memory\"]",
+      "[\"guides/agents/run-in-a-sandbox\"]",
+      "[\"guides/cli/interactive-shell\"]",
+      "[\"guides/cli/scripting\"]",
+      "[\"guides/cypher/full-text-and-hybrid-search\"]",
+      "[\"guides/cypher/geospatial\"]",
+      "[\"guides/cypher/import-csv\"]",
+      "[\"guides/cypher/load-json-from-a-url\"]",
+      "[\"guides/cypher/ontology\"]",
+      "[\"guides/cypher/parameters\"]",
+      "[\"guides/cypher/tune-a-query\"]",
+      "[\"guides/embed/browser\"]",
+      "[\"guides/embed/dotnet\"]",
+      "[\"guides/embed/go\"]",
+      "[\"guides/embed/java\"]",
+      "[\"guides/embed/swift\"]",
+      "[\"guides/extensions/git-to-graph\"]",
+      "[\"guides/extensions/install-and-run\"]",
+      "[\"guides/integrations/claude-agent-sdk\"]",
+      "[\"guides/integrations/crewai\"]",
+      "[\"guides/integrations/langchain\"]",
+      "[\"guides/integrations/langgraph\"]",
+      "[\"guides/integrations/llamaindex\"]",
+      "[\"guides/integrations/mastra\"]",
+      "[\"guides/integrations/openai-agents-sdk\"]",
+      "[\"guides/integrations/pydantic-ai\"]",
+      "[\"guides/integrations/vercel-ai-sdk\"]",
+      "[\"guides/migrate/from-json-files\"]",
+      "[\"guides/migrate/from-kuzu\"]",
+      "[\"guides/migrate/from-neo4j\"]",
+      "[\"guides/migrate/from-sqlite\"]",
+      "[\"guides/neo4j/push-to-neo4j\"]",
+      "[\"guides/operate/durability-modes\"]",
+      "[\"guides/operate/sizing-and-memory\"]",
+      "[\"guides/operate/troubleshooting\"]",
+      "[\"guides/operate/two-processes-one-store\"]",
+      "[\"guides/operate/upgrade-a-store\"]",
+      "[\"guides/serve/auth-and-tls\"]",
+      "[\"guides/serve/bolt\"]",
+      "[\"guides/serve/docker\"]",
+      "[\"guides/serve/mcp\"]",
+      "[\"guides/storage/backup-and-restore\"]",
+      "[\"guides/storage/choose-a-store-layout\"]",
+      "[\"guides/storage/clone-and-convert\"]",
+      "[\"reference/api\"]",
+      "[\"reference/api/javascript\"]",
+      "[\"reference/api/python\"]",
+      "[\"reference/api/rust\"]",
+      "[\"reference/api/swift\"]",
+      "[\"reference/api/wasm\"]",
+      "[\"reference/cli\"]",
+      "[\"reference/cli/clone\"]",
+      "[\"reference/cli/dot-commands\"]",
+      "[\"reference/cli/environment-variables\"]",
+      "[\"reference/cli/exit-codes-and-errors\"]",
+      "[\"reference/cli/extension\"]",
+      "[\"reference/cli/flags\"]",
+      "[\"reference/cli/info\"]",
+      "[\"reference/cli/pull\"]",
+      "[\"reference/cli/push\"]",
+      "[\"reference/cli/run\"]",
+      "[\"reference/cli/upgrade\"]",
+      "[\"reference/cypher/differences-from-neo4j\"]",
+      "[\"reference/cypher/overview\"]",
+      "[\"reference/cypher/schema-clauses\"]",
+      "[\"reference/cypher/writing-clauses\"]",
+      "[\"reference/docs-graph\"]",
+      "[\"reference/limitations\"]",
+      "[\"reference/privacy-and-telemetry\"]",
+      "[\"reference/project\"]",
+      "[\"reference/security\"]",
+      "[\"reference/server/bolt\"]",
+      "[\"reference/server/mcp\"]",
+      "[\"reference/storage/formats\"]",
+      "[\"reference/storage/limits-and-sizing\"]",
+      "[\"reference/storage/wal-and-checkpoints\"]"
+    ],
+    "undocumented-flags": []
+  },
+  "changes": [
+    {
+      "describe": "PropSet Flag{\"id\":\"agent-feedback-category\"}.superseded_by: null -> \"feedback-category\"",
+      "key": "Flag{\"id\":\"agent-feedback-category\"}",
+      "kind": "PropSet",
+      "new": "feedback-category",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 0
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"agent-feedback-command\"}.superseded_by: null -> \"command\"",
+      "key": "Flag{\"id\":\"agent-feedback-command\"}",
+      "kind": "PropSet",
+      "new": "command",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 1
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"clone-markdown-body-properties\"}.superseded_by: null -> \"markdown-body-properties\"",
+      "key": "Flag{\"id\":\"clone-markdown-body-properties\"}",
+      "kind": "PropSet",
+      "new": "markdown-body-properties",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 2
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"clone-wal-dir\"}.superseded_by: null -> \"wal-dir\"",
+      "key": "Flag{\"id\":\"clone-wal-dir\"}",
+      "kind": "PropSet",
+      "new": "wal-dir",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 3
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"extension-version\"}.superseded_by: null -> \"version\"",
+      "key": "Flag{\"id\":\"extension-version\"}",
+      "kind": "PropSet",
+      "new": "version",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 4
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"feedback-expected\"}.superseded_by: null -> \"agent-feedback-expected\"",
+      "key": "Flag{\"id\":\"feedback-expected\"}",
+      "kind": "PropSet",
+      "new": "agent-feedback-expected",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 5
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"feedback-observed\"}.superseded_by: null -> \"agent-feedback-observed\"",
+      "key": "Flag{\"id\":\"feedback-observed\"}",
+      "kind": "PropSet",
+      "new": "agent-feedback-observed",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 6
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"info-database\"}.superseded_by: null -> \"database\"",
+      "key": "Flag{\"id\":\"info-database\"}",
+      "kind": "PropSet",
+      "new": "database",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 7
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"info-json\"}.superseded_by: null -> \"json\"",
+      "key": "Flag{\"id\":\"info-json\"}",
+      "kind": "PropSet",
+      "new": "json",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 8
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"pull-database\"}.superseded_by: null -> \"database\"",
+      "key": "Flag{\"id\":\"pull-database\"}",
+      "kind": "PropSet",
+      "new": "database",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 9
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"pull-from\"}.superseded_by: null -> \"extension-from\"",
+      "key": "Flag{\"id\":\"pull-from\"}",
+      "kind": "PropSet",
+      "new": "extension-from",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 10
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"pull-param\"}.superseded_by: null -> \"param\"",
+      "key": "Flag{\"id\":\"pull-param\"}",
+      "kind": "PropSet",
+      "new": "param",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 11
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"push-allow-plaintext\"}.superseded_by: null -> \"pull-allow-plaintext\"",
+      "key": "Flag{\"id\":\"push-allow-plaintext\"}",
+      "kind": "PropSet",
+      "new": "pull-allow-plaintext",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 12
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"push-database\"}.superseded_by: null -> \"database\"",
+      "key": "Flag{\"id\":\"push-database\"}",
+      "kind": "PropSet",
+      "new": "database",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 13
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"push-json\"}.superseded_by: null -> \"json\"",
+      "key": "Flag{\"id\":\"push-json\"}",
+      "kind": "PropSet",
+      "new": "json",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 14
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"push-query\"}.superseded_by: null -> \"pull-query\"",
+      "key": "Flag{\"id\":\"push-query\"}",
+      "kind": "PropSet",
+      "new": "pull-query",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 15
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"run-database\"}.superseded_by: null -> \"database\"",
+      "key": "Flag{\"id\":\"run-database\"}",
+      "kind": "PropSet",
+      "new": "database",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 16
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"serve-database\"}.superseded_by: null -> \"database\"",
+      "key": "Flag{\"id\":\"serve-database\"}",
+      "kind": "PropSet",
+      "new": "database",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 17
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"serve-load\"}.superseded_by: null -> \"load\"",
+      "key": "Flag{\"id\":\"serve-load\"}",
+      "kind": "PropSet",
+      "new": "load",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 18
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"serve-read-only\"}.superseded_by: null -> \"read-only\"",
+      "key": "Flag{\"id\":\"serve-read-only\"}",
+      "kind": "PropSet",
+      "new": "read-only",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 19
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"serve-snapshot-format\"}.superseded_by: null -> \"snapshot-format\"",
+      "key": "Flag{\"id\":\"serve-snapshot-format\"}",
+      "kind": "PropSet",
+      "new": "snapshot-format",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 20
+    },
+    {
+      "describe": "PropSet Flag{\"id\":\"skill-force\"}.superseded_by: null -> \"extension-force\"",
+      "key": "Flag{\"id\":\"skill-force\"}",
+      "kind": "PropSet",
+      "new": "extension-force",
+      "prop": "superseded_by",
+      "push_reason": "SET n += props on the keyed node",
+      "pushable": true,
+      "seq": 21
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"concepts/agent-native\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 22
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/agents/model-agent-memory\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 23
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/migrate/from-neo4j\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 24
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"guides/operate/upgrade-a-store\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 25
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 26
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 27
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/extension\"})->(Flag{\"id\":\"version\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/extension\"})->(Flag{\"id\":\"version\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 28
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/info\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 29
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 30
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"param\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/pull\"})->(Flag{\"id\":\"param\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 31
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 32
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"json\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 33
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 34
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/push\"})->(Flag{\"id\":\"pull-query\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 35
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"load\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"load\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 36
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"read-only\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 37
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 38
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/cli/skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/cli/skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 39
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"read-only\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/docs-graph\"})->(Flag{\"id\":\"read-only\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 40
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/bolt\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 41
+    },
+    {
+      "describe": "RelCreate DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"database\"})",
+      "key": "DOCUMENTS(Page{\"id\":\"reference/server/http\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "DOCUMENTS",
+      "seq": 42
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"command\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"command\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 43
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"feedback-category\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"agent-feedback\"})->(Flag{\"id\":\"feedback-category\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 44
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"markdown-body-properties\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 45
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"clone\"})->(Flag{\"id\":\"wal-dir\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 46
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"extension\"})->(Flag{\"id\":\"version\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"extension\"})->(Flag{\"id\":\"version\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 47
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-expected\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-expected\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 48
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-observed\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"feedback\"})->(Flag{\"id\":\"agent-feedback-observed\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 49
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 50
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"json\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"info\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 51
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 52
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"extension-from\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 53
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"param\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"pull\"})->(Flag{\"id\":\"param\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 54
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 55
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"json\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"json\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 56
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-allow-plaintext\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 57
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"push\"})->(Flag{\"id\":\"pull-query\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 58
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"run\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"run\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 59
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"database\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"database\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 60
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"load\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"load\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 61
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"read-only\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"read-only\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 62
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"serve\"})->(Flag{\"id\":\"snapshot-format\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 63
+    },
+    {
+      "describe": "RelCreate HAS_FLAG(Command{\"id\":\"skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "key": "HAS_FLAG(Command{\"id\":\"skill\"})->(Flag{\"id\":\"extension-force\"})",
+      "kind": "RelCreate",
+      "props": {},
+      "push_reason": "keyed mode without a key: the one relationship of its type between the two nodes",
+      "pushable": true,
+      "rtype": "HAS_FLAG",
+      "seq": 64
+    }
+  ],
+  "classification": {
+    "error": "",
+    "kind": "WRITE",
+    "notifications": [
+      "01N52 Unknown property key",
+      "01N52 Unknown property key"
+    ],
+    "query_types": [
+      "w"
+    ],
+    "refusals": [],
+    "warnings": []
+  },
+  "counter_check": {
+    "RelCreate": {
+      "change_set": 43,
+      "counter": 43
+    }
+  },
+  "counter_check_ok": true,
+  "counters": {
+    "constraints_added": 0,
+    "constraints_removed": 0,
+    "indexes_added": 0,
+    "indexes_removed": 0,
+    "labels_added": 0,
+    "labels_removed": 0,
+    "nodes_created": 0,
+    "nodes_deleted": 0,
+    "properties_set": 22,
+    "relationships_created": 43,
+    "relationships_deleted": 0
+  },
+  "coverage": {
+    "at": "2026-11-28T06:49:10+07:00",
+    "checked": {
+      "degree_nodes": 268,
+      "keyed_anchors": 0,
+      "questions": 9,
+      "scope_statements": 16,
+      "whole_labels": 3
+    },
+    "complete": true,
+    "misses": [],
+    "scope_add": [],
+    "source": "live"
+  },
+  "expect": [
+    "flags-of-push"
+  ],
+  "flipped": [
+    "flags-of-push"
+  ],
+  "footprint": {
+    "anchors": [
+      {
+        "key": null,
+        "label": "Command"
+      },
+      {
+        "key": null,
+        "label": "Flag"
+      },
+      {
+        "key": null,
+        "label": "Page"
+      }
+    ],
+    "deletes": false,
+    "labels": [
+      "Command",
+      "Flag",
+      "Page"
+    ],
+    "length": 1,
+    "notes": [],
+    "types": [
+      "DOCUMENTS",
+      "HAS_FLAG"
+    ],
+    "unbounded": false,
+    "untyped": false
+  },
+  "kind_counts": {
+    "PropSet": 22,
+    "RelCreate": 43
+  },
+  "merge_keys": {
+    "Capability": [
+      "id"
+    ],
+    "Command": [
+      "id"
+    ],
+    "CookbookRecipe": [
+      "id"
+    ],
+    "Example": [
+      "id"
+    ],
+    "Flag": [
+      "id"
+    ],
+    "Index": [
+      "id"
+    ],
+    "Page": [
+      "id"
+    ],
+    "Problem": [
+      "id"
+    ],
+    "Section": [
+      "id"
+    ],
+    "Surface": [
+      "id"
+    ],
+    "Term": [
+      "id"
+    ]
+  },
+  "meta": {
+    "created_at": "2026-11-28T06:49:10+07:00",
+    "id": "demo",
+    "machine": "Darwin arm64 Apple M1 Max",
+    "neo4j_image": "neo4j:2026.10.2-community",
+    "relate_cli_version": "Relate v1.4.0",
+    "relate_version": "1.4.0"
+  },
+  "params": {
+    "pairs": [
+      {
+        "new": "pull-allow-plaintext",
+        "old": "push-allow-plaintext"
+      },
+      {
+        "new": "feedback-category",
+        "old": "agent-feedback-category"
+      },
+      {
+        "new": "command",
+        "old": "agent-feedback-command"
+      },
+      {
+        "new": "database",
+        "old": "info-database"
+      },
+      {
+        "new": "database",
+        "old": "pull-database"
+      },
+      {
+        "new": "database",
+        "old": "push-database"
+      },
+      {
+        "new": "database",
+        "old": "run-database"
+      },
+      {
+        "new": "database",
+        "old": "serve-database"
+      },
+      {
+        "new": "agent-feedback-expected",
+        "old": "feedback-expected"
+      },
+      {
+        "new": "extension-force",
+        "old": "skill-force"
+      },
+      {
+        "new": "extension-from",
+        "old": "pull-from"
+      },
+      {
+        "new": "json",
+        "old": "info-json"
+      },
+      {
+        "new": "json",
+        "old": "push-json"
+      },
+      {
+        "new": "load",
+        "old": "serve-load"
+      },
+      {
+        "new": "markdown-body-properties",
+        "old": "clone-markdown-body-properties"
+      },
+      {
+        "new": "agent-feedback-observed",
+        "old": "feedback-observed"
+      },
+      {
+        "new": "param",
+        "old": "pull-param"
+      },
+      {
+        "new": "pull-query",
+        "old": "push-query"
+      },
+      {
+        "new": "read-only",
+        "old": "serve-read-only"
+      },
+      {
+        "new": "snapshot-format",
+        "old": "serve-snapshot-format"
+      },
+      {
+        "new": "version",
+        "old": "extension-version"
+      },
+      {
+        "new": "wal-dir",
+        "old": "clone-wal-dir"
+      }
+    ]
+  },
+  "pull": {
+    "counts_match": true,
+    "neo4j_same_statements": {
+      "nodes": 951,
+      "rels": 3380
+    },
+    "seconds": 0.459,
+    "slice": {
+      "nodes": 951,
+      "rels": 3380
+    }
+  },
+  "push_gap": [],
+  "push_summary": "push can apply all 65 changes",
+  "record_sha256": "4f567655bd0ee3bfccdac1600924cd72e957737a12996f217e47db9fdb51c980",
+  "reductions": {
+    "flags-of-push": {
+      "alone_flip": null,
+      "grouped": false,
+      "kept": [
+        12
+      ],
+      "of": 65,
+      "one_minimal": true,
+      "outcomes": {
+        "flip": 7,
+        "inconclusive": 0,
+        "no-flip": 3
+      },
+      "reproduces_full": false,
+      "required_by": [],
+      "seconds": 0.0163,
+      "status": "1-minimal",
+      "trials": 10
+    }
+  },
+  "replay_check": {
+    "by_element_id": true,
+    "by_merge_key": true
+  },
+  "replay_ok": true,
+  "rollback_restored": true,
+  "seconds": 0.266,
+  "slice_counts": {
+    "nodes": 951,
+    "rels": 3380
+  },
+  "slice_sha256": "07e67980eaf90e5c0299aa22ad9c96723c95a73b4e0362a8f338f4c3e364d8ec",
+  "slice_unchanged": true,
+  "statements": [
+    "UNWIND $pairs AS pr\nMATCH (old:Flag {id: pr.old})\nMATCH (new:Flag {id: pr.new})\nOPTIONAL MATCH (p:Page)-[:DOCUMENTS]->(old)\nFOREACH (_ IN CASE WHEN p IS NULL THEN [] ELSE [1] END | MERGE (p)-[:DOCUMENTS]->(new))\nWITH DISTINCT old, new\nOPTIONAL MATCH (c:Command)-[:HAS_FLAG]->(old)\nFOREACH (_ IN CASE WHEN c IS NULL THEN [] ELSE [1] END | MERGE (c)-[:HAS_FLAG]->(new))\nWITH DISTINCT old, new\nSET old.superseded_by = new.id"
+  ],
+  "verdict": {
+    "answers_line": "answers: 1 changed (0 unasked)",
+    "axes": [],
+    "exit": 0,
+    "reasons": [
+      "every changed answer was expected and push can carry every change"
+    ],
+    "transport_line": "transport: push can carry all 65 changes",
+    "unasked": [],
+    "verdict": "PASS"
+  },
+  "write_seconds": 0.024,
+  "write_sha256": "1a17c04ce2b4059ca245762ca21aeaf948fb9372da3c9dda26b87ddff948696f"
+}

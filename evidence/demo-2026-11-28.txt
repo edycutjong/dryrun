@@ -1,0 +1,66 @@
+# dryrun demo --yes, 2026-11-28 06:49 WIB; dryrun 0.1.0 (relate-db 1.4.0, Neo4j image neo4j:2026.10.2-community); Relate v1.4.0; machine: Darwin arm64 Apple M1 Max; docker: 29.5.2 (linux/arm64) via colima
+# Neo4j reset to the seed first: docker compose down -v && docker compose up -d neo4j && docker compose up seed
+
+waiting for the seeded Neo4j (docker compose up) …
+Neo4j at the seed: 4285 nodes / 9442 relationships
+
+== beat 1: the .cypherlite bulk fix (rehearsed only, never pushed)
+  write: writes/cypherlite-first.cypher  (expect: nothing)
+  relate pull: 2637 nodes / 3065 relationships in 0.58 s (Neo4j, same statements: 2637 / 3065; counts match)
+  verdict: HOLD  (held on: answers)
+    answers: 1 changed (1 unasked)
+    transport: push can carry all 11 changes
+    - 1 pinned answer(s) change that the request does not name: lock-file-sections
+    coverage: complete (live; degree_nodes 0, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 1)
+    changed [UNASKED] lock-file-sections: 10 rows -> 0 rows
+      1-minimal (5 trials, 0.009 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+        L00 PropSet Section{"id":"guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec"}.text: …,\"planCache\":\"miss\"}\nmemory:\n.cypherlite.lock\n.cypherlite.writer\… -> …,\"planCache\":\"miss\"}\nmemory:\n.relate.lock\n.relate.writer\n.relate…
+        (10 of the 11 changes each change this answer on their own)
+    record: 23b02d9735eb…  (0.53 s)
+  outcome: change nothing. The lock and writer files kept their names; the write would erase them from the graph's answer.
+
+== beat 2a: the dedupe request, first write (MERGE + DELETE)
+  write: writes/demo-first.cypher  (expect: flags-of-push)
+  relate pull: 951 nodes / 3380 relationships in 0.45 s (Neo4j, same statements: 951 / 3380; counts match)
+  verdict: HOLD  (held on: transport)
+    answers: 1 changed (0 unasked)
+    transport: push cannot carry 172 of 215 changes
+    - push cannot carry 172 of 215 changes; pushed, Neo4j would end in a state the rehearsal never showed
+    coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
+    changed [expected] flags-of-push: 16 rows -> 16 rows
+      1-minimal (12 trials, 0.045 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+        L33 RelCreate HAS_FLAG(Command{"id":"push"})->(Flag{"id":"database"})
+    push cannot carry 172 of 215 (RelDelete 150, NodeDelete 22):
+        L43 RelDelete DOCUMENTS(Page{"id":"concepts/agent-native"})->(Flag{"id":"serve-database"})  (push never deletes on the remote)
+        L44 RelDelete DOCUMENTS(Page{"id":"concepts/agent-native"})->(Flag{"id":"serve-read-only"})  (push never deletes on the remote)
+        L45 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"pull-from"})  (push never deletes on the remote)
+        L46 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"push-query"})  (push never deletes on the remote)
+        L47 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"serve-database"})  (push never deletes on the remote)
+        L48 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"serve-read-only"})  (push never deletes on the remote)
+        … 166 more (rehearsal.json)
+    record: 234c18aeaf6d…  (0.32 s)
+  the write does what was asked on the slice; the round trip is lossy; the list above is what would be lost.
+
+== beat 2b: the additive revision
+  write: writes/demo-revised.cypher  (expect: flags-of-push)
+  relate pull: 951 nodes / 3380 relationships in 0.46 s (Neo4j, same statements: 951 / 3380; counts match)
+  verdict: PASS
+    answers: 1 changed (0 unasked)
+    transport: push can carry all 65 changes
+    - every changed answer was expected and push can carry every change
+    coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
+    changed [expected] flags-of-push: 16 rows -> 16 rows
+      1-minimal (10 trials, 0.016 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+        L12 PropSet Flag{"id":"push-allow-plaintext"}.superseded_by: null -> "pull-allow-plaintext"
+    record: 4f567655bd0e…  (0.27 s)
+  approved by --yes
+  push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.38 s
+    parity on Neo4j: 9/9 pinned answers equal the rehearsal
+    whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
+    re-push: no-op (Neo4j canonical graph unchanged)
+  task status: 22 duplicate-named Flag nodes remain on Neo4j, marked superseded_by; deleting them is a separate delete run that push cannot carry, and Dry run does not perform it.
+
+records: records/cypherlite-hold.rl, demo-hold.rl, demo-pass.rl (open read-only: relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport")
+demo: as expected
+[demo 6.62 s]
+# exit 0

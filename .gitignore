@@ -22,5 +22,11 @@ htmlcov/
 .DS_Store
 relate-download/
 .vercel/
-/runs/
+/runs/*
+!/runs/cypherlite/
+!/runs/demo-hold/
+!/runs/demo/
+/runs/*/record.rl
+/runs/*/approved.rl
+/runs/*/.scratch.rl*
 /tmp-*

@@ -1,0 +1,173 @@
+{
+  "approved_by": "--yes",
+  "at": "2026-11-28T06:49:12+07:00",
+  "drift": [],
+  "mode": "push",
+  "neo4j_counts": {
+    "after": {
+      "nodes": 4285,
+      "rels": 9485
+    },
+    "before": {
+      "nodes": 4285,
+      "rels": 9442
+    }
+  },
+  "ok": true,
+  "parity": {
+    "capabilities-unverified": true,
+    "examples-unknown-flag": true,
+    "flags-of-push": true,
+    "lock-file-sections": true,
+    "orphan-pages": true,
+    "prereq-push-guide": true,
+    "see-also-resolves": true,
+    "term-pages-store": true,
+    "undocumented-flags": true
+  },
+  "parity_mismatch": {},
+  "parity_ok": true,
+  "plan_exit": 0,
+  "push": {
+    "command": "relate push --to <neo4j.env> --database runs/demo/approved.rl --query runs/demo/push-scope.cypher --rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip --json",
+    "exit": 0,
+    "seconds": 0.384
+  },
+  "record_sha256_after": "814bbbaed589097697b2b2f94b3324eb32ab432e411ce6646dd893d95b238908",
+  "report": {
+    "bytesSent": 43539,
+    "dryRun": false,
+    "elapsedMs": 364,
+    "entities": [
+      {
+        "batches": 1,
+        "created": 0,
+        "entity": "Command",
+        "incomparableWarnings": 0,
+        "kind": "node",
+        "mergeKey": [
+          "id"
+        ],
+        "policy": "add",
+        "skipped": {
+          "dangling": 0,
+          "policy": 0,
+          "remoteNewer": 0,
+          "unkeyed": 0
+        },
+        "statement": "UNWIND $rows AS row MERGE (n:`Command` {`id`: row.key.`id`}) SET n += row.props",
+        "total": 10,
+        "updated": 10
+      },
+      {
+        "batches": 1,
+        "created": 0,
+        "entity": "Flag",
+        "incomparableWarnings": 0,
+        "kind": "node",
+        "mergeKey": [
+          "id"
+        ],
+        "policy": "add",
+        "skipped": {
+          "dangling": 0,
+          "policy": 0,
+          "remoteNewer": 0,
+          "unkeyed": 0
+        },
+        "statement": "UNWIND $rows AS row MERGE (n:`Flag` {`id`: row.key.`id`}) SET n += row.props",
+        "total": 39,
+        "updated": 39
+      },
+      {
+        "batches": 1,
+        "created": 0,
+        "entity": "Page",
+        "incomparableWarnings": 0,
+        "kind": "node",
+        "mergeKey": [
+          "id"
+        ],
+        "policy": "add",
+        "skipped": {
+          "dangling": 0,
+          "policy": 0,
+          "remoteNewer": 0,
+          "unkeyed": 0
+        },
+        "statement": "UNWIND $rows AS row MERGE (n:`Page` {`id`: row.key.`id`}) SET n += row.props",
+        "total": 14,
+        "updated": 14
+      },
+      {
+        "batches": 1,
+        "created": 21,
+        "entity": "(Page)-[:DOCUMENTS]->(Flag)",
+        "incomparableWarnings": 0,
+        "kind": "relationship",
+        "mergeKey": [],
+        "policy": "add",
+        "skipped": {
+          "dangling": 0,
+          "policy": 0,
+          "remoteNewer": 0,
+          "unkeyed": 0
+        },
+        "statement": "UNWIND $rows AS row MATCH (a:`Page` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`DOCUMENTS`]->(b) SET r += row.props",
+        "total": 21,
+        "updated": 0
+      },
+      {
+        "batches": 1,
+        "created": 22,
+        "entity": "(Command)-[:HAS_FLAG]->(Flag)",
+        "incomparableWarnings": 0,
+        "kind": "relationship",
+        "mergeKey": [],
+        "policy": "add",
+        "skipped": {
+          "dangling": 0,
+          "policy": 0,
+          "remoteNewer": 0,
+          "unkeyed": 0
+        },
+        "statement": "UNWIND $rows AS row MATCH (a:`Command` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`HAS_FLAG`]->(b) SET r += row.props",
+        "total": 22,
+        "updated": 0
+      }
+    ],
+    "rowsSent": 106,
+    "statementsSent": 5
+  },
+  "repush": {
+    "canonical_unchanged": true,
+    "exit": 0,
+    "totals": {
+      "created": 0,
+      "skipped": 0,
+      "updated": 106
+    }
+  },
+  "repush_noop": true,
+  "scope_statements": 5,
+  "totals": {
+    "created": 43,
+    "skipped": 0,
+    "updated": 63
+  },
+  "whole_graph": {
+    "equal": true,
+    "expected": {
+      "nodes_added": 22,
+      "nodes_removed": 22,
+      "rels_added": 43,
+      "rels_removed": 0
+    },
+    "landed": {
+      "nodes_added": 22,
+      "nodes_removed": 22,
+      "rels_added": 43,
+      "rels_removed": 0
+    }
+  }
+}

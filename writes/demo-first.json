@@ -1,0 +1,98 @@
+{
+ "task": "Collapse the Flag nodes that share a name into one: keep the node most pages document (ties: the lowest id) and move every page and command link onto it.",
+ "expect": [
+  "flags-of-push"
+ ],
+ "params": {
+  "pairs": [
+   {
+    "old": "push-allow-plaintext",
+    "new": "pull-allow-plaintext"
+   },
+   {
+    "old": "agent-feedback-category",
+    "new": "feedback-category"
+   },
+   {
+    "old": "agent-feedback-command",
+    "new": "command"
+   },
+   {
+    "old": "info-database",
+    "new": "database"
+   },
+   {
+    "old": "pull-database",
+    "new": "database"
+   },
+   {
+    "old": "push-database",
+    "new": "database"
+   },
+   {
+    "old": "run-database",
+    "new": "database"
+   },
+   {
+    "old": "serve-database",
+    "new": "database"
+   },
+   {
+    "old": "feedback-expected",
+    "new": "agent-feedback-expected"
+   },
+   {
+    "old": "skill-force",
+    "new": "extension-force"
+   },
+   {
+    "old": "pull-from",
+    "new": "extension-from"
+   },
+   {
+    "old": "info-json",
+    "new": "json"
+   },
+   {
+    "old": "push-json",
+    "new": "json"
+   },
+   {
+    "old": "serve-load",
+    "new": "load"
+   },
+   {
+    "old": "clone-markdown-body-properties",
+    "new": "markdown-body-properties"
+   },
+   {
+    "old": "feedback-observed",
+    "new": "agent-feedback-observed"
+   },
+   {
+    "old": "pull-param",
+    "new": "param"
+   },
+   {
+    "old": "push-query",
+    "new": "pull-query"
+   },
+   {
+    "old": "serve-read-only",
+    "new": "read-only"
+   },
+   {
+    "old": "serve-snapshot-format",
+    "new": "snapshot-format"
+   },
+   {
+    "old": "extension-version",
+    "new": "version"
+   },
+   {
+    "old": "clone-wal-dir",
+    "new": "wal-dir"
+   }
+  ]
+ }
+}

@@ -1,0 +1,98 @@
+{
+  "expect": [
+    "flags-of-push"
+  ],
+  "params": {
+    "pairs": [
+      {
+        "new": "pull-allow-plaintext",
+        "old": "push-allow-plaintext"
+      },
+      {
+        "new": "feedback-category",
+        "old": "agent-feedback-category"
+      },
+      {
+        "new": "command",
+        "old": "agent-feedback-command"
+      },
+      {
+        "new": "database",
+        "old": "info-database"
+      },
+      {
+        "new": "database",
+        "old": "pull-database"
+      },
+      {
+        "new": "database",
+        "old": "push-database"
+      },
+      {
+        "new": "database",
+        "old": "run-database"
+      },
+      {
+        "new": "database",
+        "old": "serve-database"
+      },
+      {
+        "new": "agent-feedback-expected",
+        "old": "feedback-expected"
+      },
+      {
+        "new": "extension-force",
+        "old": "skill-force"
+      },
+      {
+        "new": "extension-from",
+        "old": "pull-from"
+      },
+      {
+        "new": "json",
+        "old": "info-json"
+      },
+      {
+        "new": "json",
+        "old": "push-json"
+      },
+      {
+        "new": "load",
+        "old": "serve-load"
+      },
+      {
+        "new": "markdown-body-properties",
+        "old": "clone-markdown-body-properties"
+      },
+      {
+        "new": "agent-feedback-observed",
+        "old": "feedback-observed"
+      },
+      {
+        "new": "param",
+        "old": "pull-param"
+      },
+      {
+        "new": "pull-query",
+        "old": "push-query"
+      },
+      {
+        "new": "read-only",
+        "old": "serve-read-only"
+      },
+      {
+        "new": "snapshot-format",
+        "old": "serve-snapshot-format"
+      },
+      {
+        "new": "version",
+        "old": "extension-version"
+      },
+      {
+        "new": "wal-dir",
+        "old": "clone-wal-dir"
+      }
+    ]
+  },
+  "task": "Collapse the Flag nodes that share a name into one: keep the node most pages document (ties: the lowest id) and move every page and command link onto it."
+}

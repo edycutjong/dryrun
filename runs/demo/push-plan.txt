@@ -1,0 +1,109 @@
+# relate push --dry-run: a plan, not a push (nothing was written)
+# relate push --to <neo4j.env> --database runs/demo/approved.rl --query runs/demo/push-scope.cypher --rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip --json --dry-run
+# exit 0
+
+{
+  "bytesSent": 0,
+  "dryRun": true,
+  "elapsedMs": 3,
+  "entities": [
+    {
+      "batches": 1,
+      "created": 10,
+      "entity": "Command",
+      "incomparableWarnings": 0,
+      "kind": "node",
+      "mergeKey": [
+        "id"
+      ],
+      "policy": "add",
+      "skipped": {
+        "dangling": 0,
+        "policy": 0,
+        "remoteNewer": 0,
+        "unkeyed": 0
+      },
+      "statement": "UNWIND $rows AS row MERGE (n:`Command` {`id`: row.key.`id`}) SET n += row.props",
+      "total": 10,
+      "updated": 0
+    },
+    {
+      "batches": 1,
+      "created": 39,
+      "entity": "Flag",
+      "incomparableWarnings": 0,
+      "kind": "node",
+      "mergeKey": [
+        "id"
+      ],
+      "policy": "add",
+      "skipped": {
+        "dangling": 0,
+        "policy": 0,
+        "remoteNewer": 0,
+        "unkeyed": 0
+      },
+      "statement": "UNWIND $rows AS row MERGE (n:`Flag` {`id`: row.key.`id`}) SET n += row.props",
+      "total": 39,
+      "updated": 0
+    },
+    {
+      "batches": 1,
+      "created": 14,
+      "entity": "Page",
+      "incomparableWarnings": 0,
+      "kind": "node",
+      "mergeKey": [
+        "id"
+      ],
+      "policy": "add",
+      "skipped": {
+        "dangling": 0,
+        "policy": 0,
+        "remoteNewer": 0,
+        "unkeyed": 0
+      },
+      "statement": "UNWIND $rows AS row MERGE (n:`Page` {`id`: row.key.`id`}) SET n += row.props",
+      "total": 14,
+      "updated": 0
+    },
+    {
+      "batches": 1,
+      "created": 21,
+      "entity": "(Page)-[:DOCUMENTS]->(Flag)",
+      "incomparableWarnings": 0,
+      "kind": "relationship",
+      "mergeKey": [],
+      "policy": "add",
+      "skipped": {
+        "dangling": 0,
+        "policy": 0,
+        "remoteNewer": 0,
+        "unkeyed": 0
+      },
+      "statement": "UNWIND $rows AS row MATCH (a:`Page` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`DOCUMENTS`]->(b) SET r += row.props",
+      "total": 21,
+      "updated": 0
+    },
+    {
+      "batches": 1,
+      "created": 22,
+      "entity": "(Command)-[:HAS_FLAG]->(Flag)",
+      "incomparableWarnings": 0,
+      "kind": "relationship",
+      "mergeKey": [],
+      "policy": "add",
+      "skipped": {
+        "dangling": 0,
+        "policy": 0,
+        "remoteNewer": 0,
+        "unkeyed": 0
+      },
+      "statement": "UNWIND $rows AS row MATCH (a:`Command` {`id`: row.start.`id`}) MATCH (b:`Flag` {`id`: row.end.`id`}) MERGE (a)-[r:`HAS_FLAG`]->(b) SET r += row.props",
+      "total": 22,
+      "updated": 0
+    }
+  ],
+  "rowsSent": 0,
+  "statementsSent": 0
+}
