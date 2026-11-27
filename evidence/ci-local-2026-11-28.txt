@@ -1,16 +1,15 @@
 Local run of every .github/workflows/ci.yml step (GitHub Actions does not start jobs on this private repo: account billing).
-Commit: 1915687  Date: 2026-11-28 06:04 WIB  Machine: Apple M1 Max, macOS 27.2.1
+Commit: 9b94dc4 (the run covers this commit's code; the log itself is committed next)  Date: 2026-11-28 06:16 WIB  Machine: Apple M1 Max, macOS 27.2.1
 
 ## quality
 $ uv sync --locked
-Checked 20 packages in 3ms
+Checked 20 packages in 0.91ms
 $ uv run ruff check .
 All checks passed!
 $ uv run mypy src --ignore-missing-imports
 Success: no issues found in 7 source files
 $ uv run pytest -rs
-...........                                                              [100%]
-11 passed in 0.25s
+11 passed in 0.24s
 
 ## roundtrip
 $ bash scripts/install_relate.sh
@@ -20,14 +19,15 @@ $ docker compose up -d neo4j && docker compose up seed
 dryrun-seed  | already seeded (4285 nodes), skipping
 dryrun-seed  | nodes=4285 relationships=9442 constraints=11
 $ uv run pytest -rs -m neo4j
-2 passed, 9 deselected in 0.10s
+2 passed, 9 deselected in 0.09s
 $ uv run python bench/spike.py --trials 300 --out /tmp/spike-ci --skip-reset
-pull {'seconds': 0.534, 'slice': {'nodes': 238, 'rels': 1128}, 'neo4j_same_query': {'nodes': 238, 'rels': 1128}, 'constraints_in_slice': 11}
-trials {'n': 300, 'seed': 20261128, 'change_set_size': 19, 'wall_s': 0.442, 'trials_per_s': 678.4, 'p50_ms': 1.51, 'p95_ms': 2.18, 'max_ms': 4.15, 'counts_restored': 300, 'what': 'subset apply (closure_a) -> ask both in-slice pinned questions -> rollback -> count check'}
+pull {'seconds': 0.653, 'slice': {'nodes': 238, 'rels': 1128}, 'neo4j_same_query': {'nodes': 238, 'rels': 1128}, 'constraints_in_slice': 11}
+trials {'n': 300, 'seed': 20261128, 'change_set_size': 19, 'wall_s': 0.554, 'trials_per_s': 541.5, 'p50_ms': 1.7, 'p95_ms': 2.7, 'max_ms': 38.78, 'counts_restored': 300, 'what': 'subset apply (closure_a) -> ask both in-slice pinned questions -> rollback -> count check'}
 push 0 {'created': 4, 'updated': 6, 'skipped': 0} exact True parity {'flags-of-push': True, 'undocumented-flags': True} outside unchanged True re-push {'created': 0, 'updated': 10, 'skipped': 0} noop True
 verdict GO {'pull_counts_match': True, 'diff_correct_hand_checked': True, 'counts_restored_every_rollback': True, 'trials_per_s_ge_50': True, 'push_lands_with_parity': True, 'repush_noop': True} -> /tmp/spike-ci/spike-2026-11-28.json
 
 ## secret-scan
 $ gitleaks detect --source . --log-opts=--all
 no leaks found
-(after the log: docker compose down -v && up — the round-trip step leaves the approved write on Neo4j; reset to the seed)
+
+(after the log: docker compose down -v + up + seed — the round-trip step leaves the approved write on Neo4j)
