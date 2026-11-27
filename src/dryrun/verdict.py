@@ -20,7 +20,10 @@ def decide(R: dict[str, Any], coverage: dict[str, Any] | None) -> dict[str, Any]
     n = len(R.get("changes", []))
     k = len(R.get("push_gap", []))
     answers = f"answers: {len(flipped)} changed ({len(unasked)} unasked)"
-    transport = f"transport: push cannot carry {k} of {n} changes" if k else f"transport: push can carry all {n} changes"
+    if k:
+        transport = f"transport: push cannot carry {k} of {n} changes"
+    else:
+        transport = "transport: push can carry the 1 change" if n == 1 else f"transport: push can carry all {n} changes"
     reasons: list[str] = []
     axes: list[str] = []
     if cl.get("kind") == "REFUSED":
