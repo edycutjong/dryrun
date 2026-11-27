@@ -9,12 +9,13 @@ run before the write lands. It will:
 4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j.
 
 **Status: in development.** The round trip is proven end to end on real data by a script (`bench/spike.py`). That spike
-uses a hand-scoped slice and two hard-coded pinned questions. The `dryrun` commands (slice selection, the team's pinned
+uses a hand-scoped slice and eight hard-coded pinned questions: two inside the slice, and six outside it that are
+checked on Neo4j only. The `dryrun` commands (slice selection, the team's pinned
 questions, approve, push) are being built.
 
-## The round trip, measured (2026-11-28, one run)
+## The round trip, measured (2026-11-28)
 
-Source: `evidence/spike-2026-11-28.md`, with raw rows in `evidence/spike-2026-11-28.json`. The run used the Relate docs
+The figures below are from one run. Source: `evidence/spike-2026-11-28.md`, with raw rows in `evidence/spike-2026-11-28.json`. The run used the Relate docs
 graph in a local Docker Neo4j (`neo4j:2026.10.2-community`), Relate 1.4.0, on an Apple M1 Max.
 
 - **Pull.** `relate pull` of a hand-scoped slice (every `Flag` and `Command` node, plus the pages that document flags)
@@ -24,12 +25,21 @@ graph in a local Docker Neo4j (`neo4j:2026.10.2-community`), Relate 1.4.0, on an
   additive revision made 6 changes, and push can apply all 6.
 - **Trials.** 1,000 rehearsal trials (apply a subset of the changes → ask → roll back) over the 19-change write ran at
   695.9 trials/s. Node and relationship counts were restored after 1,000 of 1,000 rollbacks.
-- **Push.** The approved state was pushed (auto-approved with `--yes` in the spike):
+- **Push.** The spike has no approval step yet: it pushed the additive revision without asking.
   - exactly the 6 rehearsed changes landed, checked by a canonical diff of the whole Neo4j graph;
   - both in-slice pinned answers on Neo4j equal the rehearsal's, and 6 pinned questions outside the slice did not change;
   - a re-push created 0 and left Neo4j's graph unchanged (its report still counts 10 identical `SET` updates).
 - **Delete.** In one case, a rehearsed delete was committed to a copy of the slice and the whole copy was pushed with
-  `--nodes-update add --rels-update add`. The delete did not propagate.
+  `--nodes-update add --rels-update add` (the flags every push in the spike uses). The delete did not propagate.
+
+A second run (`evidence/ci-local-2026-11-28.txt`, 300 trials, no reset windows) also passed every gate, at 541.5 trials/s
+with a 0.65 s pull.
+
+## Use case
+
+A coding agent edits a production-style Neo4j graph with Cypher. Dry run rehearses that write in a rolled-back Relate
+transaction before it lands. The relationships that matter are the ones the write can touch and the team's pinned
+questions read. In the spike these are `HAS_FLAG` (Command → Flag) and `DOCUMENTS` (Page → Flag) in the Relate docs graph.
 
 ## How it uses Relate
 
@@ -39,16 +49,13 @@ graph in a local Docker Neo4j (`neo4j:2026.10.2-community`), Relate 1.4.0, on an
   the same way. A judge can open the committed file with plain `relate`.
 - **What the graph models:** the Relate documentation graph: 4,285 nodes and 9,442 relationships across 11 labels
   (`Page`, `Section`, `Example`, `Term`, `Surface`, `CookbookRecipe`, `Command`, `Flag`, `Index`, `Capability`,
-  `Problem`), with relationships such as `HAS_FLAG`, `DOCUMENTS` and `LINKS_TO`. Source and licence: `data/SOURCE.md`.
+  `Problem`), with relationships such as `HAS_FLAG` and `DOCUMENTS`. Source and licence: `data/SOURCE.md`. The committed
+  slice holds `Command` (14), `Flag` (108) and `Page` (116) nodes, with `HAS_FLAG` (73) and `DOCUMENTS` (1,055)
+  relationships (counted with `relate query --read-only`).
 - **Rehearsal records:** for now, the spike's JSON and Markdown in `evidence/`. Single-file `.rl` rehearsal records are
   being built.
 
-## Where the data lives
-
-- `evidence/spike-2026-11-28/slice.rl`: the slice `relate pull` produced in the measured run (238 nodes, 1,128 relationships).
-- `data/docs-graph.seed.cypher`: what `docker compose up seed` loads into Neo4j.
-
-## Run it
+## Setup and run
 
 **Without Docker.** Read the committed slice with plain Relate. The file is opened read-only, so its bytes do not change:
 
@@ -77,7 +84,16 @@ uv run python bench/spike_report.py /tmp/spike/spike-$(date +%F).json    # rende
 
 Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day's committed file.
 
+## Where the data lives
+
+- `evidence/spike-2026-11-28/slice.rl`: the slice `relate pull` produced in the measured run (238 nodes, 1,128 relationships).
+- `data/docs-graph.seed.cypher`: what `docker compose up seed` loads into Neo4j.
+
 ## Licence and reuse
+
+GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
+locally; the log is `evidence/ci-local-2026-11-28.txt`.
+
 
 The code is licensed under Apache-2.0. The docs graph in `data/` is the Relate project's, and no separate licence is
 stated for it (`data/SOURCE.md`). Files adapted from the author's sibling entry are listed in `docs/DISCLOSURE.md`.

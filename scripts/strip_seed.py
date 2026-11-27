@@ -1,7 +1,7 @@
 """Make the Neo4j/Relate seed from the published Relate docs graph.
 
 Drops the statements that only carry `Section.embedding` vectors and the three search indexes (two FULLTEXT,
-one VECTOR): Dry run never runs a model, and without them the store is ~1.7 MB instead of ~46 MB.
+one VECTOR): Dry run never runs a model, and the 384-dimension vectors are most of the file's size.
 Everything else (11 uniqueness constraints, every node and relationship) is kept byte for byte.
 
     python scripts/strip_seed.py data/docs-graph.cypher data/docs-graph.seed.cypher

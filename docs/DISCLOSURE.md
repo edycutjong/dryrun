@@ -4,16 +4,16 @@ Dry run and Witness are separate entries by the same author. Shared: a few plumb
 fixed Witness commit, plus two techniques re-implemented from scratch; all are listed below. Different: the product, the
 dataset, the judged core, every number, the name and the design. Dry run does not depend on Witness.
 
-Nothing here predates the contest (it opened 2026-11-11); Witness's first commit is dated 2026-11-15.
+No Dry run or Witness code predates the contest (it opened 2026-11-11); Witness's first commit is dated 2026-11-15.
 
 ## Files adapted from Witness
 
 | File in this repo | Origin (repo@commit:path) | Written (Witness git log) | Licence | What changed |
 |---|---|---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141:.github/actions/setup-relate/action.yml` | 2026-11-24..27 | Apache-2.0 | default Relate version 1.0.1 → 1.4.0 |
-| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141:.github/workflows/ci.yml` | 2026-11-15..27 | Apache-2.0 | kept: structure and pinned action SHAs; jobs rewritten for Dry run (the Docker Neo4j round trip) |
+| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141:.github/workflows/ci.yml` | 2026-11-15..27 | Apache-2.0 | kept: structure, pinned action SHAs, the ruff/mypy steps and the gitleaks job (verbatim); dropped: the Python matrix, coverage gate, pip-audit, build and end-to-end stages; new: the `roundtrip` job (Docker Neo4j) |
 | `.gitignore` | `edycutjong/witness@8ad2141:.gitignore` | 2026-11-15..24 | Apache-2.0 | most entries kept; `.tools/`, `/runs/` and `!.env.example` added |
-| `pyproject.toml` | `edycutjong/witness@8ad2141:pyproject.toml` | 2026-11-15..27 | Apache-2.0 | kept: the skeleton (hatch, pytest and ruff blocks); name, description, dependencies (`relate-db==1.4.0`, `httpx`), scripts and lint settings are Dry run's |
+| `pyproject.toml` | `edycutjong/witness@8ad2141:pyproject.toml` | 2026-11-15..27 | Apache-2.0 | kept: the skeleton (hatch, pytest and ruff blocks); name, description, dependencies (`relate-db==1.4.0`, `httpx`), scripts, `line-length` and `target-version` are Dry run's; the ruff `select` list is kept |
 | `LICENSE` | `edycutjong/witness@8ad2141:LICENSE` | 2026-11-15 | Apache-2.0 | none: the verbatim Apache License 2.0 text |
 
 `.gitignore`, `pyproject.toml` and the two `.github/` files name their origin in their first comment line. `LICENSE` is
@@ -27,6 +27,8 @@ the standard licence text and carries no comment.
   `bench/spike.py` and `src/dryrun/changeset.py` are new code: they replay a subset of a write's changes, re-ask the
   pinned questions, and roll back.
 
+`scripts/install_relate.sh` runs the same install checks as the adapted action (both follow the Relate CI guide); it
+is new code, not copied. `NOTICE` and `.gitleaksignore` follow the same format as Witness's; their content is new.
 Everything else was written for Dry run from 2026-11-28.
 
 ## Third-party material
