@@ -122,7 +122,8 @@ class Change:
 
     def describe(self) -> str:
         if self.kind in ("PropSet", "KeyChange", "RelPropSet"):
-            return f"{self.kind} {self.key}.{self.prop}: {jdump(self.old)} -> {jdump(self.new)}"
+            a, b = clip_pair(self.old, self.new)
+            return f"{self.kind} {self.key}.{self.prop}: {a} -> {b}"
         if self.kind in ("PropRemove", "RelPropRemove"):
             return f"{self.kind} {self.key}.{self.prop} (was {jdump(self.old)})"
         if self.kind in ("LabelAdd", "LabelRemove"):
@@ -194,6 +195,23 @@ def diff(s0: Snapshot, s1: Snapshot, keyer: Keyer) -> list[Change]:
                                   rtype=r.type))
     out.sort(key=lambda c: (_ORDER[c.kind], c.key, c.prop or "", c.label or ""))
     return out
+
+
+def clip_pair(old: Any, new: Any, width: int = 36) -> tuple[str, str]:
+    """Two values for one screen line: long strings are cut to a window around their first difference."""
+    a, b = jdump(old), jdump(new)
+    if len(a) <= 2 * width and len(b) <= 2 * width:
+        return a, b
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    lo = max(0, i - width)
+
+    def win(t: str) -> str:
+        hi = min(len(t), i + width)
+        return ("…" if lo > 0 else "") + t[lo:hi] + ("…" if hi < len(t) else "")
+
+    return win(a), win(b)
 
 
 class _Missing:
