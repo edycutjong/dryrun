@@ -78,7 +78,7 @@ questions read. In the spike these are `HAS_FLAG` (Command → Flag) and `DOCUME
 
 ## Setup and run
 
-**Without Docker, about a minute** (needs `uv`; `relate-db` comes from PyPI; no Relate CLI, no network after install).
+**Without Docker** (needs `uv`; `relate-db` comes from PyPI; no Relate CLI, no network after install).
 It re-runs the three committed rehearsals from their committed slices and compares them with the recorded runs. Push is
 shown as the recorded `relate push --dry-run` plan, labelled as a plan:
 
