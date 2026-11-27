@@ -112,7 +112,7 @@ def main(path: str) -> int:
         w(f"Page pair `{p['pair']}` holds one `LINKS_TO` on Neo4j. The pulled pair got a second `LINKS_TO` "
           f"(`{{anchor: 'dryrun-parallel'}}`) locally ({p['local_links_to_after_create']} locally). After a whole-store "
           f"push, Neo4j holds `{p['neo4j_after']}` (before: `{p['neo4j_before']}`): collapsed into one "
-          f"{yn(p['collapsed'])}; the parallel copy's properties landed on the existing relationship "
+          f"{yn(p['collapsed'])}; the parallel copy's properties were merged onto the existing relationship "
           f"(`SET r += row.props` under keyed mode without a relationship key).\n")
     out = Path(path).with_suffix(".md")
     out.write_text("\n".join(L) + "\n")

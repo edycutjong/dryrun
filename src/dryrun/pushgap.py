@@ -64,7 +64,8 @@ def classify(changes: Sequence[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer
             rel = s1.rels.get(c.eid)
             n = par.get((rel.type, rel.start, rel.end), 0) if rel else 0
             if n > 1:
-                out.append(Verdict(c, False, f"{n} parallel {c.rtype} between the same nodes collapse into one"))
+                out.append(Verdict(c, False, f"{n} parallel {c.rtype} between the same nodes collapse into one on the remote, "
+                                              "with every copy's properties merged onto it (SET r += row.props)"))
             else:
                 out.append(Verdict(c, True, "keyed mode without a key: the one relationship of its type between the "
                                             "two nodes"))
