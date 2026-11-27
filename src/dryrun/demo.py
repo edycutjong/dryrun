@@ -87,6 +87,10 @@ def run(a: argparse.Namespace) -> int:
         subprocess.run(["bash", str(ROOT / "scripts" / "install_relate.sh")], check=True)
     _say("waiting for the seeded Neo4j (docker compose up) …")
     n, r = _wait_for_seed(env_file)
+    if n <= 0:
+        _say("Neo4j is empty: the seed did not load. Check `docker compose logs seed` (colima shares only your home "
+             "directory with its VM by default: clone the repo under $HOME, or add a colima mount).")
+        return 2
     if (n, r) != (SEED_NODES, SEED_RELS):
         _say(f"Neo4j holds {n} nodes / {r} relationships, not the seed's {SEED_NODES} / {SEED_RELS} (a previous demo push "
              "landed, or the seed is still loading). Reset: docker compose down -v && docker compose up -d")
