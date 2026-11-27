@@ -8,7 +8,7 @@
 | SHA-256 (`docs-graph.cypher`, unmodified) | `276b91a48c667aaa39700c2ecdfa5c44c409134592e90fc011668d91ed7f0574` (12,042,372 bytes) |
 | Header says | "Verified against relate 1.4.0. 4285 nodes, 9442 relationships." |
 | Licence | Published by the Relate project, which is licensed under Apache-2.0. **No separate licence is stated for `graph.cypher` itself.** |
-| Personal data | none: the labels are pages, sections, examples, terms, surfaces, recipes, commands, flags, indexes, capabilities, problems |
+| Personal data | none found: the labels are pages, sections, examples, terms, surfaces, recipes, commands, flags, indexes, capabilities, problems, and a scan for e-mail addresses finds only documentation placeholders |
 | Merge keys | 11 uniqueness constraints, one `id` per label |
 
 `docs-graph.seed.cypher` is made by `python scripts/strip_seed.py data/docs-graph.cypher data/docs-graph.seed.cypher`:
@@ -19,5 +19,5 @@ SHA-256 of the seed: `23cbfe8295013cb0e00ae79c3f00fa27d9342c6f4b19792ca717af2a5b
 Measured on 2026-11-28 (`evidence/spike-2026-11-28.md`): `neo4j:2026.10.2-community` loads the seed with `cypher-shell`
 to 4,285 nodes, 9,442 relationships and 11 constraints.
 
-Honest limit: 9,442 relationships is a small graph. It is the sponsor's own published graph, it has a merge key on every
-label, and it holds no one's personal data, which is why it was chosen over larger graphs.
+Honest limit: 9,442 relationships is a small graph. It is the sponsor's own published graph and has a merge key on every
+label.

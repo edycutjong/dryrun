@@ -14,7 +14,7 @@ case "$(uname -s)-$(uname -m)" in
   Darwin-x86_64) ASSET=relate-darwin-amd64 ;;
   Linux-aarch64|Linux-arm64) ASSET=relate-linux-arm64 ;;
   Linux-x86_64) ASSET=relate-linux-amd64 ;;
-  *) echo "no relate $VERSION CLI for $(uname -s)-$(uname -m); use the no-Docker replay path" >&2; exit 2 ;;
+  *) echo "no relate $VERSION CLI for $(uname -s)-$(uname -m); read the committed evidence instead (README, Run it)" >&2; exit 2 ;;
 esac
 SIGNER=relate-release
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT

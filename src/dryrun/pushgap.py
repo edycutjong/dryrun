@@ -1,8 +1,9 @@
 """The push-gap classifier (DR1): can `relate push` carry each change of a rehearsal?
 
 Rules follow the push reference (docs/reference/cli/push, relate 1.4.0) under the flags Dry run uses:
-`--query <scope> --rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip`. Every row's live behaviour
-is measured against Neo4j by bench/spike.py (evidence/pushgap-*.json); a row that was never measured is reported as such.
+`--query <scope> --rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip`. Measured live against
+Neo4j by bench/spike.py (evidence/spike-2026-11-28.md): keyed PropSet, unkeyed-type RelCreate, NodeDelete/RelDelete
+(not propagated) and parallel collapse. The other rows follow the push reference and are not yet measured.
 """
 
 from __future__ import annotations
