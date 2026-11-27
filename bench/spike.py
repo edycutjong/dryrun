@@ -445,7 +445,7 @@ def main() -> int:
         raise SystemExit("scratch store counts changed after the reductions")
     conn.close()
 
-    # ---- 5. approve (--yes) -> drift check -> push --dry-run -> push -> parity -> re-push ----------------------
+    # ---- 5. no approval step in the spike -> drift check -> push --dry-run -> push -> parity -> re-push ----------------------
     approved = work / "approved.rl"
     shutil.copyfile(slice_rl, approved)
     ac = relate.connect(database=str(approved))
@@ -474,7 +474,7 @@ def main() -> int:
     rep2, push2_s, push2_rc, push2_err = push(approved, scope, dry=False)
     canon_after2 = canonical(neo4j_snapshot(db), keyer)
     R["push"] = {
-        "approved_by": "--yes (unattended spike)",
+        "approved_by": "none: the spike has no approval step (dryrun approve is not built yet)",
         "scope": scope.read_text(),
         "drift_check_pinned_equal_pre": drift_answers_ok,
         "dry_run": {"rc": plan_rc, "seconds": round(plan_s, 3), "totals": report_totals(plan), "report": plan,

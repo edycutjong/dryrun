@@ -77,7 +77,8 @@ def main(path: str) -> int:
     w("\n1-minimal means: removing any one kept change (and re-closing) no longer changes the answer. It is not a claim "
       "that no smaller set exists.\n")
     w("## 5. Approve → push → parity → re-push\n")
-    w(f"Approved by: {pu['approved_by']}. Drift check (pinned answers on Neo4j equal the slice's pre-write answers): "
+    w("Approval: none. The spike has no approval step; it pushes the revised write without asking (the `dryrun approve` "
+      "step is not built yet). Drift check (pinned answers on Neo4j equal the slice's pre-write answers): "
       f"{yn(pu['drift_check_pinned_equal_pre'])}.\n")
     w("Push scope (generated):\n```cypher\n" + pu["scope"].strip() + "\n```")
     for tag in ("dry_run", "push", "repush"):
