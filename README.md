@@ -1,21 +1,40 @@
 # Dry run
 
-**For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run is designed to
-run before the write lands. It will:
+**For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run runs before
+the write lands. It:
 
 1. pull the slice of the graph the write can touch into Relate (`relate pull`);
 2. rehearse the write in a Relate transaction that is rolled back;
 3. show which of the team's pinned questions would change their answers, and which changes `relate push` could not carry;
 4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j.
 
-**Status: in development.** The round trip is proven end to end on real data by a script (`bench/spike.py`). That spike
-uses a hand-scoped slice and eight hard-coded pinned questions: two inside the slice, and six outside it that are
-checked on Neo4j only. The `dryrun` commands (slice selection, the team's pinned
-questions, approve, push) are being built.
+**Status: in development.** The core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`:
+`rehearse`, `push`, `verify`). The agent trials, the browser tab and the site are not built yet.
 
-## The round trip, measured (2026-11-28)
+## The core flow, measured: `dryrun demo` (2026-11-28)
 
-The figures below are from one run. Source: `evidence/spike-2026-11-28.md`, with raw rows in `evidence/spike-2026-11-28.json`. The run used the Relate docs
+From one run on the seeded Docker Neo4j (`evidence/demo-2026-11-28.txt`; the committed run directories are `runs/`,
+the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
+
+- **Beat 1, the answers axis.** The request "v1.2.0 renamed `.cypherlite` to `.relate`; fix the docs graph" as a bulk text
+  replace (`writes/cypherlite-first.cypher`). `relate pull` copied 2,637 nodes / 3,065 relationships in 0.58 s (Neo4j
+  counts the same for the same statements). Rehearsed: **HOLD**, `answers: 1 changed (1 unasked)`: `lock-file-sections`
+  goes from 10 rows to 0, because the lock and writer files kept their `.cypherlite` names. 10 of the 11 edits change that
+  answer on their own; the outcome is to change nothing. Push could carry all 11 changes, so only the rehearsal catches it.
+- **Beat 2a, the transport axis.** The request "collapse the `Flag` nodes that share a name" (17 names on 39 nodes), first
+  as MERGE + DELETE (`writes/demo-first.cypher`): **HOLD**, `transport: push cannot carry 172 of 215 changes` (150
+  relationship deletes, 22 node deletes: push never deletes on the remote).
+- **Beat 2b.** The additive revision (`writes/demo-revised.cypher`: same links onto the survivor, `superseded_by` on the
+  duplicate, nothing deleted): **PASS** (65 changes, the one changed answer was expected). Approved with `--yes` (the demo
+  run is unattended), then `relate push`: created 43 / updated 63 / skipped 0; 9 of 9 pinned answers on Neo4j equal the
+  rehearsal; a canonical diff of the whole Neo4j graph equals exactly the rehearsed changes; a second push left Neo4j
+  unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
+  cannot carry, and Dry run does not perform it.
+- The whole demo took 6.62 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone`.
+
+## The round-trip spike (2026-11-28)
+
+Before the CLI existed, a script proved the round trip. The figures below are from one run. Source: `evidence/spike-2026-11-28.md`, with raw rows in `evidence/spike-2026-11-28.json`. The run used the Relate docs
 graph in a local Docker Neo4j (`neo4j:2026.10.2-community`), Relate 1.4.0, on an Apple M1 Max.
 
 - **Pull.** `relate pull` of a hand-scoped slice (every `Flag` and `Command` node, plus the pages that document flags)
@@ -52,26 +71,44 @@ questions read. In the spike these are `HAS_FLAG` (Command → Flag) and `DOCUME
   `Problem`), with relationships such as `HAS_FLAG` and `DOCUMENTS`. Source and licence: `data/SOURCE.md`. The committed
   slice holds `Command` (14), `Flag` (108) and `Page` (116) nodes, with `HAS_FLAG` (73) and `DOCUMENTS` (1,055)
   relationships (counted with `relate query --read-only`).
-- **Rehearsal records:** for now, the spike's JSON and Markdown in `evidence/`. Single-file `.rl` rehearsal records are
-  being built.
+- **Rehearsal records:** one single-file `.rl` per run (`records/*.rl`): a byte copy of the pulled slice plus
+  `DryRun*` nodes for the write, the pinned questions before and after, every change with its push verdict, and the
+  changes behind each changed answer. Open one read-only:
+  `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`.
 
 ## Setup and run
 
-**Without Docker.** Read the committed slice with plain Relate. The file is opened read-only, so its bytes do not change:
+**Without Docker, about a minute** (needs `uv`; `relate-db` comes from PyPI; no Relate CLI, no network after install).
+It re-runs the three committed rehearsals from their committed slices and compares them with the recorded runs. Push is
+shown as the recorded `relate push --dry-run` plan, labelled as a plan:
 
 ```bash
-bash scripts/install_relate.sh     # Relate CLI 1.4.0 into .tools/ (signature- and SHA-256-checked)
-DO_NOT_TRACK=1 .tools/relate-1.4.0/relate query --database evidence/spike-2026-11-28/slice.rl --read-only \
-  "MATCH (:Command {id:'push'})-[:HAS_FLAG]->(f:Flag) RETURN count(f) AS push_flags"     # 16
+uv sync
+uv run dryrun demo --no-docker
+uv run dryrun replay runs/demo --write writes/try-delete-flag.cypher --expect flags-of-push   # rehearse your own write
 ```
 
-**With Docker** (Neo4j on 127.0.0.1:7484, seeded with the docs graph):
+`replay --write` cannot check coverage against Neo4j, so its best verdict is `UNCHECKED`, never `PASS`.
+
+**With Docker, the full round trip** (Neo4j on 127.0.0.1:7484, seeded with the docs graph). `dryrun demo` writes the
+credentials file if it is missing, installs the pinned Relate CLI if it is missing, and waits for the seed:
 
 ```bash
-docker compose up -d neo4j && docker compose up seed
-bash scripts/install_relate.sh
-mkdir -p ~/.config/dryrun && (umask 077; printf 'NEO4J_URI=http://127.0.0.1:7484\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD=dryrun-local-demo\n' > ~/.config/dryrun/neo4j.env)
-uv run pytest -rs                                                        # real Relate; the Neo4j tests run when it is up
+docker compose up -d
+uv sync
+uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
+uv run pytest -rs             # real Relate; the Neo4j tests run when it is up (the seed-only ones skip after a demo push)
+docker compose down -v && docker compose up -d     # back to the seed
+```
+
+Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
+4 INCOMPLETE, 5 REFUSED), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN`. MCP: `uv sync --extra mcp`,
+then `uv run dryrun mcp`. With colima, clone under your home directory: colima shares only `$HOME` with its VM, and the
+seed service's bind mounts arrive empty otherwise.
+
+The spike (`bench/spike.py`) still runs:
+
+```bash
 DO_NOT_TRACK=1 uv run python bench/spike.py --out /tmp/spike             # the measured round trip
 uv run python bench/spike_report.py /tmp/spike/spike-$(date +%F).json    # renders the .md beside the JSON
 ```
@@ -86,6 +123,9 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 
 ## Where the data lives
 
+- `runs/cypherlite/`, `runs/demo-hold/`, `runs/demo/`: each run's pulled `slice.rl`, the pull statements, coverage,
+  rehearsal, and (for `runs/demo/`) the approval, push scope, push plan and push report.
+- `records/cypherlite-hold.rl`, `records/demo-hold.rl`, `records/demo-pass.rl`: the rehearsal records.
 - `evidence/spike-2026-11-28/slice.rl`: the slice `relate pull` produced in the measured run (238 nodes, 1,128 relationships).
 - `data/docs-graph.seed.cypher`: what `docker compose up seed` loads into Neo4j.
 
