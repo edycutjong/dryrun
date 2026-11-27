@@ -3,7 +3,8 @@ import pytest
 pytestmark = pytest.mark.neo4j
 
 
-def test_seeded_counts(neo4j):
+def test_seeded_counts(seeded):
+    neo4j = seeded
     assert neo4j.query("MATCH (n) RETURN count(n)").scalar() == 4285
     assert neo4j.query("MATCH ()-[r]->() RETURN count(r)").scalar() == 9442
     assert len(neo4j.query("SHOW CONSTRAINTS YIELD name RETURN name").values) == 11
