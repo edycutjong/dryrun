@@ -1,0 +1,16 @@
+# Reviewed 2026-11-28: all are text quoted from the published Relate docs graph (data/SOURCE.md) -- the public
+# release-signing key fingerprint and curl examples with <token> placeholders. No secret.
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.cypher:curl-auth-user:1090
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.cypher:curl-auth-user:1573
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.cypher:curl-auth-user:3113
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.cypher:generic-api-key:1830
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.cypher:generic-api-key:2026
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.cypher:generic-api-key:299
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.cypher:generic-api-key:3917
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:curl-auth-user:1049
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:curl-auth-user:1532
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:curl-auth-user:3072
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:generic-api-key:1789
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:generic-api-key:1985
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:generic-api-key:258
+aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:generic-api-key:3876
