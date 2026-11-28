@@ -1,4 +1,4 @@
-# pytest, 2026-11-28 10:46 WIB, commit d89d17b, relate-db 1.4.0, Darwin arm64, with uv sync --extra mcp
+# pytest, 2026-11-28 10:51 WIB, commit 2764405, relate-db 1.4.0, Darwin arm64, with uv sync --extra mcp
 ============================= test session starts ==============================
 platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
 rootdir: ~/Hackathon/devpost/devpost-relate/dryrun/build
@@ -16,4 +16,4 @@ tests/test_seed.py ..                                                    [ 86%]
 tests/test_trials.py .....                                               [ 94%]
 tests/test_wasm_parity.py ...                                            [100%]
 
-============================= 58 passed in 26.27s ==============================
+============================= 58 passed in 23.09s ==============================
