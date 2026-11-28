@@ -144,8 +144,68 @@ def looks_like_write(statement: str) -> bool:
 
 # ---- the write's footprint (architecture §3, part 2) ----------------------------------------------------------------
 
-_NODE = re.compile(r"\(\s*(?P<var>[A-Za-z_]\w*)?\s*(?P<labels>:[^{}()]*?)?\s*(?P<props>\{[^{}]*\})?\s*\)")
-_NODE_START = re.compile(r"\(\s*(?:[A-Za-z_]\w*|`[^`]*`)?\s*:")
+_NODE = re.compile(r"\(\s*(?P<var>[A-Za-z_]\w*|`(?:[^`]|``)*`)?\s*(?P<labels>:[^{}()]*?)?\s*(?P<props>\{[^{}]*\})?\s*\)")
+_NODE_START = re.compile(r"\(\s*(?:[A-Za-z_]\w*|`(?:[^`]|``)*`)?\s*(?::|\{|(?i:WHERE)\b)")
+_TICKS = re.compile(r"`(?:[^`]|``)*`")
+_CLAUSE = (r"MATCH|OPTIONAL|MERGE|CREATE|SET|DELETE|DETACH|REMOVE|UNWIND|CALL|RETURN|FOREACH|WITH|WHERE|ORDER|SKIP|LIMIT|"
+           r"UNION|USE|LOAD")
+
+
+def _var(nm: re.Match[str]) -> str | None:
+    v = nm.group("var")
+    return v[1:-1].replace("``", "`") if v and v.startswith("`") else v
+
+
+def _barriers(masked: str) -> list[tuple[int, int, set[str] | None]]:
+    """(start, end, kept names) where variables go out of scope. `;` and UNION drop every variable (None) to the end;
+    `CALL (a, b) {` / `CALL { WITH a, b …` keep only the imported names, and only until the subquery's `}`; `WITH` keeps
+    only the names it lists (an alias is a new name and carries no label) until the end of its subquery or statement.
+    `STARTS WITH` / `ENDS WITH` are operators, not clauses."""
+    t = _TICKS.sub(lambda m: "_" * len(m.group(0)), masked)
+    inf = len(t) + 1
+    out: list[tuple[int, int, set[str] | None]] = []
+    calls: list[tuple[int, int]] = []
+    for m in re.finditer(r"\bCALL\s*(\(([^()]*)\))?\s*\{", t, re.I):
+        depth, j = 1, m.end()
+        while j < len(t) and depth:
+            depth += t[j] == "{"
+            depth -= t[j] == "}"
+            j += 1
+        calls.append((m.start(), j))
+        if m.group(2) is not None:
+            keep: set[str] | None = set(re.findall(r"[A-Za-z_]\w*", m.group(2)))
+        else:
+            w = re.match(rf"\s*WITH\b(?P<items>.*?)(?=\b(?:{_CLAUSE})\b|$)", t[m.end():j], re.I | re.S)
+            keep = _carried(w.group("items")) if w else set()
+        out.append((m.start(), j, keep))
+    for m in re.finditer(r";|\bUNION\b", t, re.I):
+        out.append((m.start(), inf, None))
+    for m in re.finditer(rf"\bWITH\b(?P<items>.*?)(?=\b(?:{_CLAUSE})\b|;|\}}|$)", t, re.I | re.S):
+        if re.search(r"\b(STARTS|ENDS)\s+$", t[:m.start()], re.I):
+            continue
+        keep = _carried(m.group("items"))
+        if keep is None:
+            continue
+        inside = [e for a, e in calls if a < m.start() < e]
+        out.append((m.start(), min(inside) if inside else inf, keep))
+    return sorted(out, key=lambda b: b[0])
+
+
+def _carried(items_text: str) -> set[str] | None:
+    """Names a WITH list carries as themselves; None for `WITH *` (everything carried)."""
+    items, depth, cur = [], 0, ""
+    for ch in re.sub(r"^\s*DISTINCT\b", "", items_text, flags=re.I):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == "," and depth == 0:
+            items.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    items.append(cur)
+    if any(it.strip() == "*" for it in items):
+        return None
+    return {it.strip() for it in items if re.fullmatch(r"\s*[A-Za-z_]\w*\s*", it)}
 _REL = re.compile(r"^\s*<?-\s*(?:\[(?P<body>[^\]]*)\])?\s*->?\s*$")
 _KEYVAL = re.compile(r"`?(\w+)`?\s*:\s*('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|-?\d+(?:\.\d+)?|true|false)")
 
@@ -258,17 +318,27 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
         at = um.start()
         if not _is_call(masked, at) and not any(a <= at < b for a, b in spans):
             fp.unplaced.append(f"a node pattern Dry run cannot read: {' '.join(masked[at:at + 60].split())!r}")
+    # A variable's label places its other occurrences only inside the same scope: the same statement, with no WITH,
+    # UNION or CALL { between them that drops the variable. `MATCH (n:Term {id: 'x'}) …; MATCH (n) SET …` is two scopes.
+    bars = _barriers(masked)
+
+    def scoped(v: str | None, pos: int) -> str | None:
+        if not v:
+            return None
+        return f"{v}@" + ",".join(str(at) for at, end, keep in bars if at < pos < end and (keep is None or v not in keep))
+
+    sk = [scoped(_var(nm), nm.start()) for nm in nodes]
     var_labels: dict[str, set[str]] = {}
     node_labels: list[list[str]] = []
     anchors: dict[tuple[str, str], Anchor] = {}
-    for nm in nodes:
+    for idx, nm in enumerate(nodes):
         raw = re.split(r"\bWHERE\b", nm.group("labels") or "", maxsplit=1, flags=re.I)[0]  # inline `(n:L WHERE …)`
         if re.search(r"[!%]", re.sub(r"`(?:[^`]|``)*`", "", raw)):
             fp.unplaced.append(f"label expression {raw.strip()!r} cannot be placed")
         labels = [q.replace("``", "`") if q else w for q, w in re.findall(r"`((?:[^`]|``)*)`|([A-Za-z_]\w*)", raw)]
         node_labels.append(labels)
-        if nm.group("var"):
-            var_labels.setdefault(nm.group("var"), set()).update(labels)
+        if sk[idx]:
+            var_labels.setdefault(sk[idx] or "", set()).update(labels)
         if not labels:
             continue
         fp.labels.update(labels)
@@ -294,8 +364,8 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
         return i
 
     first_of: dict[str, int] = {}
-    for i, nm in enumerate(nodes):
-        v = nm.group("var")
+    for i in range(len(nodes)):
+        v = sk[i]
         if v:
             if v in first_of:
                 parent[find(i)] = find(first_of[v])
@@ -320,7 +390,7 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
         parent[find(i)] = find(i - 1)
         hops_at.append((i, hops))
     # pattern graph: one vertex per variable (anonymous nodes are their own vertex), one weighted edge per relationship
-    vid = {i: (nodes[i].group("var") or f"#{i}") for i in range(len(nodes))}
+    vid = {i: (sk[i] or f"#{i}") for i in range(len(nodes))}
     edges: dict[str, list[tuple[str, int]]] = {}
     for i, h in hops_at:
         a_, b_ = vid[i - 1], vid[i]
@@ -329,7 +399,7 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
     fp.length = _longest_simple_path(edges)
 
     def labelled(i: int) -> bool:
-        v = nodes[i].group("var")
+        v = sk[i]
         return bool(node_labels[i]) or bool(v and var_labels.get(v))
 
     placed_groups = {find(i) for i in range(len(nodes)) if labelled(i)}
@@ -339,10 +409,9 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
             fp.unplaced.append(f"no label places the pattern {seg.strip()[:80]!r}")
     if not nodes and looks_like_write(write):
         fp.unplaced.append("a write with no node pattern Dry run can read")
-    m = re.findall(r"\bDELETE\s*\(?\s*([A-Za-z_][\w \t,]*)", masked, re.I)
-    for group in m:
-        for v in re.findall(r"[A-Za-z_]\w*", group.split("\n")[0]):
-            fp.deleted_labels |= var_labels.get(v, set())
+    for dm in re.finditer(r"\bDELETE\s*\(?\s*([A-Za-z_][\w \t,]*)", masked, re.I):
+        for v in re.findall(r"[A-Za-z_]\w*", dm.group(1).split("\n")[0]):
+            fp.deleted_labels |= var_labels.get(scoped(v, dm.start()) or "", set())
     if fp.unbounded:
         fp.notes.append("unbounded variable-length pattern: whole-label scope for every label it can reach")
     return fp

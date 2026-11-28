@@ -40,7 +40,8 @@ its type is one the task names and at least one endpoint is an element the task 
 out from a named node to other nodes would still count as clean. The scorer (`collateral()`, `score()`) is unchanged since
 the freeze, so every published row is scored by the code that scored it; the rule is stated here instead of being changed
 after the runs. The gate code changed after the last trial row (each row's `src_commit` says which code ran); re-reading all
-166 writes the agents sent with the current Cypher reader changes none of them (`evidence/reclassify-trial-writes-2026-11-28.txt`). Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
+166 writes the agents sent with the current Cypher reader changes no refusal, label, anchor or unplaced pattern; 4 writes
+get a different pattern length (t26 B ×3: 2 → 1 hop, t19 B rep 2: 2 → 4), listed in `evidence/reclassify-trial-writes-2026-11-28.txt`. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
 re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
 t01–t05 were re-run on the fix and those rows are reported.
 
@@ -159,7 +160,7 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 docker compose up -d
 uv sync
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
-uv run pytest -rs             # 65 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
+uv run pytest -rs             # 68 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
 docker compose down -v && docker compose up -d     # back to the seed
 ```
 

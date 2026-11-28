@@ -388,3 +388,28 @@ def test_label_add_of_a_keyed_label_without_its_key_value_is_not_carried(tmp_pat
     assert "merge key the node has no value for" in R["changes"][0]["push_reason"]
     sub = cypher.substitute("MATCH (p:Page {id: $id}) SET p.`$id` = 1", {"id": "x"})
     assert sub == "MATCH (p:Page {id: 'x'}) SET p.`$id` = 1"  # `$id` inside an identifier is text, not a parameter
+
+
+def test_a_label_places_a_variable_only_inside_its_scope():
+    """A label on `n` in one statement (or before a WITH that drops `n`) used to place a bare `(n)` elsewhere: the slice
+    was chosen for the keyed anchor alone and `MATCH (n) SET …` over the rest of the graph could PASS."""
+    keys = {"Term": ("id",), "Page": ("id",), "Flag": ("id",)}
+    for w in ("MATCH (n:Term {id: 'store'}) SET n.seen = true; MATCH (n) SET n.flag = true",
+              "MATCH (t:Term {id: 'store'}) SET t.seen = true WITH 1 AS z MATCH (t) SET t.flag = true",
+              "MATCH (t:Term {id: 'store'}) SET t.seen = true; MATCH (`n` {id: 'zz'}) SET `n`.seen = true",
+              "MATCH (t:Term {id: 'store'}) CALL { MATCH (t) SET t.flag = true } RETURN 1"):
+        assert cypher.footprint(w, {}, keys).unplaced, w
+    for w in ("MATCH (a:Page {id: 'x'}) WITH a MATCH (a)-[:L]->(b:Flag) SET b.x = 1",
+              "MATCH (a:Page {id: 'x'}) WHERE a.id STARTS WITH 'x' MATCH (a)-[:L]->(b) SET b.x = 1",
+              "MATCH (a:Page {id: 'x'}), (f:Flag {id: 'y'}) WITH a, f, count(*) AS c MATCH (a)-[r:L]->(f) DELETE r"):
+        assert not cypher.footprint(w, {}, keys).unplaced, w
+
+
+def test_with_distinct_and_subquery_imports_keep_their_variables():
+    keys = {"Capability": ("id",), "Surface": ("id",), "Page": ("id",)}
+    fp = cypher.footprint("MERGE (c:Capability {id: 'w'}) WITH DISTINCT c UNWIND ['cli'] AS sid "
+                          "MATCH (s:Surface {id: sid}) MERGE (c)-[:APPLIES_TO]->(s)", {}, keys)
+    assert not fp.unplaced
+    fp2 = cypher.footprint("MATCH (old:Page {id: 'a'}) CREATE (n:Page {id: 'b'}) WITH old, n "
+                           "CALL { WITH old, n MATCH (old)-[r:L]->(o) CREATE (n)-[x:L]->(o) } RETURN n", {}, keys)
+    assert not fp2.unplaced
