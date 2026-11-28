@@ -1,97 +1,59 @@
-# fresh clone 07862c7 demo: say why Neo4j is empty when the seed service did not load at ~/.cache/dryrun-fresh-clone, 2026-11-28 06:58 WIB
+# fresh clone 51c2b47 Demo re-run on the seed with the current code; README slice counts per run at ~/.cache/dryrun-fresh-clone, 2026-11-28 07:18 WIB
+## docker compose up -d && uv sync --extra mcp
+ Container dryrun-seed Started 
+seeded: 9442 relationships
 ## bash scripts/install_relate.sh
-Good "relate-release" signature for relate-release with ED25519 key SHA256:BfnIA0YD0h+ldihdq8V1k/xFY91lm8mRCuVS21+3kzA
 relate-darwin-arm64: OK
 Relate v1.4.0
-## uv run pytest (Neo4j is off the seed after the demo push: seed-only tests skip)
-.........................ss..s...                                        [100%]
-=========================== short test summary info ============================
-SKIPPED [1] tests/test_core.py:198: could not import 'mcp': No module named 'mcp'
-SKIPPED [1] tests/test_flow_neo4j.py:24: Neo4j is off the seed (4285 nodes / 9485 relationships): docker compose down -v && docker compose up -d
-SKIPPED [1] tests/test_neo4j.py:6: Neo4j is off the seed (4285 nodes / 9485 relationships): docker compose down -v && docker compose up -d
-## uv run dryrun demo --no-docker
-== replay runs/cypherlite
-verdict: HOLD  (held on: answers)
-  matches the recorded run (2026-11-28T06:58:00+07:00): verdict same, change set same
-== replay runs/demo-hold
-verdict: HOLD  (held on: transport)
-  matches the recorded run (2026-11-28T06:58:02+07:00): verdict same, change set same
-== replay runs/demo
-verdict: PASS
-  matches the recorded run (2026-11-28T06:58:04+07:00): verdict same, change set same
-  push: recorded plan, not a push -> runs/demo/push-plan.txt
-  recorded live push: push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.65 s
-    parity on Neo4j: 9/9 pinned answers equal the rehearsal
-    whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
-    re-push: no-op (Neo4j canonical graph unchanged)
-exit 0
-## uv run dryrun replay runs/demo --write writes/try-retire-flag.cypher --expect flags-of-push
-verdict: UNCHECKED
-  answers: 1 changed (0 unasked)
-  transport: push can carry all 1 changes
-  - passes on the slice; coverage against Neo4j not checked (no network)
-  coverage: not checked (no Neo4j)
-    1-minimal (2 trials, 0.002 s): removing any one of these no longer changes that answer
-## committed runs restored (git checkout -- runs records), then: uv run dryrun demo --no-docker
-== replay runs/cypherlite
-verdict: HOLD  (held on: answers)
-  matches the recorded run (2026-11-28T06:49:07+07:00): verdict same, change set same
-== replay runs/demo-hold
-verdict: HOLD  (held on: transport)
-  matches the recorded run (2026-11-28T06:49:09+07:00): verdict same, change set same
-== replay runs/demo
-verdict: PASS
-  matches the recorded run (2026-11-28T06:49:10+07:00): verdict same, change set same
-  push: recorded plan, not a push -> runs/demo/push-plan.txt
-exit 
-## git status after the no-Docker replay (committed .rl files untouched): ''
-
-## dryrun demo --yes in the same fresh clone, after: docker compose up -d && uv sync
+## uv run pytest -rs (Neo4j at the seed, before any push)
+........................................                                 [100%]
+40 passed in 14.46s
+## uv run dryrun demo --yes
 waiting for the seeded Neo4j (docker compose up) …
 Neo4j at the seed: 4285 nodes / 9442 relationships
 
 == beat 1: the .cypherlite bulk fix (rehearsed only, never pushed)
   write: writes/cypherlite-first.cypher  (expect: nothing)
-  relate pull: 2637 nodes / 3065 relationships in 2.06 s (Neo4j, same statements: 2637 / 3065; counts match)
+  relate pull: 2637 nodes / 3065 relationships in 0.57 s (Neo4j, same statements: 2637 / 3065; counts match)
   verdict: HOLD  (held on: answers)
     answers: 1 changed (1 unasked)
     transport: push can carry all 11 changes
     - 1 pinned answer(s) change that the request does not name: lock-file-sections
     coverage: complete (live; degree_nodes 0, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 1)
     changed [UNASKED] lock-file-sections: 10 rows -> 0 rows
-      1-minimal (5 trials, 0.009 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+      1-minimal (5 trials, 0.008 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
         (10 of the 11 changes each change this answer on their own)
-    record: 84798656021e…  (0.56 s)
+    record: aaceefcfcdf8…  (0.57 s)
   outcome: change nothing. The lock and writer files kept their names; the write would erase them from the graph's answer.
 
 == beat 2a: the dedupe request, first write (MERGE + DELETE)
   write: writes/demo-first.cypher  (expect: flags-of-push)
-  relate pull: 951 nodes / 3380 relationships in 0.74 s (Neo4j, same statements: 951 / 3380; counts match)
+  relate pull: 951 nodes / 3380 relationships in 1.12 s (Neo4j, same statements: 951 / 3380; counts match)
   verdict: HOLD  (held on: transport)
     answers: 1 changed (0 unasked)
     transport: push cannot carry 172 of 215 changes
     - push cannot carry 172 of 215 changes; pushed, Neo4j would end in a state the rehearsal never showed
     coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
     changed [expected] flags-of-push: 16 rows -> 16 rows
-      1-minimal (12 trials, 0.050 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+      1-minimal (12 trials, 0.057 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
     push cannot carry 172 of 215 (RelDelete 150, NodeDelete 22):
         … 166 more (rehearsal.json)
-    record: 79052650759f…  (0.33 s)
+    record: 1494eadf2a3f…  (0.36 s)
   the write does what was asked on the slice; the round trip is lossy; the list above is what would be lost.
 
 == beat 2b: the additive revision
   write: writes/demo-revised.cypher  (expect: flags-of-push)
-  relate pull: 951 nodes / 3380 relationships in 0.47 s (Neo4j, same statements: 951 / 3380; counts match)
+  relate pull: 951 nodes / 3380 relationships in 1.10 s (Neo4j, same statements: 951 / 3380; counts match)
   verdict: PASS
     answers: 1 changed (0 unasked)
     transport: push can carry all 65 changes
     - every changed answer was expected and push can carry every change
     coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
     changed [expected] flags-of-push: 16 rows -> 16 rows
-      1-minimal (10 trials, 0.020 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
-    record: 70bc24812511…  (0.27 s)
+      1-minimal (10 trials, 0.016 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+    record: 1d0453964caf…  (0.29 s)
   approved by --yes
-  push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.65 s
+  push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.55 s
     parity on Neo4j: 9/9 pinned answers equal the rehearsal
     whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
     re-push: no-op (Neo4j canonical graph unchanged)
@@ -99,4 +61,16 @@ Neo4j at the seed: 4285 nodes / 9442 relationships
 
 records: records/cypherlite-hold.rl, demo-hold.rl, demo-pass.rl (open read-only: relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport")
 demo: as expected
-[demo 33.21 s]
+[demo 9.79 s]
+## git checkout -- runs records; uv run dryrun demo --no-docker
+== replay runs/cypherlite
+verdict: HOLD  (held on: answers)
+  matches the recorded run (2026-11-28T07:16:37+07:00): verdict same, change set same
+== replay runs/demo-hold
+verdict: HOLD  (held on: transport)
+  matches the recorded run (2026-11-28T07:16:40+07:00): verdict same, change set same
+== replay runs/demo
+verdict: PASS
+  matches the recorded run (2026-11-28T07:16:43+07:00): verdict same, change set same
+  push: recorded plan, not a push -> runs/demo/push-plan.txt
+## git status after the no-Docker replay: ''
