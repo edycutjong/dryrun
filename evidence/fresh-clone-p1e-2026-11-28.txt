@@ -1,0 +1,54 @@
+# Fresh clone, P1e judge path — 2026-11-28 10:09 WIB, commit 72f2ae2, Darwin arm64, node v22.22.0, uv 0.11.6 (65950801c 2026-04-09 aarch64-apple-darwin)
+
+$ uv sync
+uv sync -q  0.25s user 0.20s system 88% cpu 0.511 total
+
+$ uv run dryrun demo --no-docker
+      L45 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"pull-from"})  (push never deletes on the remote)
+      L46 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"push-query"})  (push never deletes on the remote)
+      L47 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"serve-database"})  (push never deletes on the remote)
+      L48 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"serve-read-only"})  (push never deletes on the remote)
+      … 166 more (rehearsal.json)
+  record: 9636d7e8f794…  (0.39 s)
+  matches the recorded run (2026-11-28T07:16:40+07:00): verdict same, change set same
+== replay runs/demo
+replay of runs/demo (no Neo4j; the committed slice efcce9bd34b7… is opened read-only and copied)
+verdict: PASS
+  answers: 1 changed (0 unasked)
+  transport: push can carry all 65 changes
+  - every changed answer was expected and push can carry every change
+  coverage: complete (replayed from the recorded live run; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
+  changed [expected] flags-of-push: 16 rows -> 16 rows
+    1-minimal (10 trials, 0.024 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+      L12 PropSet Flag{"id":"push-allow-plaintext"}.superseded_by: null -> "pull-allow-plaintext"
+  record: 4c82cb1c97bb…  (0.30 s)
+  matches the recorded run (2026-11-28T07:16:43+07:00): verdict same, change set same
+  push: recorded plan, not a push -> runs/demo/push-plan.txt
+  recorded live push: push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.60 s
+    parity on Neo4j: 9/9 pinned answers equal the rehearsal
+    whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
+    re-push: no-op (Neo4j canonical graph unchanged)
+uv run dryrun demo --no-docker  1.50s user 0.25s system 90% cpu 1.932 total
+exit=0
+
+$ git status --porcelain (after the no-Docker demo)
+
+$ node tests/wasm/parity.mjs --reps 3
+ok  bulk-fix/slice: 3/3 checks, rebuild median 499.9 ms (2637 nodes / 3065 rels)
+ok  bulk-fix/cypherlite-first: 11/11 checks, rehearsal 1010 ms, tab HOLD / recorded HOLD
+ok  dedupe/slice: 3/3 checks, rebuild median 257.7 ms (951 nodes / 3380 rels)
+ok  dedupe/demo-first: 11/11 checks, rehearsal 536.4 ms, tab HOLD / recorded HOLD
+ok  dedupe/demo-revised: 11/11 checks, rehearsal 582.8 ms, tab UNCHECKED / recorded PASS
+PARITY OK
+
+$ uv run python scripts/export_try.py && uv run python scripts/build_site.py && git status --porcelain site
+site/try/data/bulk-fix.json: 2637 nodes / 3065 rels, 4.92 MB, writes cypherlite-first (11 changes, checks True)
+site/try/data/dedupe.json: 951 nodes / 3380 rels, 0.69 MB, writes demo-first (215 changes, checks True), demo-revised (65 changes, checks True)
+site/judge/index.html: 11 call rows, 30 tasks
+site/index.html
+(empty = the committed site files are exactly what the scripts generate)
+
+$ uv run pytest -rs (Docker Neo4j at the seed, 127.0.0.1:7484)
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_core.py:198: could not import 'mcp': No module named 'mcp'
+======================== 51 passed, 1 skipped in 23.42s ========================
