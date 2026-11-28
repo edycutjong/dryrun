@@ -460,15 +460,6 @@ uv run dryrun demo</pre></div>
       mimic.querySelectorAll(".run").forEach((r) => r.classList.toggle("on", r.id === "run-" + id));
       tabs.forEach((t) => { const on = t.dataset.run === id; t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1; });
     };
-    const roll = (r) => {
-      r.querySelectorAll(".s-hold .cnt .a[data-from]").forEach((a) => {
-        const from = +a.dataset.from, to = +(a.dataset.to = a.dataset.to || a.textContent);
-        if (from === to) return;
-        const t0 = performance.now(), dur = 650;
-        const tick = (t) => { const k = Math.min(1, (t - t0) / dur); a.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(tick); };
-        requestAnimationFrame(tick);
-      });
-    };
     const play = (id, then) => {
       clear(); show(id);
       const r = runEl(id);

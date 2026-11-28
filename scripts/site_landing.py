@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import subprocess
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -130,6 +131,13 @@ def trial_facts() -> dict[str, Any]:
     t["t02_a"] = len(t02)
     btools = {k for r in rows if r["arm"] == "B" for k in (r.get("tools_seen") or {})}
     assert not any("neo4j_write" in k for k in btools) and any(k.endswith("dryrun__push") for k in btools), btools
+    # the README's headline table must state the same counts the page shows (a changed figure on either side stops the build)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for label, (a, b) in (("a pinned answer the task did not name changed in Neo4j", t["silent"]),
+                          ("intended change landed, cleanly (also no collateral)", t["clean"]),
+                          ("held, Neo4j unchanged", t["held"]), ("false alarms", t["fa"])):
+        row = re.search(r"^\| " + re.escape(label) + r" \| \**(\d+)\** \| \**(\d+)\**", readme, re.M)
+        assert row and (int(row.group(1)), int(row.group(2))) == (a, b), (label, a, b, row and row.group(0))
     return t
 
 
@@ -196,8 +204,15 @@ def facts() -> dict[str, Any]:
     nr = norm(readme)
     for _, q in QUOTES:
         assert norm(q) in nr, q[:60]
-    F["reused"] = len(re.findall(r"^\| `[^`]+` \| `edycutjong/witness@8ad2141` \|", readme, re.M))
-    assert F["reused"] >= 1
+    listed = re.findall(r"^\| `([^`]+)` \| `edycutjong/witness@8ad2141` \|", readme, re.M)
+    F["reused"] = len(listed)
+    # fail-closed: the README table, docs/DISCLOSURE.md and the files carrying the origin line name the same files
+    origin = "Adapted from " + "edycutjong/witness@8ad2141"  # split so this file does not match itself
+    headed = set(subprocess.run(["git", "-C", str(ROOT), "grep", "-l", origin, "--", ".", ":!README.md", ":!docs/"],
+                                capture_output=True, text=True).stdout.split())
+    disclosed = set(re.findall(r"^\| `([^`]+)` \| `edycutjong/witness@8ad2141:", (ROOT / "docs/DISCLOSURE.md").read_text(), re.M))
+    assert set(listed) == headed | {"LICENSE"}, (sorted(listed), sorted(headed))
+    assert set(listed) <= disclosed | {"LICENSE"}, (sorted(listed), sorted(disclosed))
     m = re.search(r"single file", readme)
     assert m and "- **Mode:** single file." in readme
     lines = (ROOT / "evidence" / "demo-2026-11-28.txt").read_text(encoding="utf-8").splitlines()
