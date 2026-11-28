@@ -4,7 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 3
+    # 0 = version-update PRs off for pip: it only rewrites lower bounds, uv.lock is the pin. Security alerts stay on.
+    open-pull-requests-limit: 0
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
