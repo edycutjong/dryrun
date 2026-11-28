@@ -135,7 +135,7 @@ QUOTES = [  # lifted from README.md; asserted verbatim after whitespace/markdown
     ("The A/B, as published", "The author wrote the tasks: 13 are traps and 7 more are push-gap tasks, so 20 of the 30 are "
      "adversarial by design and the counts are not a base rate of agent failure."),
     ("The cost", "The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose changes "
-     "(deletes, key changes, property removals) `relate push` cannot carry."),
+     "(deletes, a key change, property removals, a parallel relationship, an unkeyed label) `relate push` cannot carry."),
     ("What the demo leaves undone", "The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run "
      "that push cannot carry, and Dry run does not perform it."),
 ]
@@ -208,6 +208,8 @@ def facts() -> dict[str, Any]:
     F["term_head"] = lines[0]
     assert "2026-11-28 07:16 WIB" in lines[0]
     F["shot"] = (ROOT / "site" / "assets" / "try-tab.png").exists()
+    F["ntranscripts"] = len(list((ROOT / "evidence" / "trials-2026-11-28" / "transcripts").glob("*.jsonl")))
+    assert F["ntranscripts"] == 140, F["ntranscripts"]
     return F
 
 
@@ -255,12 +257,14 @@ def frame(r: dict[str, Any]) -> str:
             cls.append("gap")
         if i == keep:
             cls.append("keep")
+            if r["red_q"] in r["verdict"]["unasked"]:
+                cls.append("kh")
         txt = "" if dense else lv(i, len(ch))
         flag = ""
         if i == keep:
             red = r["red"]
             alone = f' · {red["alone_flip"]} of {red["of"]} flip it alone' if red.get("alone_flip") else ""
-            flag = (f'<span class="flag">{lv(i, len(ch))} · 1-minimal · {red["trials"]} trials, {red["seconds"]:.3f} s{alone}</span>')
+            flag = (f'<span class="flag">{lv(i, len(ch))} · 1-minimal for {e(r["red_q"])} · {red["trials"]} trials, {red["seconds"]:.3f} s{alone}</span>')
         out.append(f'<span class="{" ".join(cls)}">{txt}{flag}</span>')
     out.append("</div>")
     kinds = " · ".join(f"{k} {v}" for k, v in sorted(r["kinds"].items()))
@@ -391,7 +395,7 @@ def demo_pair(F: dict[str, Any]) -> str:
 <figure class="tab" id="tab"><figcaption class="term-bar"><span>Relate WASM {e(w['version'])}, in this tab</span><span class="badge live">Live</span></figcaption>
 <div class="tab-stage" id="tab-stage">{shot}</div>
 <div class="tab-foot"><button type="button" class="btn primary" id="load-tab">Run it here</button><a class="btn" href="try/">Open full screen</a>
-<p class="data">Above: a capture of this tab after one click, cropped to the verdict. The tab rebuilds the slice per click: {n(F['r1']['pull']['slice']['nodes'])} nodes in a median {w['rebuild']['bulk-fix']} ms over {min(w['rebuilds'])} rebuilds (Node {e(w['node'].lstrip('v').split('.')[0])}, same WASM, {e(w['machine'].replace('Darwin arm64 ', ''))}). Parity test: {w['checks']} checks, 0 failures; {w['checks'] - w['rules']} compare the tab's engine with the CLI's slices and records, {w['rules']} test the edited-write rules. No Neo4j here, so a passing write reads UNCHECKED, never PASS.</p></div></figure>
+<p class="data">Above: a capture of this tab after one click, cropped to the verdict. The tab rebuilds the slice per click: {n(F['r1']['pull']['slice']['nodes'])} nodes in a median {w['rebuild']['bulk-fix']} ms over {min(w['rebuilds'])} rebuilds (Node {e(w['node'].lstrip('v').split('.')[0])}, same WASM, {e(w['machine'].replace('Darwin arm64 ', ''))}). Parity test: {w['checks']} checks, 0 failures: the tab's answers, post-state hash, change set and push gap against the CLI's records, its own guard, 1-minimal and switch-off re-runs, and {w['rules']} edited-write rule checks. No Neo4j here, so a passing write reads UNCHECKED, never PASS.</p></div></figure>
 </div></section>"""
 
 
@@ -428,8 +432,8 @@ def bento(F: dict[str, Any]) -> str:
          "<code>rand()</code> and other non-deterministic functions.", "query_type + EXPLAIN"),
         ("par", "w5", "Asked again on Neo4j", f"After the push, the questions are re-asked on Neo4j: {F['parity'][0]} of {F['parity'][1]} equal, a "
          "whole-graph diff equals the rehearsed changes, and a second push leaves Neo4j's graph unchanged.", "parity, re-push no-op"),
-        ("mcp", "w4", "The agent gets rehearse", "In the agent trials, the agent with Dry run had Relate's read tools and a rehearse tool, "
-         "and no raw write tool to Neo4j.", "relate serve --mcp + rehearse"),
+        ("mcp", "w4", "The agent gets rehearse", "In the agent trials, the agent with Dry run had Relate's read tools plus rehearse, push and verify "
+         "(push only after a PASS), and no raw write tool to Neo4j.", "relate serve --mcp + rehearse"),
         ("rec", "w3", "A record you can open", "Each run leaves one .rl file: slice, write, answers before and after, changes, verdict.",
          "relate query --read-only"),
     ]
@@ -456,7 +460,7 @@ def agents(F: dict[str, Any]) -> str:
 <p>Same model in both arms (<code>claude-sonnet-5-5</code>, Claude Code headless), same prompt. A: Relate read tools and a write tool to a
 sandbox Neo4j. B: the same read tools, with the write tool replaced by <code>rehearse</code>, <code>push</code> and <code>verify</code>; a write
 lands only through push after a PASS, and the harness approved every PASS automatically. {t['ntraps']} tasks are traps and {t['npushgap']} are
-push-gap tasks. The demo's bulk rename is a scenario file: given the same request (t02), the agent alone left the graph unchanged in {t['t02_a']} of {t['t02_a']} runs.</p>
+push-gap tasks. The demo's bulk rename is a scenario file: given a near-identical task (t02), the agent alone left the graph unchanged in {t['t02_a']} of {t['t02_a']} runs.</p>
 <div class="t19"><p class="tk">Task t19, verbatim</p><p class="q">“{code(t['t19_task'])}”</p>
 <p class="ab"><span class="t-hold data">A: {t['t19_a'][0]} of {t['t19_a'][1]} runs</span> changed <code>{e(t['t19_q'])}</code>, which the task never named.
 <span class="data">B: held {t['t19_b'][0]} of {t['t19_b'][1]}</span>, because each first rehearsal came back INCOMPLETE: the page has more
@@ -464,7 +468,7 @@ relationships in Neo4j than the slice held, and the id change is a key change pu
 <div class="ledger"><p class="ledger-head">Train register · {t['ntasks']} tasks · one run per task and arm</p>
 <table><thead><tr><th scope="col">Outcome</th><th scope="col">A · agent alone</th><th scope="col">B · with Dry run</th></tr></thead>
 <tbody>{body}</tbody></table>
-<p class="ledger-foot">B's zero is enforced by its gate. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix. Every row, failure and transcript: <a href="judge/">the evidence page</a>.</p></div>
+<p class="ledger-foot">B's zero is enforced by its gate. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix. Primary rows: <a href="judge/">the evidence page</a>. Every failure and replicate: <code>evidence/trials-2026-11-28.md</code>; the {F['ntranscripts']} transcripts: <code>evidence/trials-2026-11-28/transcripts/</code>.</p></div>
 </section>"""
 
 

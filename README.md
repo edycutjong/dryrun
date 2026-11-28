@@ -176,7 +176,7 @@ t01–t05 were re-run on the fix and those rows are reported.
 
 Across all three runs of the 20 trap and push-gap tasks (the primary run plus two replicates, 60 runs per arm): agent alone 13 of 60 runs changed a pinned answer, with
 Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
-changes (deletes, key changes, property removals) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
+changes (deletes, a key change, property removals, a parallel relationship, an unkeyed label) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
 
 ### The core flow, measured: `dryrun demo` (2026-11-28)
 

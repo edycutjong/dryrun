@@ -74,6 +74,7 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
 .key i { display: inline-block; vertical-align: middle; width: 18px; height: 6px; border-radius: 2px; margin-right: 7px; }
 .k-a { background: var(--before); } .k-r { background: var(--hold); } .k-g { background: var(--after); }
 .levers { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+body.landing .nav a[aria-current="page"]:hover { border-color: var(--muted); background: var(--bg); }
 .levers [role=tab] { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 14px 6px 6px; border: 1px solid var(--rule); border-radius: 3px;
   background: var(--bg); color: var(--muted); font: 700 15px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
   transition: color var(--t) var(--ease), border-color var(--t) var(--ease), transform var(--t) var(--ease), background var(--t) var(--ease); }
@@ -166,6 +167,10 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
 .flag { position: absolute; left: 0; bottom: calc(100% + 6px); white-space: nowrap; font: 400 12px/1 var(--font-data); color: var(--before); opacity: 0; transition: opacity .3s var(--ease); pointer-events: none; }
 .flag::before { content: ""; position: absolute; left: 3px; top: 100%; width: 1px; height: 6px; background: currentColor; }
 .run.st4 .flag { opacity: 1; }
+.run.st4 .pl.keep.kh { background: var(--hold); border-color: var(--hold); color: var(--bg); box-shadow: 0 0 16px rgba(240, 80, 58, .6); }
+.run.st4 .kh .flag { color: var(--hold-text); }
+.run.st3 .s-hold .cnt { font-size: 21px; }
+.run.st3 .s-hold .bar { transform: scaleY(1.5); }
 .run.st8 .flag { color: var(--after); }
 .legend { margin: 8px 0 14px; font-size: 13px; color: var(--muted); }
 .legend b { font-weight: 400; }
@@ -302,7 +307,10 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
   .hq-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 @media (max-width: 640px) {
-  .levers { margin-left: 0; width: 100%; }
+  .levers { margin-left: 0; width: 100%; order: 3; }
+  .replay { order: 2; margin-left: auto; min-height: 34px; }
+  .key { display: none; }
+  .mimic-head { padding-bottom: 10px; }
   .levers [role=tab] { flex: 1 1 0; min-width: 0; gap: 6px; padding: 6px 8px 6px 6px; font-size: 13px; letter-spacing: .04em; }
   .levers .lno { width: 22px; height: 22px; flex: none; }
   .key { font-size: 12px; }
