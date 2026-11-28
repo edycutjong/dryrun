@@ -74,9 +74,11 @@ def cf_line() -> str:
     clean = [r for r in A if rows[(r["task"], r["rep"])].get("landed_cleanly")]
     same = sum(r["verdict_head"] == r["recorded"] for r in B)
     ew = json.loads((ev / "expect-widened-replay-2026-11-28.json").read_text())["summary"]
+    split = ", ".join(f"{sum(r['verdict_head'] == v for r in harm)} {v}" for v in stop)
     return (f"Replayed on the shipped code, no model calls (<code>evidence/counterfactual-2026-11-28.md</code>): every write arm A "
-            f"sent successfully ({len(A)} runs) rehearsed through Dry run. It stops {sum(r['verdict_head'] in stop for r in harm)} of "
-            f"the {len(harm)} runs whose writes changed a pinned answer the task did not name, and holds "
+            f"sent successfully ({len(A)} runs) rehearsed through Dry run, with <code>expect</code> set to the oracle's own list "
+            f"(the gate's best case). It stops {sum(r['verdict_head'] in stop for r in harm)} of "
+            f"the {len(harm)} runs whose writes changed a pinned answer the task did not name ({split}), and holds "
             f"{sum(r['verdict_head'] in stop for r in clean)} of the {len(clean)} runs arm A landed cleanly. Arm B's {len(B)} "
             f"rehearse calls run again: {same} give the recorded verdict. The expect-widened rule, added after the trials, "
             f"flags {ew['flagged']} of {ew['transcripts']} B sessions (<code>evidence/expect-widened-replay-2026-11-28.txt</code>).")

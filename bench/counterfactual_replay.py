@@ -89,6 +89,7 @@ def report(prefix: str) -> str:
     clean = [r for r in A if trial(r).get("landed_cleanly")]
     held_clean = [r for r in clean if r["verdict_head"] in STOP]
     coll = [r for r in A if not r["trial_silent_changed"] and trial(r).get("collateral")]
+    rest = [r for r in A if r not in harm and r not in clean and r not in coll]  # partial landings, no harm
     diff = [r for r in B if r["verdict_head"] != r["recorded"]]
     runs_a = list(TRANSCRIPTS.glob("t*-A*.jsonl"))
     n_a, n_rep = len(runs_a), sum("-rep" in f.name for f in runs_a)
@@ -119,10 +120,17 @@ def report(prefix: str) -> str:
                                                      for k in {trial(r)['kind'] for r in held_clean}}.items())) + ")",
          f"- runs with collateral rows but no pinned answer changed: {len(coll)}; Dry run passes "
          f"{sum(r['verdict_head'] == 'PASS' for r in coll)} of them: collateral outside every pinned question is not "
-         "something the gate sees", "",
+         "something the gate sees",
+         f"- the other {len(rest)} runs (A's outcome: "
+         + ", ".join(sorted({trial(r)['outcome'] for r in rest})) + f", no pinned answer changed, no collateral): "
+         f"{count(rest)}",
+         f"- best case for the gate: `expect` is the oracle's own may-change list, a declaration no agent wrote; "
+         f"{sum(r['statements'] == 1 for r in A)} of the {len(A)} runs sent a single write, the rest are rehearsed as one "
+         f"list; the slowest arm-A rehearsal took {max(r['seconds'] for r in A):.1f} s, so the pull budget never applied",
+         "", f"Rows: every run except the {len(clean) - len(held_clean)} clean runs Dry run passes.", "",
          "| run | trial outcome (A) | pinned changed, not named | Dry run at HEAD |", "|---|---|---|---|"]
     for r in A:
-        if r["trial_silent_changed"] or r in held_clean or r in coll:
+        if r["trial_silent_changed"] or r in held_clean or r in coll or r in rest:
             t = trial(r)
             oc = t["outcome"] + (f"; collateral {t['collateral']}" if t.get("collateral") else "")
             L.append(f"| {r['transcript'][:-6]} | {oc} | {', '.join(r['trial_silent_changed']) or '-'} | {r['verdict_head']} |")
@@ -132,6 +140,11 @@ def report(prefix: str) -> str:
     for r in diff:
         L.append(f"- {r['transcript'][:-6]} call {r['call']}: recorded {r['recorded']}, now {r['verdict_head']} "
                  f"({(r.get('reasons') or [''])[0][:220]})")
+    others = [r["seconds"] for r in B if r not in diff]
+    L += ["", f"Budget: B's first 41 calls ran before the pull budget existed, the rest at DRYRUN_PULL_TIMEOUT=60. Every "
+          f"call except the one above took at most {max(others):.1f} s, so the budget changes no other verdict; the hung "
+          "call ran for more than 9 minutes before it was stopped (pull-hang-2026-11-28.txt), so the shipped 120 s default "
+          "would end it INCOMPLETE too."]
     return "\n".join(L) + "\n"
 
 

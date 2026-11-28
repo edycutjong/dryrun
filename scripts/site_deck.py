@@ -248,7 +248,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
     plates = "".join(f'<li class="s-cap"><span class="s-cap-n data">{i:02d}</span><p class="s-cap-b">{e(a)}</p><p class="s-cap-a data">{e(b)}</p></li>'
                      for i, (a, b) in enumerate(caps, 1))
     S.append(slide(7, "s-engine", f"""
-<h2 class="s-h2">Relate is the engine. Remove it and nothing runs.</h2>
+<h2 class="s-h2">Relate is the engine: seven surfaces carry the loop.</h2>
 <ol class="s-caps">{plates}</ol>""",
         notes(
         "Seven Relate surfaces carry the loop. Pull: src/dryrun/slice.py calls relate pull --from (the Neo4j env file, neo4j.env) --query (the scope) --database (slice.rl). "

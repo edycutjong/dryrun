@@ -126,7 +126,7 @@ trial writes on both engines and compares the results.
 | Graph under test | Neo4j Community (`neo4j:2026.10.2-community`), a separate Docker container, seeded with the Relate docs graph |
 | Tool surface | `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`, `verify`) |
 | Browser | static site in `site/`, Relate WASM in a worker, deployed on Vercel |
-| Language | Python 3 with `uv`; pytest (76 tests) |
+| Language | Python 3 with `uv`; pytest (79 tests) |
 
 ### How it uses Relate (the listing template, answered)
 
@@ -226,14 +226,25 @@ the fix, not on held-out tasks.
 
 **Replayed on the shipped code** (no model calls: `uv run python bench/counterfactual_replay.py --arm A` and `--arm B`,
 summary `evidence/counterfactual-2026-11-28.md`). Every write the agent alone sent to Neo4j successfully (60 of 70 runs)
-was rehearsed through Dry run with `expect` set to the answers the task allows to change. Dry run stops all 13 runs whose
-writes changed a pinned answer the task did not name (HOLD 4, INCOMPLETE 6, REFUSED 3). It holds 19 of the 38 runs the
-agent alone landed cleanly (18 of them on push-gap tasks), and it passes 5 of the 7 runs whose writes changed rows outside
-every pinned question (t08, t18, t27): the gate sees the pinned questions, not every row. Re-rehearsing all 79 arm-B
+was rehearsed through Dry run with `expect` set to the answers the task allows to change: the oracle's list, a
+declaration no agent wrote, so this is the gate's best case (50 of the 60 runs sent a single write; the rest are
+rehearsed as one list). Dry run stops all 13 runs whose writes changed a pinned answer the task did not name: 4 HOLD
+(each on both axes: one answer changed unasked, and push could not carry the write), 6 INCOMPLETE (the slice did not
+cover what the write reaches), 3 REFUSED (a schema statement, refused before it runs). It holds 19 of the 38 runs the
+agent alone landed cleanly (18 of them on push-gap tasks) and the 2 runs that landed partly, and it passes 5 of the 7
+runs whose writes changed rows outside every pinned question (t08, t18, t27): the gate sees the pinned questions, not
+every row. Re-rehearsing all 79 arm-B
 `rehearse` calls gives the recorded verdict for 78. The 79th (t19 rep 2, the 2 → 4-hop write above) made `relate pull` run
 for more than 9 minutes, and killing the client left the query running on Neo4j (`evidence/pull-hang-2026-11-28.txt`). A pull now runs under a time budget
 (`DRYRUN_PULL_TIMEOUT`, default 120 s): past it the verdict is INCOMPLETE, the pull's queries are terminated on Neo4j and
 nothing is written. Replayed at a 60 s budget, that call is INCOMPLETE where it was HOLD; neither lets the write land.
+Every other replayed call took at most 7.4 s, so the budget changes no other verdict. To re-run the replay, start the
+trials Neo4j: `docker compose --profile trials up -d neo4j-trials && uv run dryrun init --trials`.
+
+Dry run is a brake more often than a coach, but the agent does revise. In t06 rep 3 (rename the flag id `json` to
+`global-json`) it went from an in-place rename (HOLD: push cannot carry 1 of 1 changes) to a copy with the links
+re-pointed and the old node deleted (HOLD: 15 of 30) to a copy with `superseded_by` on the old node (PASS, 16 changes), pushed it, and wrote that the old node stays in the
+graph, marked retired, because push cannot change a key or delete (`evidence/trials-2026-11-28/transcripts/t06-B-rep3.jsonl`).
 
 **Expect widened after an unasked change** (added after the trials). The MCP server remembers, per session, each pinned
 answer a rehearsal reported as changed but not expected. A later `expect` that names one is flagged in the reply, and
@@ -356,7 +367,7 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 ```bash
 docker compose up -d          # the first run downloads neo4j:2026.10.2-community (1.07 GB unpacked on the reference machine)
 uv sync --extra mcp           # --extra mcp adds the MCP server; plain `uv sync` is enough for the CLI
-uv run pytest -rs             # 76 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
+uv run pytest -rs             # 79 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
 docker compose down -v && docker compose up -d     # back to the seed
 ```
@@ -392,11 +403,11 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 ## 🧪 Testing & CI
 
 ```bash
-uv run pytest -rs     # 76 passed on the last full run: evidence/pytest-p5b-2026-11-28.txt
+uv run pytest -rs     # 79 passed on the last full run: evidence/pytest-p5b-2026-11-28.txt
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 76 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 79 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
 ## 📁 Project Structure
 

@@ -1,4 +1,4 @@
-# pytest at 49b6031 + working tree (expect-widened rule, pull time budget), 2026-11-28 16:07 WIB; relate-db 1.4.0, neo4j:2026.10.2-community (Docker, colima), Darwin arm64
-........................................................................ [ 94%]
-....                                                                     [100%]
-76 passed in 24.24s
+# pytest at 2fb0095 + working tree (pull terminate scoped to the pull's user/database, init --trials, parse guard), 2026-11-28 16:23 WIB; relate-db 1.4.0, neo4j:2026.10.2-community (Docker, colima), Darwin arm64
+........................................................................ [ 91%]
+.......                                                                  [100%]
+79 passed in 24.15s
