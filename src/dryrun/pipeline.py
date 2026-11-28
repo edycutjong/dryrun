@@ -133,7 +133,7 @@ def do_rehearse(run: Path, db: Neo4j | None, trial_cap: int = 2000, trial_timeou
         cov_json = {**cov.to_json(), "at": now(), "source": "live"}
         save(run / "coverage.json", cov_json)
     elif (run / "coverage.json").exists() and (run / "rehearsal.json").exists() and \
-            load_json(run / "rehearsal.json").get("write_sha256") == canon.sha256_text(write):
+            _same_inputs(load_json(run / "rehearsal.json"), write, params, slice_rl):
         cov_json = {**load_json(run / "coverage.json"), "source": "replayed from the recorded live run"}
     else:
         cov_json = None
@@ -154,6 +154,13 @@ def do_rehearse(run: Path, db: Neo4j | None, trial_cap: int = 2000, trial_timeou
         (run / "approval.json").unlink(missing_ok=True)
     out["_R"] = R
     return out
+
+
+def _same_inputs(reh: dict[str, Any], write: str, params: dict[str, Any], slice_rl: Path) -> bool:
+    """Recorded coverage applies only to the same write, parameters and slice bytes."""
+    return reh.get("write_sha256") == canon.sha256_text(write) and \
+        reh.get("params_sha256") == canon.sha256_text(json.dumps(params, sort_keys=True)) and \
+        reh.get("slice_sha256") == canon.sha256_file(slice_rl)
 
 
 def do_approve(run: Path, yes: bool) -> dict[str, Any]:

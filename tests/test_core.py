@@ -220,3 +220,12 @@ def test_footprint_unplaced_cross_clause_and_deletes():
     assert fp3.deleted_labels == {"Flag"}
     assert any("-[r]-" in s and "`Flag`" in s for s in cypher.pull_statements(fp3))
     assert cypher.footprint("MATCH (f:Flag) RETURN count(f)", {}, keys).unplaced == []  # count(f) is not a pattern
+
+
+def test_footprint_keyword_touching_paren():
+    keys = {"Person": ("id",)}
+    for w in ("MATCH(n:Person {id: 1}) SET n.x = 1", "MERGE(a:Person {id: 1})", "OPTIONAL MATCH(p:Person) SET p.y = 2"):
+        fp = cypher.footprint(w, {}, keys)
+        assert fp.labels == {"Person"} and fp.anchors, w
+    assert cypher.footprint("MATCH (n:Person) DETACH DELETE(n)", {}, keys).deleted_labels == {"Person"}
+    assert cypher.footprint("SET x.y = 1", {}, keys).unplaced

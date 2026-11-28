@@ -67,7 +67,8 @@ def classify(changes: Sequence[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer
             if rk:
                 rel = s1.rels.get(c.eid)
                 ok = rel is not None and all(p in rel.props for p in rk)
-                out.append(Verdict(c, ok, "MERGE on the relationship key" if ok else "relationship key missing: aborts"))
+                out.append(Verdict(c, False, "relationship-key type: push behaviour not measured, so not treated as carried"
+                                   if ok else "relationship key missing: the push aborts"))
                 continue
             rel = s1.rels.get(c.eid)
             n = par.get((rel.type, rel.start, rel.end), 0) if rel else 0

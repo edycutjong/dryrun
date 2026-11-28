@@ -193,6 +193,19 @@ def _rel_hops(body: str | None) -> tuple[list[str], int | None]:
     return types, int(hi) if hi else None
 
 
+_PATTERN_KEYWORDS = {"MATCH", "MERGE", "CREATE", "DELETE", "WHERE", "EXISTS", "AND", "OR", "NOT", "XOR", "WITH", "SET",
+                     "REMOVE", "RETURN", "UNWIND", "OPTIONAL", "DETACH", "IN", "ON"}
+
+
+def _is_call(masked: str, start: int) -> bool:
+    """True when the `(` at `start` opens a function call (`count(n)`), not a node pattern (`MATCH(n:L)` is a pattern)."""
+    j = start
+    while j > 0 and (masked[j - 1].isalnum() or masked[j - 1] == "_"):
+        j -= 1
+    word = masked[j:start]
+    return bool(word) and word.upper() not in _PATTERN_KEYWORDS
+
+
 def _longest_simple_path(edges: dict[str, list[tuple[str, int]]], cap: int = 22) -> int:
     """Largest hop total over simple paths of the (small) pattern graph: how far a write can reach from an anchor."""
     if len(edges) > cap:
@@ -225,8 +238,7 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
     text = substitute(strip_comments(write), params)
     masked = mask_strings(text)
     fp.deletes = bool(re.search(r"\bDELETE\b", masked, re.I))
-    nodes = [m for m in _NODE.finditer(masked) if m.start() == 0 or not (masked[m.start() - 1].isalnum()
-                                                                          or masked[m.start() - 1] == "_")]
+    nodes = [m for m in _NODE.finditer(masked) if not _is_call(masked, m.start())]
     var_labels: dict[str, set[str]] = {}
     node_labels: list[list[str]] = []
     anchors: dict[tuple[str, str], Anchor] = {}
@@ -306,7 +318,9 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
         if not any(find(i) in placed_groups for i in ch):
             seg = masked[nodes[ch[0]].start():nodes[ch[-1]].end()]
             fp.unplaced.append(f"no label places the pattern {seg.strip()[:80]!r}")
-    m = re.findall(r"\bDELETE\s+([A-Za-z_][\w \t,]*)", masked, re.I)
+    if not nodes and looks_like_write(write):
+        fp.unplaced.append("a write with no node pattern Dry run can read")
+    m = re.findall(r"\bDELETE\s*\(?\s*([A-Za-z_][\w \t,]*)", masked, re.I)
     for group in m:
         for v in re.findall(r"[A-Za-z_]\w*", group.split("\n")[0]):
             fp.deleted_labels |= var_labels.get(v, set())
