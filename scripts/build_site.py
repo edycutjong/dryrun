@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from dryrun.trials_report import _cell, _latest  # noqa: E402
 
 SITE_URL = "https://dryrun-phi.vercel.app"
+# cache-buster for link previews: a content hash of the served card, so a changed card gets a new URL
+OG_V = __import__("hashlib").sha256((ROOT / "site" / "og-image.png").read_bytes()).hexdigest()[:10]
 
 
 def version_chip() -> str:
@@ -36,9 +38,9 @@ def social(title: str, desc: str, icon: str, path: str = "") -> str:
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="Dry run">'
             f'<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">'
             f'<meta property="og:url" content="{SITE_URL}/{path}">'
-            f'<meta property="og:image" content="{SITE_URL}/og-image.png"><meta property="og:image:width" content="1200">'
+            f'<meta property="og:image" content="{SITE_URL}/og-image.png?v={OG_V}"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">'
-            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE_URL}/og-image.png">\n')
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE_URL}/og-image.png?v={OG_V}">\n')
 
 
 def j(p: str) -> Any:
