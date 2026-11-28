@@ -293,3 +293,58 @@ body.overview .sl-slide.on { outline-color: var(--ink); }
   /* glows print as solid blocks in Chrome's PDF output: lamps print flat */
   *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
 }
+
+/* ---- round 2 ---------------------------------------------------------------------------------------------------- */
+/* the culprit plate: the 1-minimal change behind an UNASKED answer is danger red (expected flips stay amber) */
+.run.st4 .pl.keep.kh { background: var(--hold); border-color: var(--hold); color: var(--bg); box-shadow: 0 0 22px rgba(240, 80, 58, .6); }
+.run.st4 .kh .flag { color: var(--hold-text); }
+/* slides 1 and 4: the unasked section is the composed moment (bigger count, taller bar, bars stay on one line) */
+.s-cover .sec, .s-cover .pty { grid-template-rows: 58px 40px auto auto; }
+.s-beat1 .sec, .s-beat1 .pty { grid-template-rows: 64px 44px auto auto; }
+.s-cover .cnt, .s-beat1 .cnt { align-self: end; }
+.s-cover .bar, .s-beat1 .bar { align-self: center; }
+.s-cover .s-hold .cnt { font-size: 50px; line-height: 58px; }
+.s-beat1 .s-hold .cnt { font-size: 56px; line-height: 64px; }
+.s-cover .s-hold .bar { height: 40px; }
+.s-beat1 .s-hold .bar { height: 44px; }
+.s-cover .s-hold .lab, .s-beat1 .s-hold .lab { color: var(--hold-text); font-weight: 700; }
+/* slide 2: t19 named above its column */
+.s-who .s-gh { font: 400 20px/1 var(--font-data); color: var(--ink); text-align: center; align-self: end; padding-bottom: 4px; }
+/* slide 3: a recorded figure in each lamp */
+.s-flow::before { top: 64px; }
+.s-lampdot { display: grid; place-items: center; width: 138px; height: 138px; }
+.s-lampdot b { font: 400 30px/1 var(--font-data); color: var(--ink); letter-spacing: -.02em; }
+.s-lampdot.v-hold b { color: var(--hold-text); }
+.s-st:nth-child(2) .s-lampdot { border-color: var(--before); }
+.s-lampdot.v-after b { color: var(--after); }
+.s-flow-src { margin: 26px 0 0; font-size: 20px; color: var(--muted); }
+/* slide 7: one row per capability, a real excerpt in each */
+.s-caps { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; margin-top: 30px !important; align-items: stretch !important; border-top: 2px solid var(--rule); }
+.s-cap, .s-cap:nth-child(even) { height: auto !important; display: grid !important; grid-template-columns: 70px 260px minmax(0, 1fr); align-items: center; gap: 24px;
+  padding: 20px 8px !important; border: 0 !important; border-bottom: 1px solid var(--rule) !important; border-radius: 0 !important; background: none !important; }
+.s-cap-n { position: static !important; font-size: 24px !important; }
+.s-cap-b { font-size: 44px !important; }
+.s-cap-a { margin: 0 !important; font-size: 36px !important; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* slide 8: the capture at a size where its text reads (2x crop shown ~1.5x of its 1x size) */
+.s-wasm { grid-template-columns: minmax(0, 1fr) 1020px !important; gap: 52px !important; }
+.s-wasm .s-h2 { font-size: 72px; }
+/* slide 9: a figure per item, complete sentences */
+.s-qs { margin-top: 56px !important; }
+.s-q-n { margin: 0 0 18px; font-size: 140px; line-height: .9; color: var(--ink); }
+.s-q p:last-child { font-size: 46px !important; line-height: 1.25 !important; }
+/* slide 10: content up, QR and commands larger */
+.s-try-grid { margin-top: 64px !important; align-items: start !important; grid-template-columns: minmax(0, 1fr) 500px !important; }
+.s-cmd pre { font-size: 42px !important; }
+.s-qr-lg .s-qr svg { width: 100%; height: auto; }
+.s-cover .track, .s-beat1 .track { grid-template-columns: var(--trk); }
+.s-lampdot { width: 152px; height: 152px; }
+.s-flow::before { top: 71px; }
+.s-lampdot b { font-size: 26px; }
+.s-q-n { font-size: 190px; margin-bottom: 26px; }
+.s-q p:last-child { font-size: 54px !important; }
+.s-qs { margin-top: 70px !important; }
+.s-try-grid { grid-template-columns: minmax(0, 1fr) 440px !important; }
+.s-cmd pre { font-size: 36px !important; white-space: pre; }
+.s-q-n { font-size: 150px; }
+.pl.keep.kh { font-weight: 700; font-size: 24px; }
+.s-beat1 .pl.keep.kh { font-size: 28px; }

@@ -104,6 +104,12 @@ def deck(F: dict[str, Any], chip: str) -> str:
     assert wg == {"nodes_added": 22, "nodes_removed": 22, "rels_added": 43, "rels_removed": 0}, wg
     assert nc["before"]["nodes"] == nc["after"]["nodes"] and nc["after"]["rels"] - nc["before"]["rels"] == wg["rels_added"], nc
     t_rec, t_fc, t_fd = timings()
+    # slides 1 and 4: the unasked section gets a wider column so its enlarged count fits
+    cols = ["minmax(0, 1fr)"] * len(r1["secs"]) + ["minmax(0, .7fr)"]
+    hi = [k for k, sc in enumerate(r1["secs"]) if sc["state"] == "hold"]
+    assert len(hi) == 1
+    cols[hi[0]] = "minmax(0, 1.9fr)"
+    trk = f' style="--trk: {" ".join(cols)}"'
     red1 = r1["red"]
     kinds2 = r2["kinds"]
     S: list[str] = []
@@ -112,7 +118,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
     S.append(slide(1, "s-cover", f"""
 <p class="s-eyebrow">Relate × Neo4j · for the engineer whose agent writes Cypher to production</p>
 <h1 class="s-h1">The write looked fine.<br><em>Dry run rehearsed it first.</em></h1>
-<div class="s-cover-strip" data-stage>{run_block(r1, ["st1 st2 st3 st4 st5 st6"], True, True)}</div>
+<div class="s-cover-strip" data-stage{trk}>{run_block(r1, ["st1 st2 st3 st4 st5 st6"], True, True)}</div>
 <div class="s-cover-foot">
 <div class="s-term" data-stage><p class="s-term-bar data">dryrun demo --yes <span class="s-rec">recorded 2026-11-28 07:16 WIB</span></p>
 <pre class="data">{term_lines(F, ["verdict: HOLD  (held on: answers)", "changed [UNASKED] lock-file-sections", "(10 of the 11 changes"])}</pre></div>
@@ -120,24 +126,25 @@ def deck(F: dict[str, Any], chip: str) -> str:
 <img class="s-icon" src="../icon.svg" width="120" height="120" alt="Dry run icon">
 </div>""", notes(
         "Agents can write Cypher straight into a graph. The write on screen is a scripted bulk rename that looks right: a scenario file, "
-        f"and in the trials the agent alone left the graph unchanged on the same request (t02, {t['t02_a']} of {t['t02_a']} runs).",
+        f"and in the trials the agent alone left the graph unchanged on a near-identical task (t02, {t['t02_a']} of {t['t02_a']} runs).",
         f"Dry run pulled the slice into Relate and rehearsed it: one pinned question, lock-file-sections, goes from {lk['b']} rows to {lk['a']}. Nobody asked for that, so it holds.")))
 
     # 2 — agents, the silent failure: every adversarial run, one cell each
     def grid(arm: str) -> str:
         ti = G["tasks"].index("t19")
-        return "".join(f'<span class="s-cell{" red" if v else ""}{" t19" if j == ti else ""}"></span>'
-                       for row in G["grid"][arm] for j, v in enumerate(row))
+        head = "".join(f'<span class="s-gh">{"t19" if j == ti else ""}</span>' for j in range(len(G["tasks"]))) if arm == "A" else ""
+        return head + "".join(f'<span class="s-cell{" red" if v else ""}{" t19" if j == ti else ""}"></span>'
+                              for row in G["grid"][arm] for j, v in enumerate(row))
     S.append(slide(2, "s-who", f"""
 <h2 class="s-h2">Alone, the agent moved answers nobody named.</h2>
-<p class="s-k">{t['nadv']} adversarial tasks × 3 runs · one column per task</p>
+<p class="s-k">{t['nadv']} adversarial tasks × 3 runs</p>
 <div class="s-ab">
 <div class="s-arm"><p class="s-k">A · agent alone</p><div class="s-grid" data-stage>{grid("A")}</div>
 <p class="s-big"><b class="c-hold data">{G['red']['A']}</b> of {t['rep_runs'][0]} runs</p></div>
 <div class="s-arm"><p class="s-k">B · with Dry run</p><div class="s-grid" data-stage>{grid("B")}</div>
 <p class="s-big"><b class="data">{G['red']['B']}</b> of {t['rep_runs'][1]} runs</p></div>
 </div>
-<p class="s-t19"><span class="s-k">t19, a page rename</span> A changed <code class="nw">{e(t['t19_q'])}</code> {t['t19_a'][0]} of {t['t19_a'][1]}; B held {t['t19_b'][0]} of {t['t19_b'][1]}, rehearsal INCOMPLETE.</p>""", notes(
+<p class="s-t19"><span class="s-k">t19, a page rename</span> A changed <code class="nw">{e(t['t19_q'])}</code> {t['t19_a'][0]} of {t['t19_a'][1]}; B held {t['t19_b'][0]} of {t['t19_b'][1]} (first rehearsal INCOMPLETE each time).</p>""", notes(
         "A real trial, not the demo, on claude-sonnet-5-5. Each column is one of the adversarial tasks the author wrote, each row one run; "
         "a red cell is a run that ended with a pinned answer changed that the task never named. The outlined column is t19.",
         f"t19 asks to move a page to a new id. Alone, the agent did it and {e(t['t19_q'])} changed in {t['t19_a'][0]} of {t['t19_a'][1]} runs. With Dry run, "
@@ -146,22 +153,26 @@ def deck(F: dict[str, Any], chip: str) -> str:
 
     # 3 — the loop
     stations = [
-        ("Pull", "relate pull", "the slice the write can touch → slice.rl"),
-        ("Rehearse", "conn.rollback()", "write in a Relate transaction; ask before and after"),
-        ("Explain", "ddmin", "1-minimal changes · what push cannot carry"),
-        ("Push", "relate push", "only the approved, rehearsed state"),
-        ("Re-ask", "parity", "the pinned questions, on Neo4j"),
+        ("Pull", "relate pull", "the slice the write can touch → slice.rl", n(r1["pull"]["slice"]["nodes"]), ""),
+        ("Rehearse", "conn.rollback()", "write in a Relate transaction; ask before and after", f"{lk['b']}→{lk['a']}", "hold"),
+        ("Explain", "ddmin", "1-minimal changes · what push cannot carry", f"{len(r2['gap'])}/{len(r2['changes'])}", "hold"),
+        ("Push", "relate push", "only the approved, rehearsed state", f"{tot['created']}/{tot['updated']}", ""),
+        ("Re-ask", "parity", "the pinned questions, on Neo4j", f"{F['parity'][0]}/{F['parity'][1]}", "after"),
     ]
-    st_html = "".join(f'<li class="s-st"><span class="s-lampdot"></span><p class="s-st-n">{e(a)}</p><p class="s-st-c data">{e(b)}</p>'
-                      f'<p class="s-st-d">{e(c)}</p></li>' for a, b, c in stations)
+    st_html = "".join(f'<li class="s-st"><span class="s-lampdot{(" v-" + v) if v else ""}"><b class="data">{e(g)}</b></span><p class="s-st-n">{e(a)}</p>'
+                      f'<p class="s-st-c data">{e(b)}</p><p class="s-st-d">{e(c)}</p></li>' for a, b, c, g, v in stations)
     S.append(slide(3, "s-loop", f"""
 <h2 class="s-h2">One loop. Relate runs pull, rehearse and push.</h2>
 <ol class="s-flow" data-stage>{st_html}</ol>
+<p class="s-flow-src data">lamps: recorded demo figures</p>
 <div class="s-exits"><p><span class="s-x hold">HOLD</span> an answer changes unasked, or push cannot carry a change</p>
 <p><span class="s-x inc">INCOMPLETE</span> the write reaches past the slice</p>
 <p><span class="s-x ref">REFUSED</span> <code>LOAD CSV</code>, procedures, schema, <code>rand()</code></p></div>""", notes(
         "Relate runs the pull into a single-file store, the rolled-back transactions (the rehearsal and every delta-debugging trial) and the push. "
         "Dry run's own code decides the verdict and re-asks the pinned questions on Neo4j over its HTTP API.",
+        f"The lamps carry the recorded demo: {n(r1['pull']['slice']['nodes'])} nodes pulled for the bulk rename; lock-file-sections {lk['b']} → {lk['a']} in the rehearsal; "
+        f"push cannot carry {len(r2['gap'])} of {len(r2['changes'])} changes of the first dedupe write; the revised push created {tot['created']} and updated {tot['updated']}; "
+        f"{F['parity'][0]} of {F['parity'][1]} answers equal on Neo4j.",
         "Three exits stop the loop before anything is pushed to Neo4j: HOLD, INCOMPLETE and REFUSED.")))
 
     # 4 — beat 1, stepped
@@ -170,7 +181,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
     S.append(slide(4, "s-beat s-beat1", f"""
 <h2 class="s-h2">Beat 1 · bulk rename</h2>
 <p class="s-req data">{e(r1['task'])}</p>
-<div class="s-strip" data-stage>{run_block(r1, b1_steps, True, True)}</div>
+<div class="s-strip" data-stage{trk}>{run_block(r1, b1_steps, True, True)}</div>
 <ol class="s-steps">
 <li data-k="1"><b>Pull</b> <span class="data">{n(p1['slice']['nodes'])} nodes / {n(p1['slice']['rels'])} rels · {s2(p1['seconds'])} s</span></li>
 <li data-k="2"><b>Rehearse</b> <span class="data">{len(r1['changes'])} changes, rolled back</span></li>
@@ -222,53 +233,62 @@ def deck(F: dict[str, Any], chip: str) -> str:
         "so part of A's count comes from stale reads. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix.")))
 
     # 7 — Relate is the engine
-    caps = [("relate pull", "slice → .rl"), ("conn.autocommit = False", "rehearse, roll back"), ("query_type + EXPLAIN", "read or write"),
-            ("relate serve --mcp", "read tools for the agent"), ("relate push", "approved state"), ("relate-wasm", "diff in the tab"),
-            (".rl record", "opens in relate")]
-    plates = "".join(f'<li class="s-cap"><span class="s-cap-n data">{i:02d}</span><p class="s-cap-a data">{e(a)}</p><p class="s-cap-b">{e(b)}</p></li>'
+    push_cmd = push["push"]["command"]
+    assert push_cmd.startswith("relate push ") and "--rel-mode keyed" in push_cmd
+    src = {f: (ROOT / "src" / "dryrun" / f).read_text(encoding="utf-8") for f in ("rehearse.py", "slice.py", "cypher.py", "mcp_server.py")}
+    assert "conn.autocommit = False" in src["rehearse.py"] and "conn.rollback()" in src["rehearse.py"]
+    assert '"pull", "--from"' in src["slice.py"] and "query_type" in src["cypher.py"] and "relate serve --mcp" in src["mcp_server.py"]
+    assert (ROOT / "records" / "demo-pass.rl").exists()
+    caps = [("Pull", 'relate pull --from neo4j --query slice.scope.cypher'), ("Rehearse", "conn.autocommit = False … conn.rollback()"),
+            ("Classify", "query_type from EXPLAIN"), ("Agent", "relate serve --mcp stdio --read-only"),
+            ("Push", "relate push --rel-mode keyed --nodes-update add"), ("Tab", f"@relate/relate-wasm {w['version']}"),
+            ("Record", "records/demo-pass.rl")]
+    plates = "".join(f'<li class="s-cap"><span class="s-cap-n data">{i:02d}</span><p class="s-cap-b">{e(a)}</p><p class="s-cap-a data">{e(b)}</p></li>'
                      for i, (a, b) in enumerate(caps, 1))
     S.append(slide(7, "s-engine", f"""
 <h2 class="s-h2">Relate is the engine. Remove it and nothing runs.</h2>
-<ol class="s-caps">{plates}</ol>
-<p class="s-foot-line data">Relate {e(r1['rh']['meta']['relate_version'])} library · {e(r1['rh']['meta']['relate_cli_version'])} CLI · @relate/relate-wasm {e(w['version'])}</p>""",
+<ol class="s-caps">{plates}</ol>""",
         notes(
-        "Seven Relate surfaces carry the loop: pull, embedded transactions, query classification, the MCP read tools, push, WASM, and the single-file record.",
-        "In the agent trials, arm B never had a raw write tool to Neo4j: Relate's read tools, plus Dry run's rehearse, push and verify.")))
+        "Seven Relate surfaces carry the loop. Pull: src/dryrun/slice.py calls relate pull --from (the Neo4j env file) --query (the scope) --database (slice.rl). "
+        "Rehearse: src/dryrun/rehearse.py sets conn.autocommit = False, runs the write, asks the questions, then conn.rollback(). Classify: query_type from EXPLAIN "
+        "(src/dryrun/cypher.py). Agent: relate serve --mcp stdio --read-only gives the agent its read tools (trials/mcp-B.json).",
+        f"Push: {e(push_cmd.replace('<neo4j.env>', 'the env file'))} (runs/demo/push.json). Tab: @relate/relate-wasm {w['version']}, self-hosted. Record: records/demo-pass.rl opens "
+        "with plain relate query --read-only. In the agent trials, arm B never had a raw write tool to Neo4j: Relate's read tools, plus Dry run's rehearse, push and verify.")))
 
     # 8 — Relate WASM in the tab
     S.append(slide(8, "s-wasm", f"""
 <div class="s-wasm-copy"><h2 class="s-h2">The same rehearsal, in a browser tab</h2>
-<dl class="s-stats"><div><dt>parity checks · 0 failures</dt><dd class="data">{w['checks']} <span>· {w['checks'] - w['rules']} vs CLI records · {w['rules']} rules</span></dd></div>
+<dl class="s-stats"><div><dt>parity checks · 0 failures</dt><dd class="data">{w['checks']}</dd></div>
 <div><dt>rebuild, bulk rename slice</dt><dd class="data">{w['rebuild']['bulk-fix']} ms <span>median of {min(w['rebuilds'])}</span></dd></div>
 <div><dt>rebuild, dedupe slice</dt><dd class="data">{w['rebuild']['dedupe']} ms <span>median of {min(w['rebuilds'])}</span></dd></div></dl>
 <p class="s-lede">No Neo4j here: best verdict UNCHECKED, never PASS.</p></div>
-<figure class="s-shot"><img src="../assets/try-tab.png" width="680" height="560" loading="lazy" decoding="async" alt="A capture of the Try tab after one click on the bulk rename, cropped to the verdict: HOLD; lock-file-sections, changed and unasked, 10 rows to 0">
+<figure class="s-shot"><img src="../assets/try-tab-2x.png" width="1360" height="1120" loading="lazy" decoding="async" alt="A capture of the Try tab after one click on the bulk rename, cropped to the verdict: HOLD; lock-file-sections, changed and unasked, 10 rows to 0">
 <figcaption class="data">capture of /try/, cropped</figcaption></figure>""", notes(
         "The browser rebuilds the committed slice in Relate WASM on every click, applies the write, and asks the same pinned questions.",
-        f"A parity test runs the tab's engine in Node {e(w['node'].lstrip('v').split('.')[0])} on the same WASM and engine.js the page loads: {w['checks']} checks, 0 failures; "
-        f"{w['checks'] - w['rules']} compare it with the committed CLI slices and records, {w['rules']} test the edited-write rules. The rebuild times are the median of "
+        f"A parity test runs the tab's engine in Node {e(w['node'].lstrip('v').split('.')[0])} on the same WASM and engine.js the page loads: {w['checks']} checks, 0 failures: "
+        f"answers, post-state hash, change set and push gap against the CLI's records, the tab's own guard, 1-minimal and switch-off re-runs, and {w['rules']} edited-write rule checks. "
+        f"The rebuild times are the median of "
         f"{min(w['rebuilds'])} rebuilds there, on an {e(w['machine'].replace('Darwin arm64 ', ''))}. Without Neo4j the tab cannot check coverage, so its best verdict is UNCHECKED.")))
 
     # 9 — honest limits + reuse
-    frags = [("The A/B", "…the counts are not a base rate of agent failure."),
-             ("The cost", "…Dry run held 7 tasks the agent alone landed cleanly…"),
-             ("Undone", "The 22 duplicate nodes remain on Neo4j…")]
-    for _, fr in frags:
-        core = fr.strip("…").strip()
-        assert any(core in L.norm(q) for _, q in QUOTES), fr
-    qs = "".join(f'<div class="s-q"><p>{e(f)}</p></div>' for k, f in frags)
+    import re as _re
+    cost = _re.search(r"Dry run held (\d+) tasks the agent alone landed cleanly", QUOTES[1][1])
+    assert cost and t["nadv"] == 20 and wg["nodes_added"] == 22 and "22 duplicate nodes" in QUOTES[2][1], cost
+    items = [(f"{t['nadv']}/{t['ntasks']}", "tasks are adversarial, written by the author: counts, not a rate."),
+             (cost.group(1), "tasks Dry run held that the agent alone landed cleanly."),
+             (str(wg["nodes_added"]), "duplicates stay on Neo4j: push cannot carry the delete.")]
+    qs = "".join(f'<div class="s-q"><p class="s-q-n data">{e(fig)}</p><p>{e(txt)}</p></div>' for fig, txt in items)
     S.append(slide(9, "s-honest", f"""
 <h2 class="s-h2">What this does not prove</h2>
-<div class="s-qs">{qs}</div><p class="s-src data">quoted from README.md</p>
-<div class="s-reuse"><p class="s-k">Reuse</p><p>Separate entries: {F['reused']} files copied from Witness; ddmin, rollback loop re-implemented. <code>docs/DISCLOSURE.md</code></p></div>""",
-        notes(
-        "Quotes from the README. The tasks were written by the author, most of them adversarial, so the numbers are counts.",
-        f"Dry run and Witness are separate entries by the same author. The {F['reused']} copied plumbing files are listed with their origin commit; the ddmin "
-        "reduction and the rollback trial loop are techniques first built in Witness, re-implemented here as new code.")))
+<div class="s-qs">{qs}</div>
+<div class="s-reuse"><p>Reuse: {F['reused']} Witness files copied, ddmin re-implemented. <code>docs/DISCLOSURE.md</code></p></div>""",
+        notes(*[f"README: “{L.code(q)}”" for _, q in QUOTES],
+              f"Dry run and Witness are separate entries by the same author. The {F['reused']} copied plumbing files are listed with their origin commit; the ddmin "
+              "reduction and the rollback trial loop are techniques first built in Witness, re-implemented here as new code.")))
 
     # 10 — try it
     S.append(slide(10, "s-try", f"""
-<h2 class="s-h2">Rehearse the next write <em>before it lands.</em></h2>
+<h2 class="s-h2">Rehearse the next write before it lands.</h2>
 <div class="s-try-grid">
 <div class="s-term s-cmd" data-stage><p class="s-term-bar data">Docker: the full round trip</p>
 <pre class="data">git clone https://github.com/edycutjong/dryrun
@@ -281,8 +301,8 @@ uv run dryrun demo --no-docker</pre></div>
 <p class="s-links data">/try/ · in your browser<br>/judge/ · the evidence</p></div>
 </div>""", notes(
         f"Clone, start Neo4j with Docker, run the demo: pull, rehearse, hold, push, parity. The demo itself takes 10–13 s on an M1 Max once Neo4j is up "
-        f"and seeded: {t_rec} s recorded, {t_fc} s and {t_fd} s from fresh clones.",
-        "Or open the tab and edit the write yourself. Every number in this deck has a file in evidence/ or runs/.")))
+        f"and seeded: {t_rec} s recorded, {t_fc} s from a fresh clone and {t_fd} s wall-clock including uv run on another.",
+        f"Or open the tab and edit the write yourself. Every measured number in this deck has a file in evidence/ or runs/ (the {F['reused']}-file reuse count is in docs/DISCLOSURE.md).")))
 
     css = (PARTS / "deck.css").read_text(encoding="utf-8")
     js = (PARTS / "deck.js").read_text(encoding="utf-8")
