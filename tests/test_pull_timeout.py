@@ -57,3 +57,23 @@ def test_pull_timeout_stops_the_query_on_neo4j(seeded, tmp_path: Path):
     assert not out.exists()
     left = seeded.query("SHOW TRANSACTIONS YIELD currentQuery RETURN currentQuery").values
     assert not any(WIDE[0][:60] in (q or "") for (q,) in left)
+
+
+def test_bad_pull_timeout_value_falls_back(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("DRYRUN_PULL_TIMEOUT", "120s")
+    assert slice._pull_timeout() == 120.0
+    monkeypatch.setenv("DRYRUN_PULL_TIMEOUT", "30")
+    assert slice._pull_timeout() == 30.0
+
+
+def test_timeout_message_warns_when_nothing_was_stopped():
+    assert "WARNING: no matching query" in str(slice.PullTimeout(5.0, []))
+    assert "Its 1 queries were stopped" in str(slice.PullTimeout(5.0, ["neo4j-transaction-1"]))
+
+
+def test_init_trials_writes_the_trials_port(tmp_path: Path):
+    from dryrun.cli import main
+
+    env = tmp_path / "trials.env"
+    assert main(["init", "--trials", "--env", str(env)]) == 0
+    assert "NEO4J_URI=http://127.0.0.1:7485" in env.read_text()

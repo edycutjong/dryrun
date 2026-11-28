@@ -41,15 +41,20 @@ def _need(run: Path, name: str, before: str) -> bool:
 def cmd_init(a: argparse.Namespace) -> int:
     """Write the local Neo4j credentials file for the compose demo (chmod 600; loopback only; never committed)."""
     env = _env(a)
+    port = 7484
+    if a.trials:  # the agent trials' sandbox Neo4j (docker compose --profile trials up -d neo4j-trials)
+        from dryrun.trials import DEFAULT_TRIALS_ENV
+
+        env, port = (Path(a.env) if a.env else DEFAULT_TRIALS_ENV), 7485
     if env.exists() and not a.force:
         print(f"{env} exists (use --force to overwrite)")
         return 0
     pw = os.environ.get("NEO4J_PASSWORD") or "dryrun-local-demo"
     env.parent.mkdir(parents=True, exist_ok=True)
-    env.write_text(f"NEO4J_URI=http://127.0.0.1:7484\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD={pw}\nNEO4J_DATABASE=neo4j\n",
+    env.write_text(f"NEO4J_URI=http://127.0.0.1:{port}\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD={pw}\nNEO4J_DATABASE=neo4j\n",
                    encoding="utf-8")
     env.chmod(0o600)
-    print(f"wrote {env} (chmod 600) for the docker compose Neo4j on 127.0.0.1:7484")
+    print(f"wrote {env} (chmod 600) for the docker compose Neo4j on 127.0.0.1:{port}")
     return 0
 
 
@@ -225,6 +230,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("init", help="write the local Neo4j credentials file for the compose demo")
     common(s)
     s.add_argument("--force", action="store_true")
+    s.add_argument("--trials", action="store_true", help="write the trials Neo4j's file instead (127.0.0.1:7485)")
     s.set_defaults(fn=cmd_init)
 
     s = sub.add_parser("pull", help="select the slice for a write + pinned questions and relate pull it into RUN/slice.rl")

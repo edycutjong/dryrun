@@ -15,12 +15,24 @@ from typing import Any
 
 from dryrun import cypher
 from dryrun.changeset import counts
+from dryrun.neo4j_http import read_env
 from dryrun.pinned import Question
 from dryrun.tools import relate_cli
 
 MAX_SLICE_RELS = 200_000
 MAX_SLICE_BYTES = 50 * 1024 * 1024
-PULL_TIMEOUT = float(os.environ.get("DRYRUN_PULL_TIMEOUT", "120"))  # seconds; the demo's pulls take under 1 s
+
+
+def _pull_timeout() -> float:
+    """DRYRUN_PULL_TIMEOUT in seconds (default 120; the demo's pulls take under 1 s). A bad value falls back to 120."""
+    try:
+        v = float(os.environ.get("DRYRUN_PULL_TIMEOUT", "120"))
+        return v if v > 0 else 120.0
+    except ValueError:
+        return 120.0
+
+
+PULL_TIMEOUT = _pull_timeout()
 
 
 class PullTimeout(RuntimeError):
@@ -28,16 +40,22 @@ class PullTimeout(RuntimeError):
 
     def __init__(self, seconds: float, terminated: list[str]):
         self.seconds, self.terminated = seconds, terminated
+        stopped = (f"Its {len(terminated)} queries were stopped on Neo4j." if terminated else
+                   "WARNING: no matching query was found on Neo4j to stop; check SHOW TRANSACTIONS, it may still be running.")
         super().__init__(f"relate pull did not finish within {seconds:g} s: the write's slice scope is too wide to pull "
-                         f"for a rehearsal, so nothing was rehearsed and nothing was written. Neo4j queries stopped: "
-                         f"{len(terminated)}. Narrow the write (anchor it on keys) or raise DRYRUN_PULL_TIMEOUT.")
+                         f"for a rehearsal, so nothing was rehearsed and nothing was written. {stopped} "
+                         "Narrow the write (anchor it on keys) or raise DRYRUN_PULL_TIMEOUT.")
 
 
-def terminate_scope_queries(db: Any, statements: list[str]) -> list[str]:
-    """Stop the abandoned pull's queries on Neo4j: killing the client leaves them running on the server."""
-    heads = [st.strip()[:120] for st in statements if st.strip()]
-    rows = db.query("SHOW TRANSACTIONS YIELD transactionId, currentQuery RETURN transactionId, currentQuery").values
-    ids = [tid for tid, q in rows if q and any(h in q for h in heads)]
+def terminate_scope_queries(db: Any, statements: list[str], user: str, database: str) -> list[str]:
+    """Stop the abandoned pull's queries on Neo4j: killing the client leaves them running on the server.
+
+    Only transactions of the pull's own user, on its database, whose text contains a whole scope statement.
+    """
+    stmts = [st.strip() for st in statements if st.strip()]
+    rows = db.query("SHOW TRANSACTIONS YIELD transactionId, currentQuery, username, database "
+                    "WHERE username = $u AND database = $d RETURN transactionId, currentQuery", {"u": user, "d": database}).values
+    ids = [tid for tid, q in rows if q and any(st in q for st in stmts)]
     if ids:
         db.query("TERMINATE TRANSACTIONS $ids", {"ids": ids})
     return ids
@@ -138,7 +156,8 @@ def pull(env_file: Path, statements: list[str], out: Path, db: Any, max_slice: i
     try:
         p = relate_cli("pull", "--from", str(env_file), "--query", str(qfile), "--database", str(out), timeout=budget)
     except subprocess.TimeoutExpired:
-        ids = terminate_scope_queries(db, statements)
+        env = read_env(env_file)
+        ids = terminate_scope_queries(db, statements, env.get("NEO4J_USERNAME", "neo4j"), env.get("NEO4J_DATABASE", "neo4j"))
         for f in out.parent.glob(out.name + "*"):  # the partial store and its sidecars
             f.unlink()
         raise PullTimeout(budget, ids) from None
