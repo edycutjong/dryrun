@@ -205,3 +205,18 @@ def test_mcp_tools_and_annotations(tmp_path: Path):
     assert set(tools) == {"rehearse", "push", "verify"}
     assert tools["push"].annotations.destructive_hint is True
     assert tools["rehearse"].annotations.destructive_hint is False
+
+
+def test_footprint_unplaced_cross_clause_and_deletes():
+    keys = {"Flag": ("id",), "Page": ("id",)}
+    assert cypher.footprint("MATCH (n) WHERE n.stale = true SET n.stale = false", {}, keys).unplaced
+    assert cypher.footprint("MATCH (a:Page|!Flag) SET a.x = 1", {}, keys).unplaced
+    fp = cypher.footprint("MATCH (a:Page {id: 'x'}) MATCH (a)-[:L]->(b) MATCH (b)-[:L]->(c) SET c.x = 1", {}, keys)
+    assert fp.length == 2 and not fp.unplaced
+    fp2 = cypher.footprint("MATCH (a:Page {id: 'x'})-[:L]->(b) WITH b MATCH (b)-[:M]->(c) SET c.x = 1", {}, keys)
+    assert fp2.length == 2 and fp2.types == {"L", "M"}
+    fp3 = cypher.footprint("MATCH (f:Flag {id: 'q'}) WITH f MATCH (p:Page)-[d:DOCUMENTS]->(f) DELETE d "
+                           "WITH f DETACH DELETE f", {}, keys)
+    assert fp3.deleted_labels == {"Flag"}
+    assert any("-[r]-" in s and "`Flag`" in s for s in cypher.pull_statements(fp3))
+    assert cypher.footprint("MATCH (f:Flag) RETURN count(f)", {}, keys).unplaced == []  # count(f) is not a pattern
