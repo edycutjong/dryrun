@@ -152,7 +152,7 @@ each row names the file and the command that re-runs it. Relate {e(meta['relate_
 <p>{len(tasks)} tasks, frozen before the first trial (<code>evidence/trials-freeze-2026-11-28.txt</code>), one run per task and arm
 (N = 1 per cell), from <code>{e(trials_path.relative_to(ROOT).as_posix())}</code>. The tasks were written by the author and
 {sum(1 for t in tasks if kind[t] in ('silent-flip', 'past-slice'))} of them are traps and {sum(1 for t in tasks if kind[t] == 'push-gap')} more are push-gap tasks,
-so these are counts, not a base rate of agent failure. B's count of changed pinned answers is enforced by its gate, so it measures bypasses:
+so these are counts, not a base rate of agent failure. B's count of changed pinned answers is counted on Neo4j by the oracle, behind a gate that trusts the agent's expect list:
 {len(bypass)} B rows ({e(", ".join(bypass))}) declared as expected a pinned answer the oracle says should not change. Both arms read a copy of
 the graph pulled before the agent started, so arm A could not see its own writes when it re-read; part of A's count comes from that.
 Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
