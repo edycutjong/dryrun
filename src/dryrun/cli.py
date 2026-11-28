@@ -14,6 +14,7 @@ import httpx
 
 from dryrun import NEO4J_IMAGE, RELATE_VERSION, __version__
 from dryrun.neo4j_http import DEFAULT_ENV
+from dryrun.slice import PullTimeout
 
 ROOT = Path.cwd()
 
@@ -326,6 +327,9 @@ def main(argv: list[str] | None = None) -> int:
               "or point --env at the credentials "
               f"file of a running Neo4j{f' (used: {env})' if env else ''}. {after}", file=sys.stderr)
         return EXIT_UNREACHABLE
+    except PullTimeout as e:
+        print(f"dryrun: INCOMPLETE: {e}", file=sys.stderr)
+        return 4
     except KeyError as e:
         if "NEO4J_" not in str(e):
             raise

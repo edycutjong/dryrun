@@ -6,6 +6,8 @@ over `--max-slice` relationships or 50 MB is INCOMPLETE "slice too large", never
 
 from __future__ import annotations
 
+import os
+import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,6 +20,27 @@ from dryrun.tools import relate_cli
 
 MAX_SLICE_RELS = 200_000
 MAX_SLICE_BYTES = 50 * 1024 * 1024
+PULL_TIMEOUT = float(os.environ.get("DRYRUN_PULL_TIMEOUT", "120"))  # seconds; the demo's pulls take under 1 s
+
+
+class PullTimeout(RuntimeError):
+    """`relate pull` did not finish within the budget: the scope is too wide to rehearse (DR3: INCOMPLETE, not PASS)."""
+
+    def __init__(self, seconds: float, terminated: list[str]):
+        self.seconds, self.terminated = seconds, terminated
+        super().__init__(f"relate pull did not finish within {seconds:g} s: the write's slice scope is too wide to pull "
+                         f"for a rehearsal, so nothing was rehearsed and nothing was written. Neo4j queries stopped: "
+                         f"{len(terminated)}. Narrow the write (anchor it on keys) or raise DRYRUN_PULL_TIMEOUT.")
+
+
+def terminate_scope_queries(db: Any, statements: list[str]) -> list[str]:
+    """Stop the abandoned pull's queries on Neo4j: killing the client leaves them running on the server."""
+    heads = [st.strip()[:120] for st in statements if st.strip()]
+    rows = db.query("SHOW TRANSACTIONS YIELD transactionId, currentQuery RETURN transactionId, currentQuery").values
+    ids = [tid for tid, q in rows if q and any(h in q for h in heads)]
+    if ids:
+        db.query("TERMINATE TRANSACTIONS $ids", {"ids": ids})
+    return ids
 
 
 @dataclass
@@ -100,7 +123,8 @@ def relate_distinct(conn: Any, statement: str) -> tuple[int, int]:
     return len(nodes), len(rels)
 
 
-def pull(env_file: Path, statements: list[str], out: Path, db: Any, max_slice: int = MAX_SLICE_RELS) -> PullResult:
+def pull(env_file: Path, statements: list[str], out: Path, db: Any, max_slice: int = MAX_SLICE_RELS,
+         timeout: float | None = None) -> PullResult:
     """`relate pull` into a fresh `.rl` (refused if it exists: pull writes into an empty database only)."""
     import relate
 
@@ -110,7 +134,14 @@ def pull(env_file: Path, statements: list[str], out: Path, db: Any, max_slice: i
     qfile = out.with_suffix(".scope.cypher")
     qfile.write_text(";\n".join(statements) + "\n", encoding="utf-8")
     t0 = time.perf_counter()
-    p = relate_cli("pull", "--from", str(env_file), "--query", str(qfile), "--database", str(out))
+    budget = PULL_TIMEOUT if timeout is None else timeout
+    try:
+        p = relate_cli("pull", "--from", str(env_file), "--query", str(qfile), "--database", str(out), timeout=budget)
+    except subprocess.TimeoutExpired:
+        ids = terminate_scope_queries(db, statements)
+        for f in out.parent.glob(out.name + "*"):  # the partial store and its sidecars
+            f.unlink()
+        raise PullTimeout(budget, ids) from None
     secs = time.perf_counter() - t0
     if p.returncode != 0:
         raise RuntimeError(f"relate pull exited {p.returncode}: {p.stderr.strip()[:800]}")

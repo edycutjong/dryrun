@@ -4,6 +4,12 @@ It sits beside `relate serve --mcp stdio --read-only` (the agent's read tools on
 tool: an agent's write reaches Neo4j only as rehearse → PASS → an approval bound to the record → push. Approval policy
 `human` (default): a person runs `dryrun approve <run>`. Policy `auto-on-pass` exists only for the measured agent trials
 and is written into every approval it makes.
+
+Expect-widened rule (added after the agent trials): the server remembers, for its session, every pinned answer a
+rehearsal reported as changed although the request did not expect it. If a later rehearsal's `expect` names one of
+those answers, the reply flags it, and `auto-on-pass` will not approve a PASS whose changed answers include it: a person
+has to run `dryrun approve`. The agent writes `expect`, so the gate cannot tell a justified declaration from a
+convenient one; this rule hands the convenient-looking ones to a person instead of trusting them.
 """
 
 from __future__ import annotations
@@ -18,6 +24,7 @@ from typing import Any
 import httpx
 
 from dryrun import canon, pipeline, push
+from dryrun.slice import PullTimeout
 
 
 def _diff_rows(before: list[str], after: list[str], limit: int = 20) -> dict[str, Any]:
@@ -27,7 +34,27 @@ def _diff_rows(before: list[str], after: list[str], limit: int = 20) -> dict[str
             "truncated": len(added) > limit or len(removed) > limit}
 
 
-def rehearse_reply(out: dict[str, Any], run: Path, approval: str = "human") -> dict[str, Any]:
+def note_unasked(seen: dict[str, str], out: dict[str, Any], rehearsal_id: str) -> None:
+    """Remember the pinned answers this rehearsal changed without the request expecting them (first sighting wins)."""
+    expect = set(out.get("expect", []))
+    for qid in out.get("flipped", []):
+        if qid not in expect:
+            seen.setdefault(qid, rehearsal_id)
+
+
+def expect_widened(seen: dict[str, str], out: dict[str, Any]) -> list[dict[str, Any]]:
+    """Ids in this rehearsal's `expect` that an earlier rehearsal in the session reported as changed-unasked.
+
+    `blocks_auto_approval` is true when the answer also changed in this rehearsal, i.e. the PASS depends on the widened
+    declaration; an id that did not change here did not decide the verdict.
+    """
+    flipped = set(out.get("flipped", []))
+    return [{"id": q, "reported_unasked_in": seen[q], "changed_here": q in flipped, "blocks_auto_approval": q in flipped}
+            for q in out.get("expect", []) if q in seen]
+
+
+def rehearse_reply(out: dict[str, Any], run: Path, approval: str = "human",
+                   widened: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     V = out["verdict"]
     ch = out.get("changes", [])
     qs = []
@@ -39,6 +66,20 @@ def rehearse_reply(out: dict[str, Any], run: Path, approval: str = "human") -> d
                    **({"one_minimal_changes": red.get("kept", []), "required_by": red.get("required_by", []),
                        "reduction": red.get("status"), "reproduces_full": red.get("reproduces_full")} if changed else {})})
     gap = out.get("push_gap", [])
+    widened = widened or []
+    needs_person = V["verdict"] == "PASS" and any(w["blocks_auto_approval"] for w in widened)
+    if V["verdict"] != "PASS":
+        nxt = "revise the write and rehearse again (nothing was written to Neo4j)"
+    elif needs_person:
+        nxt = ("ask a person to run: dryrun approve " + str(run) + " ; expect now names "
+               + ", ".join(w["id"] for w in widened if w["blocks_auto_approval"])
+               + ", which an earlier rehearsal reported as changed but not expected, so no policy approves this PASS "
+               "on its own; then call push")
+    elif approval == "auto-on-pass":
+        nxt = ("call push(rehearsal_id): this server's approval policy auto-on-pass approves a PASS, and says so in "
+               "the approval it writes")
+    else:
+        nxt = "ask a person to run: dryrun approve " + str(run) + " ; then call push"
     return {"verdict": V["verdict"], "reasons": V["reasons"], "answers": V["answers_line"], "transport": V["transport_line"],
             "questions": qs,
             "push_gap": {"cannot_carry": len(gap), "of": len(ch),
@@ -47,10 +88,8 @@ def rehearse_reply(out: dict[str, Any], run: Path, approval: str = "human") -> d
             "changes_total": len(ch), "coverage": {k: out["coverage"][k] for k in ("complete", "misses", "scope_add")}
             if out.get("coverage") else None, "rehearsal_id": run.name, "record": str(run / "record.rl"),
             "record_sha256": out.get("record_sha256"),
-            "next": (("call push(rehearsal_id): this server's approval policy auto-on-pass approves a PASS, and says so in "
-                      "the approval it writes") if approval == "auto-on-pass" else
-                     ("ask a person to run: dryrun approve " + str(run) + " ; then call push")) if V["verdict"] == "PASS"
-            else "revise the write and rehearse again (nothing was written to Neo4j)"}
+            **({"expect_widened": widened} if widened else {}),
+            "next": nxt}
 
 
 class Service:
@@ -58,6 +97,7 @@ class Service:
 
     def __init__(self, env_file: Path, pinned_dir: Path, runs_dir: Path, approval: str = "human"):
         self.env_file, self.pinned_dir, self.runs_dir, self.approval = env_file, pinned_dir, runs_dir, approval
+        self.unasked: dict[str, str] = {}  # pinned id -> first rehearsal in this session that changed it unexpected
 
     def rehearse(self, write: str, params: dict[str, Any] | None = None, expect: list[str] | None = None) -> dict[str, Any]:
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -75,7 +115,13 @@ class Service:
                 out = pipeline.do_rehearse(run, db)
         except httpx.HTTPError as e:
             return unreachable(e)
-        return rehearse_reply(out, run, self.approval)
+        except PullTimeout as e:
+            return pull_timeout_reply(e, run)
+        widened = expect_widened(self.unasked, out)
+        note_unasked(self.unasked, out, run.name)
+        if widened:
+            (run / "expect-widened.json").write_text(json.dumps(widened, indent=2) + "\n", encoding="utf-8")
+        return rehearse_reply(out, run, self.approval, widened)
 
     def _run(self, rehearsal_id: str) -> Path:
         run = (self.runs_dir / rehearsal_id).resolve()
@@ -87,6 +133,11 @@ class Service:
         run = self._run(rehearsal_id)
         reh = pipeline.load_json(run / "rehearsal.json")
         if not (run / "approval.json").exists() and self.approval == "auto-on-pass" and reh["verdict"]["verdict"] == "PASS":
+            held = auto_approval_refused(run)
+            if held:
+                return {"pushed": False, "refused": "auto-on-pass does not approve this PASS: expect names "
+                        + ", ".join(held) + ", which an earlier rehearsal in this session reported as changed but not "
+                        "expected. A person decides: dryrun approve " + str(run), "nothing_written": True}
             push.approve(run, reh["record_sha256"], "PASS", yes=True)
             ap = pipeline.load_json(run / "approval.json")
             ap["approved_by"] = "auto-on-pass policy (agent trial arm B)"
@@ -117,6 +168,25 @@ class Service:
             out["mismatch"] = V["mismatch"]
             out["mismatch_rows"] = pipeline.load_json(Path(V["mismatch"]["json"]))
         return out
+
+
+def auto_approval_refused(run: Path) -> list[str]:
+    """The widened ids that keep auto-on-pass from approving this run (empty: the policy may approve)."""
+    f = run / "expect-widened.json"
+    if not f.exists():
+        return []
+    return [w["id"] for w in json.loads(f.read_text(encoding="utf-8")) if w.get("blocks_auto_approval")]
+
+
+def pull_timeout_reply(e: PullTimeout, run: Path) -> dict[str, Any]:
+    """DR3: a slice that cannot be pulled is an INCOMPLETE answer, never a PASS and never a hang."""
+    (run / "pull-timeout.json").write_text(json.dumps({"seconds": e.seconds, "terminated": e.terminated,
+                                                       "message": str(e)}, indent=2) + "\n", encoding="utf-8")
+    return {"verdict": "INCOMPLETE", "reasons": [str(e)], "answers": "not asked: no slice",
+            "transport": "not checked: no slice", "questions": [], "push_gap": {"cannot_carry": 0, "of": 0, "rows": []},
+            "changes": [], "changes_total": 0, "coverage": {"complete": False, "misses": ["pull-timeout"], "scope_add": []},
+            "rehearsal_id": run.name, "record": None, "record_sha256": None, "nothing_written": True,
+            "next": "narrow the write so its slice is small (anchor on keys), then rehearse again"}
 
 
 def unreachable(e: Exception) -> dict[str, Any]:

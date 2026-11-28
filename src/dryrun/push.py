@@ -28,6 +28,12 @@ def approve(run: Path, record_sha: str, verdict: str, yes: bool, stdin_tty: bool
     """The human act (W8). Refuses a non-PASS; refuses a non-TTY stdin unless `--yes`; asks for the record hash prefix."""
     if verdict != "PASS":
         raise PermissionError(f"verdict is {verdict}: only a PASS can be approved")
+    widened = run / "expect-widened.json"
+    if widened.exists():  # written by the MCP server's expect-widened rule: show the person what they are deciding
+        for w in json.loads(widened.read_text(encoding="utf-8")):
+            if w.get("blocks_auto_approval"):
+                print(f"note: the request's expect names {w['id']}, which rehearsal {w['reported_unasked_in']} "
+                      "reported as changed but not expected", file=sys.stderr)
     tty = sys.stdin.isatty() if stdin_tty is None else stdin_tty
     if yes:
         by = "--yes"

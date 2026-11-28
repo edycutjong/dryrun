@@ -1,0 +1,59 @@
+"""A slice too wide to pull is INCOMPLETE (DR3), not a hang, and the abandoned query is stopped on Neo4j.
+
+Found by re-rehearsing a recorded trial write on the shipped code: its scope expanded 2-3 hops from every Page, `relate
+pull` ran for minutes, and killing the client left the query running on the Neo4j server.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from dryrun import mcp_server, slice
+from dryrun.mcp_server import Service
+from dryrun.neo4j_http import DEFAULT_ENV
+
+WIDE = ["MATCH (a:Page)-[*1..4]-(x)-[r]-(b) RETURN DISTINCT x, r, b"]
+
+
+def test_mcp_rehearse_answers_incomplete_on_pull_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    class _NoDB:
+        def __enter__(self) -> _NoDB:
+            return self
+
+        def __exit__(self, *a: object) -> bool:
+            return False
+
+        def query(self, *a: object, **k: object) -> list[Any]:
+            return []
+
+    def prepare(run: Path, write: str, meta: dict[str, Any], pinned_dir: Path) -> None:
+        run.mkdir(parents=True)
+
+    def timeout(*a: object, **k: object) -> None:
+        raise slice.PullTimeout(2.0, ["neo4j-transaction-1"])
+
+    monkeypatch.setattr(mcp_server.pipeline, "neo4j", lambda env=None: _NoDB())
+    monkeypatch.setattr(mcp_server.pipeline, "prepare", prepare)
+    monkeypatch.setattr(mcp_server.pipeline, "do_pull", timeout)
+    r = Service(tmp_path / "none.env", tmp_path / "pinned", tmp_path / "runs").rehearse("MATCH (p:Page) SET p.x = 1")
+    assert r["verdict"] == "INCOMPLETE" and r["nothing_written"] is True and "within 2 s" in r["reasons"][0]
+    saved = json.loads((tmp_path / "runs" / r["rehearsal_id"] / "pull-timeout.json").read_text())
+    assert saved["terminated"] == ["neo4j-transaction-1"]
+
+
+def test_pull_timeout_stops_the_query_on_neo4j(seeded, tmp_path: Path):
+    from dryrun.tools import relate_bin
+
+    if relate_bin() is None:
+        pytest.skip("Relate CLI not installed (scripts/install_relate.sh)")
+    out = tmp_path / "slice.rl"
+    with pytest.raises(slice.PullTimeout) as e:
+        slice.pull(DEFAULT_ENV, WIDE, out, seeded, timeout=2.0)
+    assert e.value.terminated, "the abandoned pull query should have been found and terminated on Neo4j"
+    assert not out.exists()
+    left = seeded.query("SHOW TRANSACTIONS YIELD currentQuery RETURN currentQuery").values
+    assert not any(WIDE[0][:60] in (q or "") for (q,) in left)
