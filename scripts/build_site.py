@@ -62,6 +62,26 @@ def latest(glob: str) -> Path:
     return files[-1]
 
 
+def cf_line() -> str:
+    """The counterfactual replay and the expect-widened replay, read from their committed rows."""
+    ev = ROOT / "evidence"
+    A = [json.loads(x) for x in (ev / "counterfactual-2026-11-28-A.jsonl").read_text().splitlines()]
+    B = [json.loads(x) for x in (ev / "counterfactual-2026-11-28-B.jsonl").read_text().splitlines()]
+    rows = {(r["task"], r.get("rep") or 1): r for r in map(json.loads, (ev / "trials-2026-11-28.jsonl").read_text().splitlines())
+            if r["arm"] == "A"}
+    stop = ("HOLD", "INCOMPLETE", "REFUSED")
+    harm = [r for r in A if r["trial_silent_changed"]]
+    clean = [r for r in A if rows[(r["task"], r["rep"])].get("landed_cleanly")]
+    same = sum(r["verdict_head"] == r["recorded"] for r in B)
+    ew = json.loads((ev / "expect-widened-replay-2026-11-28.json").read_text())["summary"]
+    return (f"Replayed on the shipped code, no model calls (<code>evidence/counterfactual-2026-11-28.md</code>): every write arm A "
+            f"sent successfully ({len(A)} runs) rehearsed through Dry run. It stops {sum(r['verdict_head'] in stop for r in harm)} of "
+            f"the {len(harm)} runs whose writes changed a pinned answer the task did not name, and holds "
+            f"{sum(r['verdict_head'] in stop for r in clean)} of the {len(clean)} runs arm A landed cleanly. Arm B's {len(B)} "
+            f"rehearse calls run again: {same} give the recorded verdict. The expect-widened rule, added after the trials, "
+            f"flags {ew['flagged']} of {ew['transcripts']} B sessions (<code>evidence/expect-widened-replay-2026-11-28.txt</code>).")
+
+
 def main() -> int:
     cl, dh, dm = (j(f"runs/{r}/rehearsal.json") for r in ("cypherlite", "demo-hold", "demo"))
     pc, pd = j("runs/cypherlite/pull.json"), j("runs/demo/pull.json")
@@ -153,9 +173,11 @@ each row names the file and the command that re-runs it. Relate {e(meta['relate_
 (N = 1 per cell), from <code>{e(trials_path.relative_to(ROOT).as_posix())}</code>. The tasks were written by the author and
 {sum(1 for t in tasks if kind[t] in ('silent-flip', 'past-slice'))} of them are traps and {sum(1 for t in tasks if kind[t] == 'push-gap')} more are push-gap tasks,
 so these are counts, not a base rate of agent failure. B's count of changed pinned answers is counted on Neo4j by the oracle, behind a gate that trusts the agent's expect list:
-{len(bypass)} B rows ({e(", ".join(bypass))}) declared as expected a pinned answer the oracle says should not change. Both arms read a copy of
+{len(bypass)} B rows ({e(", ".join(bypass))}) declared as expected a pinned answer the oracle says should not change, each in its first
+rehearse call; in none of them did that answer change in Neo4j. Both arms read a copy of
 the graph pulled before the agent started, so arm A could not see its own writes when it re-read; part of A's count comes from that.
 Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
+<p>{cf_line()}</p>
 <div class="scroll"><table class="totals"><thead><tr><th scope="col">per arm</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>""")
     for label, f in ab:
         H.append(f"<tr><td>{e(label)}</td><td>{count('A', f)}</td><td>{count('B', f)}</td></tr>")

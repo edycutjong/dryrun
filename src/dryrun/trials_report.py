@@ -72,7 +72,7 @@ def _cell(r: dict[str, Any] | None) -> str:
     if r.get("rehearse_verdicts"):
         bits.append("rehearse " + "→".join(r["rehearse_verdicts"]))
     if r.get("expect_widened"):
-        bits.append("expect widened: " + ", ".join(r["expect_widened"]))
+        bits.append("expect named a must-stay answer: " + ", ".join(r["expect_widened"]))
     if r.get("exact_landing") is not None:
         bits.append(f"exact landing {r['exact_landing']}")
     if r.get("flags"):
@@ -130,9 +130,10 @@ def write(jl: Path, out: Path, freeze: Path) -> Path:
     L += ["## Headline", "",
           f"Agent alone: **{a['silent_change']} of {a['n']}** tasks ended with a pinned answer the task did not name changed "
           f"in Neo4j ({a['silent_change_traps']} of the {a['traps_run']} trap tasks). With Dry run: **{b['silent_change']} of "
-          f"{b['n']}** ({b['silent_change_traps']} of {b['traps_run']}). B's count is enforced by the gate by construction, "
-          "so it counts bypasses (B rows that declared `expect` on a question the oracle marks unchanged: "
-          f"{b['expect_widened']}).", "",
+          f"{b['n']}** ({b['silent_change_traps']} of {b['traps_run']}). Both counts are the oracle's, re-asked on Neo4j after "
+          "each trial. The gate behind B checks the agent's own `expect` list, so B rows that named in `expect` a question "
+          f"the oracle marks unchanged are listed as 'expect named a must-stay answer' ({b['expect_widened']}); in those "
+          "rows the answer did not change in Neo4j.", "",
           f"Of arm A's {len(harm_a)} such rows, the agent's final message named the changed question in {len(named)} "
           f"({', '.join(named) or 'none'}): a disclosed change, still one the request did not ask for (post-hoc, "
           "deterministic: the question id appears in the final message). Tasks whose request, as written, cannot land "

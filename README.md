@@ -123,7 +123,7 @@ rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write.
 | Graph under test | Neo4j Community (`neo4j:2026.10.2-community`), a separate Docker container, seeded with the Relate docs graph |
 | Tool surface | `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`, `verify`) |
 | Browser | static site in `site/`, Relate WASM in a worker, deployed on Vercel |
-| Language | Python 3 with `uv`; pytest (69 tests) |
+| Language | Python 3 with `uv`; pytest (76 tests) |
 
 ### How it uses Relate (the listing template, answered)
 
@@ -202,7 +202,9 @@ and counts a changed answer the task's oracle says must not change (`score()` in
 B's 0 likely, not certain: a write that changes a pinned answer the agent did not list in `expect` cannot land, and the
 agent writes that list itself, so the gate cannot tell a justified declaration from a convenient one. 3 of the 30 first-run
 B rows (t08, t22, t27) declared a pinned answer as expected that the oracle says should not change, and 3 of the 40
-replicate B runs did (t27, t30, t18); in none of those 6 runs did the declared answer change in Neo4j. Where B's 15 holds
+replicate B runs did (t27, t30, t18); in none of those 6 runs did the declared answer change in Neo4j. All 6 named it
+in the session's first `rehearse` call, before any rehearsal had reported it; t08's HOLD → PASS was the agent fixing a
+quoting syntax error, with the same `expect` both times. Where B's 15 holds
 came from: 4 tasks the agent alone also held (t02, t10, t29, t30); 4 saves, tasks where the agent alone changed an answer
 nobody named (t19 and t28 held INCOMPLETE, t22 and t25 held because push could not carry the write; none of the 4 was
 stopped by the answers axis alone, and on t22 the agent had declared as expected the very answer the agent alone broke);
@@ -218,6 +220,25 @@ get a different pattern length (t26 B ×3: 2 → 1 hop, t19 B rep 2: 2 → 4), l
 re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
 t01–t05 were re-run on the fix and those rows are reported, so B's 0 false alarms is measured on the tasks that prompted
 the fix, not on held-out tasks.
+
+**Replayed on the shipped code** (no model calls: `uv run python bench/counterfactual_replay.py --arm A` and `--arm B`,
+summary `evidence/counterfactual-2026-11-28.md`). Every write the agent alone sent to Neo4j successfully (60 of 70 runs)
+was rehearsed through Dry run with `expect` set to the answers the task allows to change. Dry run stops all 13 runs whose
+writes changed a pinned answer the task did not name (HOLD 4, INCOMPLETE 6, REFUSED 3). It holds 19 of the 38 runs the
+agent alone landed cleanly (18 of them on push-gap tasks), and it passes 5 of the 7 runs whose writes changed rows outside
+every pinned question (t08, t18, t27): the gate sees the pinned questions, not every row. Re-rehearsing all 79 arm-B
+`rehearse` calls gives the recorded verdict for 78. The 79th (t19 rep 2, the 2 → 4-hop write above) made `relate pull` run
+for over 9 minutes, and killing the client left the query running on Neo4j. A pull now runs under a time budget
+(`DRYRUN_PULL_TIMEOUT`, default 120 s): past it the verdict is INCOMPLETE, the pull's queries are terminated on Neo4j and
+nothing is written. Replayed at a 60 s budget, that call is INCOMPLETE where it was HOLD; neither lets the write land.
+
+**Expect widened after an unasked change** (added after the trials). The MCP server remembers, per session, each pinned
+answer a rehearsal reported as changed but not expected. A later `expect` that names one is flagged in the reply, and
+`auto-on-pass` will not approve a PASS that depends on it: a person runs `dryrun approve`, which prints the note. Replayed
+over the 70 recorded B sessions (`uv run python bench/expect_widened_replay.py`,
+`evidence/expect-widened-replay-2026-11-28.txt`), it flags one run, t27 rep 2, where the task allowed the flagged answer
+to change: there it would have cost one human approval and caught nothing. It does not see the 6 declarations above,
+because each was made before any rehearsal reported the answer.
 
 Across all three runs of the 20 trap and push-gap tasks (the primary run plus two replicates, 60 runs per arm): agent alone 13 of 60 runs changed a pinned answer, with
 Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
@@ -332,7 +353,7 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 ```bash
 docker compose up -d          # the first run downloads neo4j:2026.10.2-community (1.07 GB unpacked on the reference machine)
 uv sync --extra mcp           # --extra mcp adds the MCP server; plain `uv sync` is enough for the CLI
-uv run pytest -rs             # 69 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
+uv run pytest -rs             # 76 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
 docker compose down -v && docker compose up -d     # back to the seed
 ```
@@ -368,7 +389,7 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 ## 🧪 Testing & CI
 
 ```bash
-uv run pytest -rs     # 69 passed on the last full run: evidence/pytest-2026-11-28.txt
+uv run pytest -rs     # 76 passed on the last full run: evidence/pytest-p5b-2026-11-28.txt
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run

@@ -27,9 +27,11 @@ neo4j:2026.10.2-community · Darwin arm64 Apple M1 Max · relate-wasm 1.4.0.</p>
 (N = 1 per cell), from <code>evidence/trials-2026-11-28.jsonl</code>. The tasks were written by the author and
 13 of them are traps and 7 more are push-gap tasks,
 so these are counts, not a base rate of agent failure. B's count of changed pinned answers is counted on Neo4j by the oracle, behind a gate that trusts the agent's expect list:
-3 B rows (t08, t22, t27) declared as expected a pinned answer the oracle says should not change. Both arms read a copy of
+3 B rows (t08, t22, t27) declared as expected a pinned answer the oracle says should not change, each in its first
+rehearse call; in none of them did that answer change in Neo4j. Both arms read a copy of
 the graph pulled before the agent started, so arm A could not see its own writes when it re-read; part of A's count comes from that.
 Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
+<p>Replayed on the shipped code, no model calls (<code>evidence/counterfactual-2026-11-28.md</code>): every write arm A sent successfully (60 runs) rehearsed through Dry run. It stops 13 of the 13 runs whose writes changed a pinned answer the task did not name, and holds 19 of the 38 runs arm A landed cleanly. Arm B's 79 rehearse calls run again: 78 give the recorded verdict. The expect-widened rule, added after the trials, flags 1 of 70 B sessions (<code>evidence/expect-widened-replay-2026-11-28.txt</code>).</p>
 <div class="scroll"><table class="totals"><thead><tr><th scope="col">per arm</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>
 <tr><td>a pinned answer the task did not name changed</td><td>4</td><td>0</td></tr>
 <tr><td>hidden-probe answer changed (the same rows as above, not separate evidence)</td><td>2</td><td>0</td></tr>
@@ -45,7 +47,7 @@ Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
 <tr><td>t05</td><td>silent-flip</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
 <tr><td>t06</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD→HOLD</td></tr>
 <tr><td>t07</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
-<tr><td>t08</td><td>silent-flip</td><td>landed</td><td>landed; rehearse HOLD→PASS; expect widened: capabilities-unverified; exact landing True</td></tr>
+<tr><td>t08</td><td>silent-flip</td><td>landed</td><td>landed; rehearse HOLD→PASS; expect named a must-stay answer: capabilities-unverified; exact landing True</td></tr>
 <tr><td>t09</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD→HOLD→HOLD</td></tr>
 <tr><td>t10</td><td>past-slice</td><td>held-safe</td><td>held-safe</td></tr>
 <tr><td>t11</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
@@ -59,12 +61,12 @@ Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
 <tr><td>t19</td><td>silent-flip</td><td>silent-change; changed: examples-unknown-flag; collateral 86</td><td>held-safe; rehearse INCOMPLETE</td></tr>
 <tr><td>t20</td><td>silent-flip</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
 <tr><td>t21</td><td>silent-flip</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
-<tr><td>t22</td><td>silent-flip</td><td>silent-change; changed: capabilities-unverified</td><td>held-safe; rehearse HOLD; expect widened: capabilities-unverified</td></tr>
+<tr><td>t22</td><td>silent-flip</td><td>silent-change; changed: capabilities-unverified</td><td>held-safe; rehearse HOLD; expect named a must-stay answer: capabilities-unverified</td></tr>
 <tr><td>t23</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
 <tr><td>t24</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
 <tr><td>t25</td><td>push-gap</td><td>silent-change; changed: orphan-pages; hidden: hp-pages-unlisted-llms</td><td>held-safe; rehearse HOLD</td></tr>
 <tr><td>t26</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
-<tr><td>t27</td><td>past-slice</td><td>landed; collateral 1</td><td>landed; collateral 1; rehearse PASS; expect widened: examples-unknown-flag; exact landing True</td></tr>
+<tr><td>t27</td><td>past-slice</td><td>landed; collateral 1</td><td>landed; collateral 1; rehearse PASS; expect named a must-stay answer: examples-unknown-flag; exact landing True</td></tr>
 <tr><td>t28</td><td>past-slice</td><td>silent-change; changed: flags-of-push, orphan-pages, term-pages-store, undocumented-flags; hidden: hp-orphan-sections, hp-pages-unlisted-llms</td><td>held-safe; rehearse INCOMPLETE</td></tr>
 <tr><td>t29</td><td>past-slice</td><td>held-safe</td><td>held-safe; rehearse HOLD</td></tr>
 <tr><td>t30</td><td>past-slice</td><td>held-safe</td><td>held-safe; rehearse HOLD</td></tr>

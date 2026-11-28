@@ -24,7 +24,9 @@ Setup once: `docker compose up -d && uv sync` (full round trip), or `uv sync` al
 | Re-reading 166 trial writes with the current reader (4 pattern-length changes) | `evidence/reclassify-trial-writes-2026-11-28.txt` | `uv run python bench/reclassify_trial_writes.py` (compares the trial rows' writes against the reader of the last trial rows, `cb3f021`) |
 | Browser tab: 45 parity checks; slices 2,637 / 3,065 in a median 495 ms (click 890 ms), 951 / 3,380 in 259 ms | `evidence/wasm-parity-2026-11-28.json` | `node tests/wasm/parity.mjs` (Node 22 after `uv sync`; the WASM file is fetched by `scripts/fetch_wasm.sh`) |
 | Efficiency-core timings (4.9 s, 2.4 s) | `evidence/wasm-parity-ecores-2026-11-28.json` | `taskpolicy -c background node tests/wasm/parity.mjs --reps 5` (macOS only; rough) |
-| 69 tests | `evidence/pytest-2026-11-28.txt` | `uv run pytest -rs` |
+| Arm A's writes replayed through Dry run: 13 of 13 harmful runs stopped, 19 of 38 clean runs held; arm B's 79 rehearsals: 78 same verdict | `evidence/counterfactual-2026-11-28.md`, `-A.jsonl`, `-B.jsonl` | `uv run python bench/counterfactual_replay.py --arm A` (and `--arm B`, then `--report`; needs the trials Neo4j) |
+| Expect-widened rule over the 70 B sessions: 1 flagged (t27 rep 2, change allowed by the task) | `evidence/expect-widened-replay-2026-11-28.txt`, `.json` | `uv run python bench/expect_widened_replay.py` (no Neo4j) |
+| 76 tests | `evidence/pytest-p5b-2026-11-28.txt` | `uv run pytest -rs` |
 | Fresh-clone runs | `evidence/fresh-clone-2026-11-28.txt`, `fresh-clone-p1e-2026-11-28.txt`, `fresh-clone-docker-p1e-2026-11-28.txt` | `git clone` into a new directory and follow README "Getting Started" |
 
 `dryrun demo` rewrites `runs/` and `records/` with your own run; `git checkout -- runs records` restores the committed ones.
