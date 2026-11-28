@@ -1,5 +1,5 @@
-# pytest, 2026-11-28 11:26 WIB, commit a836d80, relate-db 1.4.0, Darwin arm64, with uv sync --extra mcp
-....................................................................     [100%]
+# pytest, 2026-11-28 11:29 WIB, commit 4b6d610, relate-db 1.4.0, Darwin arm64, with uv sync --extra mcp
+.....................................................................    [100%]
 ==================================== PASSES ====================================
 ________________ test_replay_write_exit_codes_are_the_verdicts _________________
 ----------------------------- Captured stdout call -----------------------------
@@ -10,7 +10,7 @@ verdict: REFUSED
   transport: nothing to carry
   - refused before running: LOAD CSV (needs a server-side CSV directory; cannot be rehearsed faithfully)
   coverage: not checked (no Neo4j)
-  record: 1c6a7341e73b…  (0.07 s)
+  record: c352b8f7c192…  (0.08 s)
 replay of runs/demo (no Neo4j; the committed slice efcce9bd34b7… is opened read-only and copied)
   slice content hash (canonical, as the browser tab prints it): 379129b7e8df46f12f94f7d7517e565eabe7839864a51e1a91abe130699e3ee9
 verdict: HOLD  (held on: answers)
@@ -18,7 +18,7 @@ verdict: HOLD  (held on: answers)
   transport: nothing to carry
   - the write changed nothing on the slice: check its anchors
   coverage: not checked (no Neo4j)
-  record: 4a95539e3586…  (0.23 s)
+  record: a6db07b55eb1…  (0.23 s)
 replay of runs/demo (no Neo4j; the committed slice efcce9bd34b7… is opened read-only and copied)
   slice content hash (canonical, as the browser tab prints it): 379129b7e8df46f12f94f7d7517e565eabe7839864a51e1a91abe130699e3ee9
 verdict: UNCHECKED
@@ -29,11 +29,11 @@ verdict: UNCHECKED
   changed [expected] flags-of-push: 16 rows -> 16 rows
     1-minimal; the kept set alone does not reproduce the full write's answer (10 trials, 0.018 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
       L12 PropSet Flag{"id":"push-allow-plaintext"}.superseded_by: null -> "pull-allow-plaintext"
-  record: f3181105ef37…  (0.31 s)
+  record: 1a7c58cc827b…  (0.30 s)
 _______________ test_verify_reports_parity_mismatch_with_a_repro _______________
 ----------------------------- Captured stdout call -----------------------------
 verify: 8/9 pinned answers on Neo4j equal the rehearsal post-state (pushed)
   differs: flags-of-push
-  rows on each side: /private/var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/pytest-of-edycu/pytest-219/test_verify_reports_parity_mis0/demo/parity-mismatch.json; repro store: /private/var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/pytest-of-edycu/pytest-219/test_verify_reports_parity_mis0/demo/parity-mismatch.rl (relate query --database /private/var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/pytest-of-edycu/pytest-219/test_verify_reports_parity_mis0/demo/parity-mismatch.rl --read-only "MATCH (m:DryRunParityMismatch) RETURN m.question, m.only_expected, m.only_neo4j")
+  rows on each side: /private/var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/pytest-of-edycu/pytest-222/test_verify_reports_parity_mis0/demo/parity-mismatch.json; repro store: /private/var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/pytest-of-edycu/pytest-222/test_verify_reports_parity_mis0/demo/parity-mismatch.rl (relate query --database /private/var/folders/hy/h4_prwdj11d1p_gf5kr77k5r0000gn/T/pytest-of-edycu/pytest-222/test_verify_reports_parity_mis0/demo/parity-mismatch.rl --read-only "MATCH (m:DryRunParityMismatch) RETURN m.question, m.only_expected, m.only_neo4j")
 =========================== short test summary info ============================
-68 passed in 24.53s
+69 passed in 24.41s
