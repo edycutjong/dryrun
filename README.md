@@ -43,7 +43,7 @@ The cost is real: Dry run held 15 tasks and the agent alone held 4. Read the 0 w
 **Live:** https://dryrun-phi.vercel.app. The tab at [`/try/`](https://dryrun-phi.vercel.app/try/) rebuilds the committed
 slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
 
-**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker`, or open the [browser tab](https://dryrun-phi.vercel.app/try/). Full round trip with Docker: [Getting Started](#-getting-started).
+**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a warm install: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun-phi.vercel.app/try/). Full round trip with Docker: [Getting Started](#-getting-started).
 
 A "pinned question" is a query your team has saved as must-not-change: Dry run re-asks it before and after the write.
 
@@ -82,8 +82,8 @@ What the verdicts mean:
 of the remaining changes no longer flips that answer. That set is 1-minimal. It is not necessarily the smallest such set.
 
 **What push cannot carry.** `relate push` never deletes nodes or relationships on the remote, cannot remove properties under
-`--nodes-update add`, can collapse parallel relationships under keyed relationship modes, skips unkeyed labels, and skips
-anything the remote has newer under `--updated-at`. Dry run classifies every rehearsed change against these rules and
+`--nodes-update add`, can collapse parallel relationships under keyed relationship modes, skips unkeyed labels (this rule is from the push reference, not measured here), and with `--updated-at` skips rows the
+remote has newer (Dry run does not pass that flag and does not classify it). Dry run classifies every rehearsed change against the other rules and
 reports "push cannot apply N of M changes" instead of routing a delete through push.
 
 **What it refuses (a write's statement, before it runs).** `LOAD CSV`; `CALL { … } IN TRANSACTIONS`; `USE`; `CALL` of a
@@ -125,14 +125,14 @@ rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write.
 
 ## 🏆 Relate Integration
 
-Relate is the engine. Remove it and the loop has nothing to run on. Seven capabilities, each used in the core flow:
+Relate is the engine. Remove it and the loop has nothing to run on. Seven capabilities: six in the core flow, and Relate WASM, which re-runs the same checks in the browser tab:
 
 1. **`relate pull`** copies the slice a write can touch into a fresh single-file `.rl` (`src/dryrun/slice.py`); the demo
    (`runs/cypherlite/`) pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
 2. **Embedded transactions** (`relate-db` with `autocommit = False` … `rollback()`) on a byte copy of the slice: one
    rehearsal, and every delta-reduction trial, runs in a transaction that is rolled back (`src/dryrun/rehearse.py`,
    `ddmin.py`, `changeset.py`). 1,000 of 1,000 rollbacks restored the store in the spike.
-3. **`query_type` and `EXPLAIN`** classify a statement as read or write before anything runs (DR2, `src/dryrun/cypher.py`).
+3. **`query_type` and `EXPLAIN`** classify a statement as read or write before anything runs (DR2: `classify` in `src/dryrun/rehearse.py`, with the token guard in `src/dryrun/cypher.py`).
 4. **The MCP read/write split:** an agent in the "with" arm gets Relate's read tools and Dry run's `rehearse` tool, never a
    raw write tool to Neo4j (`src/dryrun/mcp_server.py`).
 5. **`relate push`** of the approved state only, with the merge keys `relate pull` carried across (`src/dryrun/push.py`);
@@ -148,7 +148,7 @@ Relate is the engine. Remove it and the loop has nothing to run on. Seven capabi
 
 30 write tasks on the docs graph, frozen before the first trial ran (`evidence/trials-freeze-2026-11-28.txt`; the freeze
 commit precedes the first trial in git history). **The author wrote the tasks: 13 are traps and 7 more are push-gap
-tasks, so 20 of the 30 are adversarial by design and the counts are not a base rate of agent failure.** Same model in
+tasks, so 20 of the 30 are adversarial by design and the counts are not a base rate of agent failure.** In arm B the harness approved every PASS automatically (`--approval auto-on-pass`); no human approval was in the loop. Same model in
 both arms (claude-sonnet-5-5 via Claude Code headless, effort medium), each task once per arm (N = 1 per cell):
 
 | per arm, 30 tasks | agent alone | agent with Dry run |
@@ -163,7 +163,7 @@ both arms (claude-sonnet-5-5 via Claude Code headless, effort medium), each task
 How to read it. B's 0 is enforced by the gate, and the gate checks a declaration: a write that changes a pinned answer the
 agent did not list in `expect` cannot land. The agent writes that list itself, so the gate cannot tell a justified
 declaration from a convenient one; the oracle can: 3 of the 30 first-run B rows (t08, t22, t27) declared a pinned answer as
-expected that the oracle says should not change, and 3 of the 60 replicate B runs did (t27, t30, t18). Every `rehearse` reply marks each question `expected` or not, so a reviewer sees the
+expected that the oracle says should not change, and 3 of the 40 replicate B runs did (t27, t30, t18); across all 60 B runs of those tasks that is 6. Every `rehearse` reply marks each question `expected` or not, so a reviewer sees the
 declaration next to the change. "Cleanly" uses the frozen scorer's collateral rule: a changed relationship is allowed when
 its type is one the task names and at least one endpoint is an element the task names, so a write that fans a named type
 out from a named node to other nodes would still count as clean. The scorer (`collateral()`, `score()`) is unchanged since
@@ -174,7 +174,7 @@ get a different pattern length (t26 B ×3: 2 → 1 hop, t19 B rep 2: 2 → 4), l
 re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
 t01–t05 were re-run on the fix and those rows are reported.
 
-Replicates (the 20 trap and push-gap tasks, twice more per arm): agent alone 13 of 60 runs changed a pinned answer, with
+Across all three runs of the 20 trap and push-gap tasks (the primary run plus two replicates, 60 runs per arm): agent alone 13 of 60 runs changed a pinned answer, with
 Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
 changes (deletes, key changes, property removals) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
 
@@ -215,7 +215,7 @@ equals `dryrun`'s hash of the pulled `slice.rl` (`dryrun replay` prints that con
 the same run held to the M1 Max's efficiency cores (`taskpolicy -c background`, a pessimistic stand-in for a low-end
 laptop; `evidence/wasm-parity-ecores-2026-11-28.json`, the command recorded in its `method` field) rebuilds the
 bulk-fix slice in 4.9 s (a click 6.3 s) and the dedupe slice in 2.4 s (a click 3.3–4.3 s); an earlier run of the same
-command measured about 40% less, so treat these as rough. No mid-range laptop was measured.
+command measured 33–39% less (in git history, a2be913), so treat these as rough. No mid-range laptop was measured.
 
 All 45 checks pass: answers before and after, post-state hash, change set and push gap equal the committed records; the
 verdict equals the record for the two HOLDs and reads UNCHECKED where the record says PASS; the merge-key statements
@@ -308,7 +308,7 @@ uv run pytest -rs     # 69 passed on the last full run: evidence/pytest-2026-11-
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt`. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4; `ci.yml` is unchanged since). Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
 ## 📁 Project Structure
 
@@ -351,8 +351,8 @@ on 2026-11-28.
 | File | Origin | What changed |
 |---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141` | Relate version 1.0.1 → 1.4.0 |
-| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure, the quality and secret-scan jobs; dropped the Python matrix, coverage gate and the audit, build, performance and deploy-gate stages; new Docker Neo4j round-trip job |
-| `.gitignore` | `edycutjong/witness@8ad2141` | most entries kept; `.env`, `.tools/`, the `/runs/` rules and `!.env.example` added; `out/` and `/export/` dropped |
+| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure, the quality and secret-scan jobs; dropped the Python matrix, coverage gate, pip-audit, build, end-to-end, performance and deploy-gate stages; new Docker Neo4j round-trip job |
+| `.gitignore` | `edycutjong/witness@8ad2141` | most entries kept; `.tools/`, the `/runs/` rules and `!.env.example` added; `out/` and `/export/` dropped |
 | `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, description, dependencies, dev dependencies, requires-python, scripts, line-length, target-version and pytest markers are Dry run's; the coverage config and per-file ruff ignores dropped |
 | `LICENSE` | `edycutjong/witness@8ad2141` | none (Apache-2.0 text) |
 
