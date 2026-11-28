@@ -1,4 +1,4 @@
-"""Generate site/judge/index.html from committed files only (run from the repo root):
+"""Generate site/judge/index.html and the landing (site/index.html, via scripts/site_landing.py) from committed files only (run from the repo root):
 
     uv run python scripts/build_site.py
 
@@ -174,52 +174,12 @@ in a file is not on this page. """ + version_chip() + """</p></footer></body></h
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(H) + "\n", encoding="utf-8")
     print(f"{out.relative_to(ROOT)}: {len(calls)} call rows, {len(tasks)} tasks")
-    home(cl, dh, push, count, len(tasks), sum(1 for t in tasks if kind[t] in ('silent-flip', 'past-slice')))
+    import site_landing  # noqa: E402  (scripts/ is on sys.path when run as a script)
+    site_landing.write_landing(social("Dry run — rehearse an agent's Neo4j write in Relate before it lands",
+                                      "Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a "
+                                      "rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j.",
+                                      "icon.svg"), version_chip())
     return 0
-
-
-def home(cl: dict[str, Any], dh: dict[str, Any], push: dict[str, Any], count: Any, ntasks: int, ntraps: int) -> None:
-    lock_before = len(cl["before"]["lock-file-sections"])
-    lock_after = len(cl["after"]["lock-file-sections"])
-    a = count("A", lambda r: bool(r.get("silent_changed")))
-    b = count("B", lambda r: bool(r.get("silent_changed")))
-    gap_n, gap_of = len(dh["push_gap"]), len(dh["changes"])
-    par = push["parity"]
-    soc = social("Dry run — rehearse an agent's Neo4j write in Relate before it lands",
-                 "Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a rolled-back "
-                 "transaction, and shows which pinned questions would change before anything reaches Neo4j.", "icon.svg")
-    H = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dry run — rehearse an agent's Neo4j write in Relate before it lands</title>
-<meta name="description" content="Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j.">
-{soc}<link rel="preload" href="assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/home.css"></head><body>
-<header class="top"><a class="brand" href="./"><span class="lamp" aria-hidden="true"></span>Dry run</a>
-<nav class="nav" aria-label="Site"><a href="./" aria-current="page">Home</a><a href="try/">Try it</a><a href="judge/">Evidence</a></nav></header>
-<main>
-<section class="hero">
-<p class="eyebrow">For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent</p>
-<h1>A bulk text fix looks fine. <span class="hl">{lock_before}</span> sections naming the lock files would lose them. Nobody asked for that.</h1>
-<p class="sub">Dry run pulls the slice of the graph a write can touch into Relate, rehearses the write in a Relate transaction that
-is rolled back, and shows which of your pinned questions would change their answers, and which changes <code>relate push</code>
-could not carry. Only the approved, rehearsed state is pushed back to Neo4j, and the pinned questions are asked again there.</p>
-<div class="cta"><a class="btn primary" href="try/">Rehearse it in your browser</a><a class="btn" href="judge/">See the evidence</a></div>
-</section>
-<section class="strip" aria-label="Measured">
-<div class="cell"><div class="num data">{lock_before} → {lock_after}</div><div class="lab">rows of the pinned question <code>lock-file-sections</code> after the bulk text fix, rehearsed: HOLD, nothing pushed</div></div>
-<div class="cell"><div class="num data">{gap_n} of {gap_of}</div><div class="lab">changes of a dedupe write (merge, then delete) that <code>relate push</code> cannot carry, since it never deletes: HOLD before the push</div></div>
-<div class="cell proven"><div class="num data">{sum(par.values())} / {len(par)}</div><div class="lab">pinned questions equal on Neo4j after pushing the revised write, as rehearsed</div></div>
-<div class="cell"><div class="num data">{a} vs {b}</div><div class="lab">of {ntasks} frozen agent tasks ended with a pinned answer changed that the task never named: agent alone vs with Dry run. The author wrote the tasks ({ntraps} traps); with Dry run the 0 is enforced by its gate; N = 1 per cell. <a href="judge/">How to read it</a></div></div>
-</section>
-<section class="steps"><h2>The loop</h2><ol>
-<li><b>Pull</b> the slice the write and the pinned questions touch: <code>relate pull</code> into a fresh single-file store.</li>
-<li><b>Rehearse</b> the write in a Relate transaction, ask the pinned questions before and after, roll back.</li>
-<li><b>Explain</b>: every change keyed by merge key, the 1-minimal set behind each changed answer, and what push cannot carry.</li>
-<li><b>Push</b> only the approved state, then ask the pinned questions again on Neo4j. If the slice does not cover the write, the verdict is INCOMPLETE.</li>
-</ol></section>
-</main><footer class="foot"><p>Built on <a href="https://relatedb.ai/">Relate</a>. Numbers on this page are read from the committed run files by <code>scripts/build_site.py</code>. """ + version_chip() + """</p></footer></body></html>
-"""
-    (ROOT / "site" / "index.html").write_text(H, encoding="utf-8")
-    print("site/index.html")
 
 
 if __name__ == "__main__":

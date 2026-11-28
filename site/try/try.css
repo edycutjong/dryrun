@@ -104,3 +104,7 @@ textarea:focus-visible { outline: 2px solid var(--before); outline-offset: 2px; 
   .sec .state { grid-column: 2; }
   .register th:nth-child(5), .register td:nth-child(5) { display: none; }
 }
+
+/* Embedded in the landing (?embed=1): the landing already has the site header. */
+.embed .top { display: none; }
+.embed body { padding-top: 0; }
