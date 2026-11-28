@@ -1,8 +1,8 @@
-# /try/ capture for the demo video, 2026-11-28 17:14 WIB: https://dryrun-phi.vercel.app/try/ (deployed site, live == build), headless Google Chrome 158.0.8127.38 , Darwin arm64 Apple M1 Max
-# The page loads the bulk text fix and rehearses it in Relate WASM; the edited write below was typed into #write for the video, then Rehearse was clicked.
+# /try/ capture for the demo video, 2026-11-28 17:31 WIB: https://dryrun-phi.vercel.app/try/ (deployed site, live == build), headless Chrome, Darwin arm64 Apple M1 Max
+# The page loads the bulk text fix and rehearses it in Relate WASM; the edited write below was typed into #write for the video, then Rehearse was clicked; at the "no Neo4j here" line the page is zoomed onto the verdict box (CSS transform, the page itself unchanged).
 # Numbers are what the page printed (#status, #proof, #vlines, register); timings vary per run and machine.
 
-start:  verdict HOLD · status "done in 811 ms" · proof "rebuilt 2,637 nodes / 3,065 rels in 459 ms · canonical slice hash 8166968419b8… = dryrun's hash of runs/cypherlite/slice.rl · write 7 ms · post-state de5de15bd002… = record"
+start:  verdict HOLD · status "done in 937 ms" · proof "rebuilt 2,637 nodes / 3,065 rels in 546 ms · canonical slice hash 8166968419b8… = dryrun's hash of runs/cypherlite/slice.rl · write 11 ms · post-state de5de15bd002… = record"
 
 edited write (typed for the video):
 MATCH (s:Section) WHERE s.text CONTAINS '.cypherlite'
@@ -11,6 +11,6 @@ MATCH (s:Section) WHERE s.text CONTAINS '.cypherlite'
 SET s.text = replace(s.text, '.cypherlite', '.relate')
 
 after:  verdict UNCHECKED · answers: 0 changed (0 unasked) | transport: push can carry the 1 change | passes on the slice; coverage against Neo4j is not checked in the tab (no Neo4j here)
-        status "done in 626 ms" · proof "rebuilt 2,637 nodes / 3,065 rels in 341 ms · canonical slice hash 8166968419b8… = dryrun's hash of runs/cypherlite/slice.rl · write 6 ms"
-        register: "17:15:00 Bulk text fix · edited write 1 UNCHECKED 626" / "17:14:52 Bulk text fix · the bulk text fix 11 HOLD 811"
+        status "done in 713 ms" · proof "rebuilt 2,637 nodes / 3,065 rels in 371 ms · canonical slice hash 8166968419b8… = dryrun's hash of runs/cypherlite/slice.rl · write 7 ms"
+        register: "17:31:30 Bulk text fix · edited write 1 UNCHECKED 713" / "17:31:22 Bulk text fix · the bulk text fix 11 HOLD 937"
         pinned questions: all 9 UNCHANGED (lock-file-sections included)

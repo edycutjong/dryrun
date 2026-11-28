@@ -1,4 +1,4 @@
-# dryrun demo --yes, 2026-11-28 16:48:12 WIB; recorded for the demo video with asciinema 3.2.1 (cast: demo.cast, real time); fresh local clone of this repo at 77180f8
+# dryrun demo --yes, 2026-11-28 16:48:12 WIB; recorded for the demo video with asciinema 3.2.1 (cast: demo.cast, real time; the run took 15.43 s, last cast event at 15.428 s); fresh local clone of this repo at 77180f8
 # dryrun 0.1.0 (relate-db 1.4.0, Neo4j image neo4j:2026.10.2-community); Relate v1.4.0; machine: Darwin arm64 Apple M1 Max
 # Neo4j reset to the seed first: docker compose down -v && docker compose up -d neo4j && docker compose up seed (seeded: nodes=4285 relationships=9442 constraints=11)
 

@@ -30,7 +30,7 @@
 **For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run runs before the
 write lands. It does four things:
 
-1. pull the slice of the graph the write can touch into Relate (`relate pull`);
+1. pull the slice of the graph the write and the pinned questions reach into Relate (`relate pull`);
 2. rehearse the write in a Relate transaction that is rolled back;
 3. show which of the team's pinned questions would change their answers, and which changes `relate push` could not carry;
 4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j.
@@ -168,7 +168,7 @@ push in the trials: 29 of 29 whole-graph diffs equal); re-running the text would
 live graph. The price is the push gap: deletes, re-keys, property removals and the other rows below end HOLD (6 of the 7
 tasks Dry run held that the agent alone landed cleanly). Seven capabilities: six in the core flow, and Relate WASM, which re-runs the same checks in the browser tab:
 
-1. **`relate pull`** copies the slice a write can touch into a fresh single-file `.rl` (`src/dryrun/slice.py`); the demo
+1. **`relate pull`** copies the slice the write and the pinned questions reach (every question's scope plus the write's footprint) into a fresh single-file `.rl` (`src/dryrun/slice.py`); the demo
    (`runs/cypherlite/`) pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
 2. **Embedded transactions** (`relate-db` with `autocommit = False` … `rollback()`) on a byte copy of the slice: one
    rehearsal, and every delta-reduction trial, runs in a transaction that is rolled back (`src/dryrun/rehearse.py`,
