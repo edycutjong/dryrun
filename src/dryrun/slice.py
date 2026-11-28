@@ -7,6 +7,7 @@ over `--max-slice` relationships or 50 MB is INCOMPLETE "slice too large", never
 from __future__ import annotations
 
 import os
+import secrets
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -32,30 +33,42 @@ def _pull_timeout() -> float:
         return 120.0
 
 
-PULL_TIMEOUT = _pull_timeout()
+PULL_TIMEOUT = _pull_timeout()  # the value at import, for reference; pull() reads the variable again on every call
 
 
 class PullTimeout(RuntimeError):
     """`relate pull` did not finish within the budget: the scope is too wide to rehearse (DR3: INCOMPLETE, not PASS)."""
 
-    def __init__(self, seconds: float, terminated: list[str]):
+    def __init__(self, seconds: float, terminated: list[str], stop_error: str = ""):
         self.seconds, self.terminated = seconds, terminated
         stopped = (f"Its {len(terminated)} queries were stopped on Neo4j." if terminated else
+                   f"WARNING: stopping its queries on Neo4j failed ({stop_error}); check SHOW TRANSACTIONS, "
+                   "they may still be running."
+                   if stop_error else
                    "WARNING: no matching query was found on Neo4j to stop; check SHOW TRANSACTIONS, it may still be running.")
         super().__init__(f"relate pull did not finish within {seconds:g} s, so nothing was rehearsed and nothing was "
                          f"written. {stopped} A variable-length scope from many nodes can enumerate far more paths than the "
                          "graph has relationships: anchor the write on keys, or raise DRYRUN_PULL_TIMEOUT.")
 
 
-def terminate_scope_queries(db: Any, statements: list[str], user: str, database: str) -> list[str]:
+def tag(nonce: str) -> str:
+    """The comment each scope statement carries to Neo4j, so a timed-out pull stops its own queries and no one else's."""
+    return f"/* dryrun-pull {nonce} */ "
+
+
+def terminate_scope_queries(db: Any, statements: list[str], user: str, database: str, nonce: str = "") -> list[str]:
     """Stop the abandoned pull's queries on Neo4j: killing the client leaves them running on the server.
 
-    Only transactions of the pull's own user, on its database, whose text contains a whole scope statement.
+    Only transactions of the pull's own user, on its database, whose text carries this pull's tag (another session
+    pulling the same pinned scope carries a different one). If no transaction carries the tag (a Relate version that
+    stopped sending comments), it falls back to transactions whose text contains a whole scope statement.
     """
     stmts = [st.strip() for st in statements if st.strip()]
     rows = db.query("SHOW TRANSACTIONS YIELD transactionId, currentQuery, username, database "
                     "WHERE username = $u AND database = $d RETURN transactionId, currentQuery", {"u": user, "d": database}).values
-    ids = [tid for tid, q in rows if q and any(st in q for st in stmts)]
+    ids = [tid for tid, q in rows if q and nonce and tag(nonce) in q]
+    if not ids:
+        ids = [tid for tid, q in rows if q and any(st in q for st in stmts)]
     if ids:
         db.query("TERMINATE TRANSACTIONS $ids", {"ids": ids})
     return ids
@@ -150,17 +163,26 @@ def pull(env_file: Path, statements: list[str], out: Path, db: Any, max_slice: i
         raise FileExistsError(f"{out} exists: a pull writes into a fresh store")
     out.parent.mkdir(parents=True, exist_ok=True)
     qfile = out.with_suffix(".scope.cypher")
-    qfile.write_text(";\n".join(statements) + "\n", encoding="utf-8")
+    nonce = secrets.token_hex(6)  # the file holds exactly what was sent, tag included
+    qfile.write_text(";\n".join(tag(nonce) + st.strip() for st in statements) + "\n", encoding="utf-8")
     t0 = time.perf_counter()
-    budget = PULL_TIMEOUT if timeout is None else timeout
+    budget = _pull_timeout() if timeout is None else timeout
     try:
         p = relate_cli("pull", "--from", str(env_file), "--query", str(qfile), "--database", str(out), timeout=budget)
     except subprocess.TimeoutExpired:
-        env = read_env(env_file)
-        ids = terminate_scope_queries(db, statements, env.get("NEO4J_USERNAME", "neo4j"), env.get("NEO4J_DATABASE", "neo4j"))
-        for f in out.parent.glob(out.name + "*"):  # the partial store and its sidecars
-            f.unlink()
-        raise PullTimeout(budget, ids) from None
+        ids: list[str] = []
+        err = ""
+        try:
+            env = read_env(env_file)
+            ids = terminate_scope_queries(db, statements, env.get("NEO4J_USERNAME", "neo4j"),
+                                          env.get("NEO4J_DATABASE", "neo4j"), nonce)
+        except Exception as e:  # Neo4j may be the reason the pull hung: still answer INCOMPLETE, say what was not stopped
+            err = f"{type(e).__name__}: {str(e)[:200]}"
+        finally:
+            for f in out.parent.glob(out.name + "*"):  # the partial store and its sidecars
+                if f.is_file():
+                    f.unlink(missing_ok=True)
+        raise PullTimeout(budget, ids, err) from None
     secs = time.perf_counter() - t0
     if p.returncode != 0:
         raise RuntimeError(f"relate pull exited {p.returncode}: {p.stderr.strip()[:800]}")

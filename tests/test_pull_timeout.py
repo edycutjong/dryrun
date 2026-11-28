@@ -55,6 +55,8 @@ def test_pull_timeout_stops_the_query_on_neo4j(seeded, tmp_path: Path):
         slice.pull(DEFAULT_ENV, WIDE, out, seeded, timeout=2.0)
     assert e.value.terminated, "the abandoned pull query should have been found and terminated on Neo4j"
     assert not out.exists()
+    sent = (tmp_path / "slice.scope.cypher").read_text()
+    assert sent.startswith("/* dryrun-pull ") and WIDE[0] in sent  # the tag that let it stop only its own query
     left = seeded.query("SHOW TRANSACTIONS YIELD currentQuery RETURN currentQuery").values
     assert not any(WIDE[0][:60] in (q or "") for (q,) in left)
 
@@ -87,3 +89,66 @@ def test_coverage_clause_1_answer_differs_before_the_write():
     coverage.precheck({"q1": ["a"], "q2": ["x"]}, {"q1": ["a"], "q2": ["x", "y"]}, cov)
     assert cov.complete is False
     assert [m for m in cov.to_json()["misses"] if "answer-differs" in str(m)]
+
+
+class _Tx:
+    """A fake Neo4j that answers SHOW TRANSACTIONS with fixed rows and records what TERMINATE was asked to stop."""
+
+    def __init__(self, rows: list[tuple[str, str]], fail: bool = False):
+        self.rows, self.fail = rows, fail
+        self.terminated: list[str] = []
+
+    def query(self, q: str, params: dict[str, Any] | None = None) -> Any:
+        if self.fail:
+            import httpx
+
+            raise httpx.ConnectError("neo4j stopped answering")
+        if q.startswith("TERMINATE"):
+            self.terminated += (params or {})["ids"]
+        return type("R", (), {"values": self.rows})()
+
+
+def test_terminate_stops_only_this_pulls_tagged_queries():
+    """Another session pulling the same pinned scope carries a different tag and keeps running."""
+    st = WIDE[0]
+    db = _Tx([("tx-mine", slice.tag("aaa111") + st), ("tx-other", slice.tag("bbb222") + st), ("tx-plain", st)])
+    assert slice.terminate_scope_queries(db, [st], "neo4j", "neo4j", "aaa111") == ["tx-mine"]
+    assert db.terminated == ["tx-mine"]
+
+
+def test_terminate_falls_back_to_the_statement_text_when_no_tag_arrives():
+    st = WIDE[0]
+    db = _Tx([("tx-1", st), ("tx-2", "RETURN 1")])
+    assert slice.terminate_scope_queries(db, [st], "neo4j", "neo4j", "ccc333") == ["tx-1"]
+
+
+def test_pull_reads_the_time_budget_on_every_call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    seen: dict[str, Any] = {}
+
+    def fake_cli(*args: str, timeout: float | None = None) -> Any:
+        seen["timeout"] = timeout
+        raise slice.subprocess.TimeoutExpired("relate pull", timeout or 0)
+
+    monkeypatch.setattr(slice, "relate_cli", fake_cli)
+    monkeypatch.setattr(slice, "read_env", lambda env: {})
+    monkeypatch.setenv("DRYRUN_PULL_TIMEOUT", "7")
+    with pytest.raises(slice.PullTimeout):
+        slice.pull(tmp_path / "none.env", WIDE, tmp_path / "slice.rl", _Tx([]))
+    assert seen["timeout"] == 7.0
+    assert (tmp_path / "slice.scope.cypher").read_text().startswith("/* dryrun-pull ")
+
+
+def test_pull_timeout_cleans_up_and_answers_even_when_neo4j_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    out = tmp_path / "slice.rl"
+
+    def fake_cli(*args: str, timeout: float | None = None) -> Any:
+        out.write_bytes(b"partial")
+        (tmp_path / "slice.rl.wal").write_bytes(b"partial")
+        raise slice.subprocess.TimeoutExpired("relate pull", timeout or 0)
+
+    monkeypatch.setattr(slice, "relate_cli", fake_cli)
+    monkeypatch.setattr(slice, "read_env", lambda env: {})
+    with pytest.raises(slice.PullTimeout) as e:
+        slice.pull(tmp_path / "none.env", WIDE, out, _Tx([], fail=True), timeout=1.0)
+    assert not out.exists() and not (tmp_path / "slice.rl.wal").exists()
+    assert e.value.terminated == [] and "stopping its queries on Neo4j failed" in str(e.value)
