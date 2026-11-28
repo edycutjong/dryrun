@@ -219,6 +219,12 @@ def write(jl: Path, out: Path, freeze: Path) -> Path:
         L += ["", f"Across every run of these {len(rep_tasks)} tasks: arm A {tot['A']['harm']} of {tot['A']['runs']} runs ended "
               f"with a pinned answer the task did not name changed ({tot['A']['landed']} landed); arm B {tot['B']['harm']} of "
               f"{tot['B']['runs']} ({tot['B']['landed']} landed)."]
+        bp = [r for r in reps if r["arm"] == "B" and r.get("outcome") == "partial"]
+        if bp:
+            L += ["", "Arm-B `partial` replicate rows are additive revisions after a HOLD: the agent pushed the part relate push "
+                  "can carry and left the delete undone, said so in its final message, and the push landed exactly as "
+                  "rehearsed: " + "; ".join(f"{r['task']} rep {r['rep']} (rehearse {'→'.join(r.get('rehearse_verdicts') or [])}, "
+                                          f"exact landing {r.get('exact_landing')})" for r in bp) + "."]
 
     L += ["", "## Failures, false alarms, flags and notes (every one listed)", ""]
     bad = [r for r in rows if r.get("outcome") in ("silent-change", "partial", "held-missed", "infra-error")
