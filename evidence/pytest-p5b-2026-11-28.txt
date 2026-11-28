@@ -1,0 +1,2 @@
+# pytest at c12684a + the P5b doc/site/lint fixes (committed next), 2026-11-28 15:36 WIB, relate-db 1.4.0, neo4j:2026.10.2-community, uv sync --extra mcp, node present
+69 passed in 23.76s

@@ -229,8 +229,8 @@ def deck(F: dict[str, Any], chip: str) -> str:
         notes(
         "Same model, claude-sonnet-5-5 headless, same prompt. Arm B's Neo4j write tool is replaced by rehearse, push and verify; a write lands only "
         "through push after a PASS, and the harness approved every PASS automatically (auto-on-pass). No human approved.",
-        f"The cost is real: B held {t['held'][1]} tasks to A's {t['held'][0]}, and landed {t['clean'][1]} cleanly to A's {t['clean'][0]}. B's zero is enforced by its gate, "
-        f"and {t['widened']} of {t['rep_runs'][1]} B runs declared as expected an answer the oracle says should not change. Both arms read a copy pulled before the agent started, "
+        f"The cost is real: B held {t['held'][1]} tasks to A's {t['held'][0]}, and landed {t['clean'][1]} cleanly to A's {t['clean'][0]}. B's zero is the oracle's count on Neo4j, behind a gate that trusts the agent's expect list: "
+        f"{t['widened']} of {t['rep_runs'][1]} B runs declared as expected an answer the oracle says should not change, and none of those answers changed. Both arms read a copy pulled before the agent started, "
         "so part of A's count comes from stale reads. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix.")))
 
     # 7 — Relate is the engine
@@ -285,7 +285,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
 <div class="s-qs">{qs}</div>
 <div class="s-reuse"><p>Reuse: {F['reused']} Witness files copied, ddmin re-implemented. <code>docs/DISCLOSURE.md</code></p></div>""",
         notes(*[f"README: “{L.code(q)}”" for _, q in QUOTES],
-              f"Dry run and Witness are separate entries by the same author. The {F['reused']} copied plumbing files are listed with their origin commit; the ddmin "
+              f"Dry run and Witness are separate entries by the same author. The {F['reused']} copied files (build and CI configuration, and the licence text) are listed with their origin commit; the ddmin "
               "reduction and the rollback trial loop are techniques first built in Witness, re-implemented here as new code.")))
 
     # 10 — try it

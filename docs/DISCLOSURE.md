@@ -1,7 +1,8 @@
 # Disclosure: reused code, and what was built for Dry run
 
-Dry run and Witness are separate entries by the same author. Shared: a few plumbing files, copied (never imported) from a
-fixed Witness commit, plus two techniques re-implemented from scratch; all are listed below. Different: the product, the
+Dry run and Witness are separate entries by the same author. Shared: seven files (build and CI configuration, and the licence text; the table below), copied
+(never imported) from a fixed Witness commit, plus two techniques re-implemented from scratch; all are listed below. None
+of the copied files decides a verdict, runs a rehearsal or scores a trial. Different: the product, the
 dataset, the judged core, every number, the name and the design. Dry run does not depend on Witness.
 
 No Dry run or Witness code predates the contest (it opened 2026-11-11); Witness's first commit is dated 2026-11-15.
@@ -11,7 +12,7 @@ No Dry run or Witness code predates the contest (it opened 2026-11-11); Witness'
 | File in this repo | Origin (repo@commit:path) | Written (Witness git log) | Licence | What changed |
 |---|---|---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141:.github/actions/setup-relate/action.yml` | 2026-11-24..27 | Apache-2.0 | default Relate version 1.0.1 → 1.4.0 |
-| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141:.github/workflows/ci.yml` | 2026-11-15..27 | Apache-2.0 | kept: structure, pinned action SHAs, the ruff/mypy steps and the gitleaks job (verbatim); dropped: the Python matrix, coverage gate, pip-audit, build, end-to-end, performance and deploy-gate stages; new: the `roundtrip` job (Docker Neo4j) |
+| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141:.github/workflows/ci.yml` | 2026-11-15..27 | Apache-2.0 | kept: structure, pinned action SHAs, the ruff/mypy steps and the gitleaks job (verbatim); dropped: the Python matrix, coverage gate, end-to-end, performance and deploy-gate stages; rewritten for uv: the `dependency-audit` (pip-audit) and `build` jobs; new: the `roundtrip` job (Docker Neo4j) |
 | `.github/dependabot.yml` | `edycutjong/witness@8ad2141:.github/dependabot.yml` | 2026-11-24 | Apache-2.0 | monthly grouped updates kept; ecosystem `uv` → `pip` with version PRs off, one action directory, a different comment on majors |
 | `.github/workflows/codeql.yml` | `edycutjong/witness@8ad2141:.github/workflows/codeql.yml` | 2026-11-24..27 | Apache-2.0 | Python-only job → a matrix over python, javascript-typescript and actions; permissions block; different action SHA and cron |
 | `.gitignore` | `edycutjong/witness@8ad2141:.gitignore` | 2026-11-15..24 | Apache-2.0 | most entries kept; `.tools/`, `/runs/` and `!.env.example` added; `out/` and `/export/` dropped |
@@ -30,7 +31,12 @@ the standard licence text and carries no comment.
   pinned questions, and roll back.
 
 `scripts/install_relate.sh` runs the same install checks as the adapted action (both follow the Relate CI guide); it
-is new code, not copied. `NOTICE` and `.gitleaksignore` follow the same format as Witness's; their content is new.
+is new code, not copied. `NOTICE` and `.gitleaksignore` follow the same format as Witness's; their content is new. The
+GitHub community files (`.github/CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PULL_REQUEST_TEMPLATE.md`,
+`ISSUE_TEMPLATE/*`) and `.github/workflows/release.yml` follow the same templates as Witness's, so headings and
+boilerplate lines match; their project text is Dry run's. `site/.gitignore` is one line (`.vercel`), identical to
+Witness's. No file under `src/`, `tests/`, `trials/`, `bench/`, `scripts/` or `data/` was copied: a line-by-line
+comparison with `witness@8ad2141` finds no shared run longer than an import block.
 Everything else was written for Dry run from 2026-11-28.
 
 ## Third-party material

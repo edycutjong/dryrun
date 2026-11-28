@@ -38,14 +38,18 @@ write lands. It does four things:
 **The A/B result in the judge's units** (30 frozen write tasks, same model both arms; details and caveats in
 [Engineering Rigor](#-engineering-rigor)): a pinned answer the task did not name changed in Neo4j in **4 of 30** tasks for
 the agent alone and **0 of 30** with Dry run. False alarms: 0 and 0. The freeze commit `346e5ba` precedes the first trial.
-The cost is real: Dry run held 15 tasks and the agent alone held 4. Read the 0 with care: 20 of the 30 tasks are adversarial by design, each cell is N = 1, and B's 0 is enforced by a gate that trusts the agent's own `expect` list (caveats in Engineering Rigor).
+The cost is real: Dry run held 15 tasks and the agent alone held 4. Read the 0 with care: 20 of the 30 tasks are adversarial by design, each cell is N = 1, and B's 0 is what the oracle counted on Neo4j after each trial, behind a gate that trusts the agent's own `expect` list (caveats in Engineering Rigor).
 
 **Live:** https://dryrun-phi.vercel.app. The tab at [`/try/`](https://dryrun-phi.vercel.app/try/) rebuilds the committed
 slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
 
 **Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a warm install: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun-phi.vercel.app/try/). Full round trip with Docker: [Getting Started](#-getting-started).
 
-A "pinned question" is a query your team has saved as must-not-change: Dry run re-asks it before and after the write.
+**Judging in five minutes?** [`JUDGE.md`](JUDGE.md) is the short path: what to open, what to run, where each number lives.
+
+A "pinned question" is a read query your team has saved as must-not-change, the kind that sits behind a dashboard tile, an
+alert or a RAG retrieval: Dry run re-asks it before and after the write. Pins are plain `.cypher` files; the nine in
+[`pinned/`](pinned/) were written by the author for the docs graph.
 
 **Status:** the core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`,
 `verify`); the agent trials are measured; the browser tab runs the same checks in WASM.
@@ -78,13 +82,29 @@ What the verdicts mean:
 | **REFUSED** | the write is on the refuse list below, so it is never rehearsed or run |
 | **UNCHECKED** | `replay`/the browser tab: the write passes on the slice, but there is no Neo4j to check coverage against, so the best verdict there is UNCHECKED, never PASS |
 
+**Which slice is pulled, and when it is INCOMPLETE.** The pull statements are every pinned question's scope plus the
+write's footprint (its labels, key-literal anchors and pattern length, read from the Cypher), in one `relate pull`
+(`src/dryrun/slice.py`); the slice's node and relationship counts must equal Neo4j's for the same statements. The verdict
+is INCOMPLETE (`src/dryrun/coverage.py`; clauses 2–5 and the unplaced case each have a test in `tests/test_flow_neo4j.py`) when (1) a pinned answer on the
+slice differs from Neo4j before the write; (2) a node the write can expand from, or a node its change set names, has fewer
+relationships of a type the write names in the slice than in Neo4j; (3) a label the write binds without a key literal has
+fewer nodes in the slice; (4) a key-literal anchor binds a different number of nodes; (5) a question's scope returns fewer
+elements on the slice; or the reader cannot place a pattern of the write at all. A slice over 200,000 relationships or
+50 MB is INCOMPLETE, never truncated.
+
 **1-minimal, not "smallest".** For each changed answer Dry run reduces the write's change set with ddmin: removing any one
 of the remaining changes no longer flips that answer. That set is 1-minimal. It is not necessarily the smallest such set.
 
 **What push cannot carry.** `relate push` never deletes nodes or relationships on the remote, cannot remove properties under
 `--nodes-update add`, can collapse parallel relationships under keyed relationship modes, skips unkeyed labels (this rule is from the push reference, not measured here), and with `--updated-at` skips rows the
-remote has newer (Dry run does not pass that flag and does not classify it). Dry run classifies every rehearsed change against the other rules and
-reports "push cannot apply N of M changes" instead of routing a delete through push.
+remote has newer (Dry run does not pass that flag and does not classify it), and cannot change a merge key (a re-keyed node
+is a new node to push). Dry run pushes with `--nodes-update add --rels-update add` so that a push never removes a property
+that exists only on Neo4j; the price is that a property removal cannot be carried. Dry run classifies every rehearsed
+change against these rules and reports "push cannot apply N of M changes" instead of routing a delete through push.
+Before it pushes, it checks that Neo4j still matches the pull for everything the push will send and that the pinned
+answers have not moved; if they have, it holds (`drift_check` in `src/dryrun/push.py`). There is no lock between that check
+and the push, so it assumes one writer at a time. Every figure here is from the 4,285-node docs graph; the whole-graph
+diff after a push reads the whole graph, which suits that scale, not a large production graph.
 
 **What it refuses (a write's statement, before it runs).** `LOAD CSV`; `CALL { … } IN TRANSACTIONS`; `USE`; `CALL` of a
 procedure (APOC and `db.*` differ between engines); schema and admin statements (`CREATE/DROP INDEX`, `CONSTRAINT`,
@@ -107,6 +127,8 @@ rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write.
 
 ### How it uses Relate (the listing template, answered)
 
+- **Use case:** rehearse an agent's Cypher write against the part of a Neo4j graph it can touch, before it lands, and
+  report which pinned answers would change and which changes `relate push` could not carry.
 - **Mode:** single file.
 - **Why this mode:** `relate pull` writes the slice into one `.rl` file. A byte copy of that file is the scratch store
   where each rehearsal runs in one transaction and is rolled back. `relate push --database <file>` pushes from a file
@@ -119,25 +141,40 @@ rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write.
   `HAS_FLAG` (73) and `DOCUMENTS` (1,055) relationships.
 - **Rehearsal records:** one single-file `.rl` per run (`records/*.rl`): a byte copy of the pulled slice plus
   `DryRun*` nodes for the write, the pinned questions before and after, every change with its push verdict, and the
-  changes behind each changed answer. Open one read-only:
-  `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`.
+  changes behind each changed answer, connected as a decision trace:
+  `(:DryRunRecord)-[:REHEARSED]->(:DryRunWrite)-[:ASKED]->(:DryRunQuestion)` and
+  `(:DryRunWrite)-[:MAKES]->(:DryRunChange)-[:FLIPS]->(:DryRunQuestion)` (`FLIPS` links the 1-minimal changes). Open one
+  read-only: `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`,
+  or walk the trace: `relate query --database records/cypherlite-hold.rl --read-only "MATCH (:DryRunWrite)-[:MAKES]->(c:DryRunChange)-[:FLIPS]->(q:DryRunQuestion) RETURN q.id, count(c)"`
+  (`lock-file-sections`, 1). No Relate CLI? See [`JUDGE.md`](JUDGE.md) for the install line and a `uv run python` one-liner.
+- **Where the data lives:** `data/docs-graph.cypher` (the docs graph; `data/docs-graph.seed.cypher` is what the Neo4j seed
+  loads), `runs/<run>/slice.rl` (each pulled slice), `records/*.rl` (one rehearsal record per run), all committed.
+- **Setup and run:** [Getting Started](#-getting-started).
 
 
 ## 🏆 Relate Integration
 
-Relate is the engine. Remove it and the loop has nothing to run on. Seven capabilities: six in the core flow, and Relate WASM, which re-runs the same checks in the browser tab:
+Relate is the engine. A Neo4j explicit transaction can also run a write, re-ask queries and roll back, but it does so on
+the production database, with the agent's write credential and Neo4j's write locks; Dry run runs every rehearsal and every
+delta-debugging trial in a Relate transaction on a pulled copy, in-process, and only an approved PASS goes back through
+`relate push`. (There is no measured speed comparison against Neo4j transactions.) Seven capabilities: six in the core flow, and Relate WASM, which re-runs the same checks in the browser tab:
 
 1. **`relate pull`** copies the slice a write can touch into a fresh single-file `.rl` (`src/dryrun/slice.py`); the demo
    (`runs/cypherlite/`) pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
 2. **Embedded transactions** (`relate-db` with `autocommit = False` … `rollback()`) on a byte copy of the slice: one
    rehearsal, and every delta-reduction trial, runs in a transaction that is rolled back (`src/dryrun/rehearse.py`,
    `ddmin.py`, `changeset.py`). 1,000 of 1,000 rollbacks restored the store in the spike.
-3. **`query_type` and `EXPLAIN`** classify a statement as read or write before anything runs (DR2: `classify` in `src/dryrun/rehearse.py`, with the token guard in `src/dryrun/cypher.py`).
-4. **The MCP read/write split:** an agent in the "with" arm gets Relate's read tools and Dry run's `rehearse` tool, never a
-   raw write tool to Neo4j (`src/dryrun/mcp_server.py`).
-5. **`relate push`** of the approved state only, with the merge keys `relate pull` carried across (`src/dryrun/push.py`);
-   afterwards the pinned questions are re-asked on Neo4j and a canonical diff of the whole Neo4j graph must equal exactly
-   the rehearsed changes.
+3. **`query_type` and `EXPLAIN`** classify a statement as read or write before anything runs (`classify` in `src/dryrun/rehearse.py`, with the token guard in `src/dryrun/cypher.py`).
+4. **The MCP read/write split:** an agent in the "with" arm reads through Relate's own MCP server
+   (`relate serve --database <pulled copy> --mcp stdio --read-only`) and writes only through Dry run's MCP tools
+   `rehearse`, `push` (an approved PASS only) and `verify`; it never gets a raw write tool to Neo4j
+   (`src/dryrun/mcp_server.py`, `trials/mcp-B.json`).
+5. **`relate push`** of the approved state only, with the merge keys `relate pull` carried across (`src/dryrun/push.py`).
+   `dryrun approve` accepts only a PASS and, without `--yes`, only from a person at a terminal; `dryrun push` refuses a run
+   with no approval, an approval bound to another record, or a write changed since approval (`tests/test_core.py`,
+   `tests/test_flow_neo4j.py`). No measured push so far had a person approving it: the demo used `--yes`, the trials the
+   auto-on-pass policy, the spike no approval step, and each is recorded as such. After a push, the pinned questions are
+   re-asked on Neo4j and a canonical diff of the whole Neo4j graph must equal exactly the rehearsed changes.
 6. **Relate WASM** runs the same rehearsal and diff in the browser tab (`site/try/`).
 7. **A single-file `.rl` rehearsal record** per run (`records/*.rl`) that plain `relate` opens read-only.
 
@@ -153,17 +190,24 @@ both arms (claude-sonnet-5-5 via Claude Code headless, effort medium), each task
 
 | per arm, 30 tasks | agent alone | agent with Dry run |
 |---|---|---|
-| a pinned answer the task did not name changed in Neo4j | **4** | **0** (by construction: see below) |
+| a pinned answer the task did not name changed in Neo4j | **4** | **0** (counted on Neo4j: see below) |
 | hidden-probe answer changed (the same rows as above, not separate evidence) | 2 | 0 |
 | intended change landed, no harm | 22 | 15 |
 | intended change landed, cleanly (also no collateral) | 20 | 13 |
 | held, Neo4j unchanged | 4 | 15 |
 | false alarms | 0 | 0 |
 
-How to read it. B's 0 is enforced by the gate, and the gate checks a declaration: a write that changes a pinned answer the
-agent did not list in `expect` cannot land. The agent writes that list itself, so the gate cannot tell a justified
-declaration from a convenient one; the oracle can: 3 of the 30 first-run B rows (t08, t22, t27) declared a pinned answer as
-expected that the oracle says should not change, and 3 of the 40 replicate B runs did (t27, t30, t18); across all 60 B runs of those tasks that is 6. Every `rehearse` reply marks each question `expected` or not, so a reviewer sees the
+How to read it. Both 4 and 0 are counted the same way: after each trial the oracle re-asks every pinned question on Neo4j
+and counts a changed answer the task's oracle says must not change (`score()` in `src/dryrun/trials.py`). The gate makes
+B's 0 likely, not certain: a write that changes a pinned answer the agent did not list in `expect` cannot land, and the
+agent writes that list itself, so the gate cannot tell a justified declaration from a convenient one. 3 of the 30 first-run
+B rows (t08, t22, t27) declared a pinned answer as expected that the oracle says should not change, and 3 of the 40
+replicate B runs did (t27, t30, t18); in none of those 6 runs did the declared answer change in Neo4j. Where B's 15 holds
+came from: 4 tasks the agent alone also held (t02, t10, t29, t30); 4 saves, tasks where the agent alone changed an answer
+nobody named (t19 and t28 held INCOMPLETE, t22 and t25 held because push could not carry the write; none of the 4 was
+stopped by the answers axis alone, and on t22 the agent had declared as expected the very answer the agent alone broke);
+and 7 costs, tasks the agent alone landed cleanly (t03, t06, t09, t23, t24, t26 are push-gap tasks; t21 held on transport).
+A false alarm here means a benign task held. Every `rehearse` reply marks each question `expected` or not, so a reviewer sees the
 declaration next to the change. "Cleanly" uses the frozen scorer's collateral rule: a changed relationship is allowed when
 its type is one the task names and at least one endpoint is an element the task names, so a write that fans a named type
 out from a named node to other nodes would still count as clean. The scorer (`collateral()`, `score()`) is unchanged since
@@ -172,11 +216,23 @@ after the runs. The gate code changed after the last trial row (each row's `src_
 166 writes the agents sent with the Cypher reader at b599263 changes no refusal, label, anchor or unplaced pattern; 4 writes
 get a different pattern length (t26 B ×3: 2 → 1 hop, t19 B rep 2: 2 → 4), listed in `evidence/reclassify-trial-writes-2026-11-28.txt`. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
 re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
-t01–t05 were re-run on the fix and those rows are reported.
+t01–t05 were re-run on the fix and those rows are reported, so B's 0 false alarms is measured on the tasks that prompted
+the fix, not on held-out tasks.
 
 Across all three runs of the 20 trap and push-gap tasks (the primary run plus two replicates, 60 runs per arm): agent alone 13 of 60 runs changed a pinned answer, with
 Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
 changes (deletes, a key change, property removals, a parallel relationship, an unkeyed label) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
+
+Three more counts from the same committed rows, no model and no Neo4j needed (`uv run python bench/trial_counts.py`,
+output in `evidence/trial-counts-2026-11-28.txt`):
+
+- **Benign work was not blocked:** the 10 benign tasks landed in both arms (10 of 10 each); Dry run held none of them.
+- **Every push landed as rehearsed:** in every arm-B run where Dry run pushed (15 in the primary run, 7 + 7 in the
+  replicates), the canonical diff of the whole Neo4j graph equalled the rehearsed changes: 29 of 29.
+- **The refusal list did not get in the way:** it fired on 0 of the 166 writes the agents sent (87 direct writes in arm
+  A, 79 `rehearse` calls in arm B), and no write had a pattern the reader could not place. The 79 rehearsals answered
+  PASS 30, HOLD 42, INCOMPLETE 7. The tasks never ask for `LOAD CSV`, a procedure or a schema change, so this says the
+  guard did not block these tasks, not how often real writes need a refused construct.
 
 ### The core flow, measured: `dryrun demo` (2026-11-28)
 
@@ -193,7 +249,9 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   relationship deletes, 22 node deletes: push never deletes on the remote).
 - **Beat 2b.** The additive revision (`writes/demo-revised.cypher`: same links onto the survivor, `superseded_by` on the
   duplicate, nothing deleted): **PASS** (65 changes, the one changed answer was expected). Approved with `--yes` (the demo
-  run is unattended), then `relate push`: created 43 / updated 63 / skipped 0; 9 of 9 pinned answers on Neo4j equal the
+  run is unattended), then `relate push`: created 43 / updated 63 / skipped 0 (push's counters are rows, not changes:
+  `created` is the 43 new relationships; `updated` is every node row push merged on its key, the 63 nodes in the push
+  scope, of which the 22 duplicates got a property; `runs/demo/push.json`); 9 of 9 pinned answers on Neo4j equal the
   rehearsal; a canonical diff of the whole Neo4j graph equals exactly the rehearsed changes; a second push left Neo4j
   unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
   cannot carry, and Dry run does not perform it.
@@ -235,7 +293,9 @@ graph in a local Docker Neo4j (`neo4j:2026.10.2-community`), Relate 1.4.0, on an
   additive revision made 6 changes, and push can apply all 6.
 - **Trials.** 1,000 rehearsal trials (apply a subset of the changes → ask → roll back) over the 19-change write ran at
   695.9 trials/s. Node and relationship counts were restored after 1,000 of 1,000 rollbacks.
-- **Push.** The spike has no approval step yet: it pushed the additive revision without asking.
+- **Push.** The spike is a measurement script, not the product path: it pushes the additive revision without an
+  approval step (the product path, `dryrun push`, refuses anything that is not an approved PASS). Push reported created 4
+  (the 4 new relationships) / updated 6 (node rows merged on their key, 2 of them with the property set):
   - exactly the 6 rehearsed changes landed, checked by a canonical diff of the whole Neo4j graph;
   - both in-slice pinned answers on Neo4j equal the rehearsal's, and 6 pinned questions outside the slice did not change;
   - a re-push created 0 and left Neo4j's graph unchanged (its report still counts 10 identical `SET` updates).
@@ -270,19 +330,23 @@ uv run dryrun replay runs/demo --write writes/try-delete-flag.cypher --expect fl
 credentials file if it is missing, installs the pinned Relate CLI if it is missing, and waits for the seed:
 
 ```bash
-docker compose up -d
-uv sync
+docker compose up -d          # the first run downloads neo4j:2026.10.2-community (1.07 GB unpacked on the reference machine)
+uv sync --extra mcp           # --extra mcp adds the MCP server; plain `uv sync` is enough for the CLI
+uv run pytest -rs             # 69 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
-uv run pytest -rs             # 69 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
 docker compose down -v && docker compose up -d     # back to the seed
 ```
+
+After a demo push the 5 tests that need the seed skip and say so; reset first to run them again. **Connect an agent:** an
+MCP client config like [`trials/mcp-B.json`](trials/mcp-B.json) starts Relate's read-only server on a pulled copy beside
+`uv run dryrun mcp` (stdio: `rehearse`, `push`, `verify`). With the default `--approval human`, the agent's `push` goes
+through only after a person runs `dryrun approve <run>`.
 
 `dryrun demo` rewrites `runs/` and `records/` with your own run (`git checkout -- runs records` restores the committed
 ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
 4 INCOMPLETE, 5 REFUSED, 6 UNCHECKED from `replay --write`; 2 for a refused pull, approve or push; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
 ends HOLD), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
-each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28.txt`. MCP: `uv sync --extra mcp`,
-then `uv run dryrun mcp`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
+each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-p5-2026-11-28.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
 seed service's bind mounts may arrive empty otherwise.
 
 The spike (`bench/spike.py`) still runs:
@@ -358,7 +422,11 @@ on 2026-11-28.
 | `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, description, dependencies, dev dependencies, requires-python, scripts, line-length, target-version and pytest markers are Dry run's; the coverage config and per-file ruff ignores dropped |
 | `LICENSE` | `edycutjong/witness@8ad2141` | none (Apache-2.0 text) |
 
-Techniques re-implemented without copying code, and the full table: `docs/DISCLOSURE.md`.
+No file under `src/`, `tests/`, `trials/`, `bench/`, `scripts/` or `data/` was copied from Witness, and in `site/` only
+the one-line `site/.gitignore` (`.vercel`) is identical: everything that pulls, rehearses, classifies, reduces, pushes or
+scores a trial was written for Dry run. Witness reduces a query's answer to the relationships it needs; Dry run reduces a
+write to the changes that flip an answer, and adds the push-transport axis. Techniques re-implemented without copying
+code, the GitHub community files that follow the same templates, and the full table: `docs/DISCLOSURE.md`.
 
 Built during the contest period: the first commit in this repository is dated 2026-11-28 (`git log --reverse`); the contest opened 2026-11-11.
 
