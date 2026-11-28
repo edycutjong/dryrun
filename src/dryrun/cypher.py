@@ -88,9 +88,10 @@ def substitute(text: str, params: dict[str, Any] | None) -> str:
     if not params:
         return text
     masked = mask_strings(text)
+    ticks = [(m.start(), m.end()) for m in re.finditer(r"`(?:[^`]|``)*`", masked)]  # `$name` in an identifier is text
     out, last = [], 0
     for m in re.finditer(r"\$(\w+)", masked):
-        if m.group(1) in params:
+        if m.group(1) in params and not any(a <= m.start() < b for a, b in ticks):
             out.append(text[last:m.start()])
             out.append(literal(params[m.group(1)]))
             last = m.end()

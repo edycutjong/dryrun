@@ -167,7 +167,10 @@ export class Engine {
         }
         case "NodeDelete": case "RelDelete": return [false, "push never deletes on the remote"];
         case "KeyChange": return [false, "merge-key property changed: push MERGEs a second node and the old one stays"];
-        case "PropSet": case "LabelAdd": return keyed(c.eid) ? [true, "SET n += props on the keyed node"] : [false, "node has no merge key: skipped"];
+        case "LabelAdd": if (c.label in this.keys && !this.keys[c.label].every((p) => p in ((s1.nodes.get(c.eid) || {}).props || {})))
+          return [false, "the added label has a merge key the node has no value for: the push aborts mid-batch"];
+          return keyed(c.eid) ? [true, "SET n += props on the keyed node"] : [false, "node has no merge key: skipped"];
+        case "PropSet": return keyed(c.eid) ? [true, "SET n += props on the keyed node"] : [false, "node has no merge key: skipped"];
         case "PropRemove": return [false, "--nodes-update add keeps remote-only properties"];
         case "LabelRemove": return [false, "push generates no REMOVE of a label"];
         case "RelCreate": case "RelPropSet": {

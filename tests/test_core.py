@@ -375,3 +375,16 @@ def test_relationship_key_type_is_never_treated_as_carried(tmp_path: Path):
     R = rehearse.rehearse(tmp_path / "rk.rl", "MATCH (a:Person {id: 'ada'}), (b:Person {id: 'bob'}) "
                           "CREATE (a)-[:KNOWS {id: 'k1'}]->(b)", {}, [], [], tmp_path / "w")
     assert R["push_gap"] == [0] and "relationship-key type" in R["changes"][0]["push_reason"]
+
+
+def test_label_add_of_a_keyed_label_without_its_key_value_is_not_carried(tmp_path: Path):
+    c = relate.connect(database=str(tmp_path / "la.rl"))
+    c.execute("CREATE CONSTRAINT user_email FOR (n:User) REQUIRE n.email IS UNIQUE")
+    c.execute("CREATE CONSTRAINT admin_id FOR (n:Admin) REQUIRE n.id IS UNIQUE")
+    c.execute("CREATE (:User {email: 'x@y'})")
+    c.close()
+    R = rehearse.rehearse(tmp_path / "la.rl", "MATCH (u:User {email: 'x@y'}) SET u:Admin", {}, [], [], tmp_path / "w")
+    assert [ch["kind"] for ch in R["changes"]] == ["LabelAdd"] and R["push_gap"] == [0]
+    assert "merge key the node has no value for" in R["changes"][0]["push_reason"]
+    sub = cypher.substitute("MATCH (p:Page {id: $id}) SET p.`$id` = 1", {"id": "x"})
+    assert sub == "MATCH (p:Page {id: 'x'}) SET p.`$id` = 1"  # `$id` inside an identifier is text, not a parameter

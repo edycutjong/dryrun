@@ -52,6 +52,10 @@ def classify(changes: Sequence[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer
             out.append(Verdict(c, False, "push never deletes on the remote"))
         elif k == "KeyChange":
             out.append(Verdict(c, False, "merge-key property changed: push MERGEs a second node and the old one stays"))
+        elif k == "LabelAdd" and c.label in keyer.keys and not all(
+                p in (s1.nodes[c.eid].props if c.eid in s1.nodes else {}) for p in keyer.keys[c.label]):
+            out.append(Verdict(c, False, "the added label has a merge key the node has no value for: the push aborts "
+                                         "mid-batch"))
         elif k in ("PropSet", "LabelAdd"):
             ok = keyed(c.eid)
             out.append(Verdict(c, ok, "SET n += props on the keyed node" if ok else "node has no merge key: skipped"))

@@ -47,7 +47,7 @@ def scope_counts(conn: Any, db: Any, questions: list[Question], cov: Coverage) -
         for s in q.scopes():
             n += 1
             a, b = relate_distinct(conn, s), neo4j_distinct(db, [s])
-            if a[0] < b[0] or a[1] < b[1]:
+            if a != b:  # fewer: the slice misses elements; more: a negated pattern matches where the slice lacks data
                 cov.miss("scope-count", question=q.id, statement=s, slice=list(a), neo4j=list(b))
                 cov.scope_add.append(s)
     cov.checked["scope_statements"] = n
@@ -63,7 +63,7 @@ def anchors_and_labels(conn: Any, db: Any, fp: cypher.Footprint, cov: Coverage) 
         q = f"MATCH (n:`{lb}`) RETURN count(n) AS c"
         a = int(conn.execute(q).fetchall()[0]["c"])
         b = int(db.query(q).scalar())
-        if a < b:
+        if a != b:
             cov.miss("label-count", label=lb, slice=a, neo4j=b)
             cov.scope_add.append(f"MATCH (n:`{lb}`) RETURN n")
     for an in fp.anchors:
@@ -149,7 +149,7 @@ def degrees(conn: Any, db: Any, fp: cypher.Footprint, changes: list[Change], s0:
             b = {norm(k): int(c) for k, c in db.query(q, {"ks": ks}).values}
             for v in vals:
                 checked += 1
-                if a.get(v, 0) < b.get(v, 0):
+                if a.get(v, 0) != b.get(v, 0):
                     key = dict(zip(kps, (v,) if one else v, strict=True))
                     cov.miss("degree", label=lb, key=key, types=list(ts) if ts else "all", slice=a.get(v, 0),
                              neo4j=b.get(v, 0))
