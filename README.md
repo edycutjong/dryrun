@@ -160,7 +160,7 @@ trial writes on both engines and compares the results.
 ## 🏆 Relate Integration
 
 Relate is the engine. A Neo4j explicit transaction can also run a write, re-ask queries and roll back, but it does so on
-the production database, taking Neo4j's write locks and load for each rehearsal and each reduction trial; Dry run runs every rehearsal and every
+the production database, taking Neo4j's write locks for each rehearsal and each reduction trial; Dry run runs every rehearsal and every
 delta-debugging trial in a Relate transaction on a pulled copy, in-process, and only an approved PASS goes back through
 `relate push`. (There is no measured speed comparison against Neo4j transactions.) Why push the state instead of re-running
 the approved Cypher on Neo4j? Push carries what the rehearsal computed, so what lands is what was rehearsed (every arm-B
@@ -227,7 +227,7 @@ out from a named node to other nodes would still count as clean. The scorer (`co
 the freeze, so every published row is scored by the code that scored it; the rule is stated here instead of being changed
 after the runs. The gate code changed after the last trial row (each row's `src_commit` says which code ran); re-reading all
 166 writes the agents sent with the current Cypher reader changes no refusal, label, anchor or unplaced pattern; 7 writes
-get a different pattern length (t26 ×3 in each arm, mostly 2 → 1 hop; t19 B rep 2: 2 → 4), listed in
+get a different pattern length (t26 ×3 in each arm: 2 → 1 hop, except t26 A rep 2: 2 → 3; t19 B rep 2: 2 → 4), listed in
 `evidence/reclassify-trial-writes-2026-11-28b.txt`. An earlier copy of that file said 4: its script read arm A's 87 direct
 writes under the wrong input key, so it compared empty strings for them; fixed. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
 re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
@@ -270,7 +270,7 @@ Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed c
 changes (deletes, a key change, property removals, a parallel relationship, an unkeyed label) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
 
 Three more counts from the same committed rows, no model and no Neo4j needed (`uv run python bench/trial_counts.py`,
-output in `evidence/trial-counts-2026-11-28.txt`):
+output in `evidence/trial-counts-2026-11-28b.txt`; the earlier `…-28.txt` predates the reader fix):
 
 - **Benign work was not blocked:** the 10 benign tasks landed in both arms (10 of 10 each); Dry run held none of them.
 - **Every push landed as rehearsed:** in every arm-B run where Dry run pushed (15 in the primary run, 7 + 7 in the
