@@ -6,6 +6,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -14,7 +15,8 @@ from typing import Any
 from dryrun import trials as T
 
 EVIDENCE = T.ROOT / "evidence"
-USAGE_GATE = Path.home() / "Hackathon" / "_tools" / "autopilot" / "usage-gate.sh"
+# optional quota check between trial batches: a script that exits 1 to stop the run (unset = no check)
+USAGE_GATE = Path(os.environ["DRYRUN_USAGE_GATE"]) if os.environ.get("DRYRUN_USAGE_GATE") else None
 
 
 def _ids(spec: str) -> list[str]:
@@ -53,7 +55,7 @@ def _rows(path: Path) -> list[dict[str, Any]]:
 
 
 def _gate() -> int:
-    if not USAGE_GATE.exists():
+    if USAGE_GATE is None or not USAGE_GATE.exists():
         return 0
     p = subprocess.run(["bash", str(USAGE_GATE), "97"], capture_output=True, text=True)
     print(f"  [usage gate] {p.stdout.strip()}", flush=True)
