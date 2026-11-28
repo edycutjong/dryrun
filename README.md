@@ -12,6 +12,9 @@ the write lands. It:
 `rehearse`, `push`, `verify`), and the agent trials below are measured. The browser tab (`site/try/`) rebuilds the
 committed slice in Relate WASM.
 
+**Live:** https://dryrun-phi.vercel.app — the tab at [`/try/`](https://dryrun-phi.vercel.app/try/), every number with
+its file and re-run command at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
+
 ## The agent trials, measured (2026-11-28)
 
 30 write tasks on the docs graph, frozen before the first trial ran (`evidence/trials-freeze-2026-11-28.txt`; the freeze
@@ -51,6 +54,22 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
   cannot carry, and Dry run does not perform it.
 - The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone`.
+
+## Relate in the browser tab (`site/try/`)
+
+Relate WASM has no transaction API, so the tab rebuilds the slice from scratch on every click: reset → load the
+committed slice → ask the pinned questions → apply the write as one statement → ask again → diff. Pick a preset (the
+bulk text fix, the dedupe write, its revision), edit the write, or switch single changes off: each remaining change is
+then applied as its own statement addressed by merge key, exported by `scripts/export_try.py` and checked by replay
+before export. It runs in a worker on `@relate/relate-wasm` 1.4.0, self-hosted (`scripts/fetch_wasm.sh` checks the npm
+registry's sha512).
+
+Measured by `node tests/wasm/parity.mjs` on the same files the page loads (`evidence/wasm-parity-2026-11-28.json`,
+Node 22, Apple M1 Max): the tab shows the full CLI slices, not reduced ones (2,637 nodes / 3,065 relationships rebuilt in
+a median 466 ms; 951 / 3,380 in 252 ms), and the rebuilt slice's canonical hash equals `dryrun`'s hash of the pulled
+`slice.rl`. 39 of 39 checks pass: answers before and after, post-state hash, change set, push gap and verdict equal the
+committed records; the merge-key statements reproduce the same post-state; each recorded 1-minimal set changes its
+answer. The tab cannot check coverage (no Neo4j there), so a write that passes on the slice reads UNCHECKED, never PASS.
 
 ## The round-trip spike (2026-11-28)
 
@@ -118,13 +137,15 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 docker compose up -d
 uv sync
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
-uv run pytest -rs             # 45 tests on real Relate and the seeded Neo4j (seed-only ones skip after a demo push)
+uv run pytest -rs             # 52 tests on real Relate, the seeded Neo4j and Relate WASM (seed-only ones skip after a demo push)
 docker compose down -v && docker compose up -d     # back to the seed
 ```
 
 `dryrun demo` rewrites `runs/` and `records/` with your own run (`git checkout -- runs records` restores the committed
 ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
-4 INCOMPLETE, 5 REFUSED), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN`. MCP: `uv sync --extra mcp`,
+4 INCOMPLETE, 5 REFUSED; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
+ends HOLD), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
+each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28.txt`. MCP: `uv sync --extra mcp`,
 then `uv run dryrun mcp`. With colima, clone under your home directory: colima shares only `$HOME` with its VM, and the
 seed service's bind mounts arrive empty otherwise.
 
@@ -150,6 +171,34 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 - `records/cypherlite-hold.rl`, `records/demo-hold.rl`, `records/demo-pass.rl`: the rehearsal records.
 - `evidence/spike-2026-11-28/slice.rl`: the slice `relate pull` produced in the measured run (238 nodes, 1,128 relationships).
 - `data/docs-graph.seed.cypher`: what `docker compose up seed` loads into Neo4j.
+
+## AI use, third-party tools, keys
+
+- **Built with AI.** The code, tests and docs were written by Claude Code (Anthropic's Claude models) working from the
+  author's specification, in sessions the author directed and reviewed; outside models reviewed the design. Every
+  number in this repo comes from a run, with its raw output committed in `evidence/`.
+- **AI inside the product:** none in the rehearsal itself. `dryrun pull/rehearse/push/verify/replay`, the MCP server and
+  the browser tab run without any model or key. The agent trials (`dryrun trials run`) drive an agent: Claude Code
+  headless with `claude-sonnet-5-5` (provider Anthropic), signed in through the Claude Code CLI's own login; no API key is
+  read from this repo, and `.env.example` holds only the local Neo4j settings.
+- **Third-party:** Relate (`relate-db`, the Relate CLI and `@relate/relate-wasm`, 1.4.0, Apache-2.0); Neo4j Community
+  (`neo4j:2026.10.2-community`, a separate container); the Relate documentation graph as data; fonts Saira Extra
+  Condensed, Commissioner, Commit Mono (OFL-1.1). Full list: `NOTICE` and `docs/DISCLOSURE.md`.
+
+## Reused from Witness
+
+Dry run and Witness are separate entries by the same author. These files were copied from a fixed Witness commit
+(written 2026-11-15..27, Apache-2.0) and changed as shown; everything else was written for Dry run from its first commit
+on 2026-11-28.
+
+| File | Origin | What changed |
+|---|---|---|
+| `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141` | Relate version 1.0.1 → 1.4.0 |
+| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure and lint jobs; new Docker Neo4j round-trip job |
+| `.gitignore`, `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, dependencies, scripts are Dry run's |
+| `LICENSE` | `edycutjong/witness@8ad2141` | none (Apache-2.0 text) |
+
+Techniques re-implemented without copying code, and the full table: `docs/DISCLOSURE.md`.
 
 ## Licence and reuse
 

@@ -35,5 +35,7 @@ Everything else was written for Dry run from 2026-11-28.
 
 - `data/docs-graph.cypher`: the Relate documentation graph, published by the Relate project (`data/SOURCE.md`).
 - Relate (`relate-db` 1.4.0 and the Relate CLI 1.4.0): Apache-2.0.
+- `@relate/relate-wasm` 1.4.0 in `site/wasm/`, unmodified from the npm registry: Apache-2.0.
+- Fonts in `site/assets/fonts/` (Saira Extra Condensed, Commissioner, Commit Mono, from `@fontsource` 5.3.0): OFL-1.1.
 - Neo4j Community Edition, Docker image `neo4j:2026.10.2-community`: GPL-3.0. It runs as a separate container; it is
   not redistributed in this repo.
