@@ -45,3 +45,15 @@ def test_frozen_task_set_shape():
         if o["kind"] in ("silent-flip", "past-slice"):
             assert o["hidden_probes"], t["id"]
         assert json.dumps(o)
+
+
+def test_label_counter_expects_labels_of_created_nodes():
+    from dryrun.changeset import Change
+    from dryrun.rehearse import expected_counter
+
+    ch = [Change("NodeCreate", "e1", "A{}", labels=("A", "B")), Change("LabelAdd", "e2", "T{}", label="X"),
+          Change("NodeDelete", "e3", "P{}", labels=("Page",))]
+    kc = {"NodeCreate": 1, "LabelAdd": 1, "NodeDelete": 1}
+    assert expected_counter("LabelAdd", ch, kc) == 3  # measured: CREATE (:A:B) counts 2 labels_added
+    assert expected_counter("LabelRemove", ch, kc) == 0  # a delete counts no labels_removed
+    assert expected_counter("NodeCreate", ch, kc) == 1

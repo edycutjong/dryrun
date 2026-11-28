@@ -100,6 +100,13 @@ def write(jl: Path, out: Path, freeze: Path) -> Path:
         L.append(f"- {r['task']} arm {r['arm']}: {_cell(r)}; done line: {json.dumps((r.get('done_line') or '')[:220])}")
     if not bad:
         L.append("- none")
+    sup = [r for r in all_rows if r not in rows]
+    if sup:
+        L += ["", "## Superseded rows (kept in the jsonl, not in the tables)", "",
+              "A row is superseded when the same cell ran again: an infra-error re-run, or the gate-change policy (a fix "
+              "under src/ re-runs the arm-B rows already run). Each is listed with its commit and outcome.", ""]
+        for r in sup:
+            L.append(f"- {r['task']} arm {r['arm']} at src {r.get('src_commit', '')[:7]}: {_cell(r)}")
     L += ["", "## Per row", "", "| task | arm | turns | seconds | reset s | tool calls | outcome |",
           "|---|---|---|---|---|---|---|"]
     for r in rows:

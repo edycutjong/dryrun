@@ -168,6 +168,14 @@ def _groups(changes: list[Change]) -> list[list[int]]:
     return [g[k] for k in sorted(g)]
 
 
+def expected_counter(kind: str, changes: list[Change], kc: dict[str, int]) -> int:
+    """What Relate's mutation counter should read for a change kind. Measured on relate 1.4.0: `labels_added` also counts
+    every label of a created node (`CREATE (:A:B)` -> 2); deleting a node does not count `labels_removed`."""
+    if kind == "LabelAdd":
+        return kc.get(kind, 0) + sum(len(c.labels) for c in changes if c.kind == "NodeCreate")
+    return kc.get(kind, 0)
+
+
 def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: list[pinned.Question],
              expect: list[str], work: Path, trial_cap: int = 2000, trial_timeout: float = 5.0,
              reduce: bool = True) -> dict[str, Any]:
@@ -232,7 +240,7 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
         R["post_canon_sha256"] = canon_hash(s1, keyer)
         changes = diff(s0, s1, keyer)
         kc = kind_counts(changes)
-        cc = {kind: {"change_set": kc.get(kind, 0), "counter": stats.get(ctr, 0)}
+        cc = {kind: {"change_set": expected_counter(kind, changes, kc), "counter": stats.get(ctr, 0)}
               for kind, ctr in COUNTER_OF.items() if kc.get(kind, 0) or stats.get(ctr, 0)}
         R["counter_check"] = cc
         R["counter_check_ok"] = all(v["change_set"] == v["counter"] for v in cc.values())
