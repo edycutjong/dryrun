@@ -175,6 +175,8 @@ def test_mcp_verify_returns_the_mismatch_rows(seeded, tmp_path: Path):
 
     runs = tmp_path / "runs"
     shutil.copytree(ROOT / "runs" / "demo", runs / "demo", ignore=shutil.ignore_patterns("slice.rl"))
+    # runs/*/record.rl is gitignored; the committed copy of this run's record is records/demo-pass.rl
+    shutil.copy(ROOT / "records" / "demo-pass.rl", runs / "demo" / "record.rl")
     out = Service(DEFAULT_ENV, ROOT / "pinned", runs).verify("demo")
     assert out["parity_ok"] is False
     assert [r["question"] for r in out["mismatch_rows"]] == ["flags-of-push"]
