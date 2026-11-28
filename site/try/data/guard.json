@@ -5,7 +5,7 @@
   "im"
  ],
  [
-  "\\bIN\\s+(CONCURRENT\\s+)?TRANSACTIONS\\b",
+  "\\bIN\\s+(?:\\$?\\w+\\s+)?(?:CONCURRENT\\s+)?TRANSACTIONS\\b",
   "CALL { \u2026 } IN TRANSACTIONS (not allowed in an explicit transaction)",
   "im"
  ],
@@ -15,12 +15,12 @@
   "im"
  ],
  [
-  "\\bCALL\\s+[A-Za-z_][\\w.]*\\s*\\(",
+  "\\bCALL\\s+(?:`[^`]*`|[A-Za-z_]\\w*)(?:\\s*\\.\\s*(?:`[^`]*`|[A-Za-z_]\\w*))*\\s*\\(",
   "CALL <procedure> in a write (APOC and db.* procedures differ between engines)",
   "im"
  ],
  [
-  "\\bCALL\\s+[A-Za-z_]\\w*\\.[\\w.]+",
+  "\\bCALL\\s+(?:`[^`]*`|[A-Za-z_]\\w*)\\s*\\.",
   "CALL <procedure> in a write (APOC and db.* procedures differ between engines)",
   "im"
  ],
@@ -30,12 +30,12 @@
   "im"
  ],
  [
-  "\\bSHOW\\b",
+  "\\A\\s*SHOW\\b",
   "SHOW (admin)",
   "im"
  ],
  [
-  "\\b(GRANT|REVOKE|DENY|ALTER|START\\s+DATABASE|STOP\\s+DATABASE)\\b",
+  "\\A\\s*(GRANT|REVOKE|DENY|ALTER|START\\s+DATABASE|STOP\\s+DATABASE)\\b",
   "admin statement",
   "im"
  ],

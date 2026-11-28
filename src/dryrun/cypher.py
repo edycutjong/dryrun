@@ -13,14 +13,17 @@ from dataclasses import dataclass, field
 from typing import Any
 
 _STR = re.compile(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"")
+# A string literal or a backtick-quoted identifier: scanners skip both, so a `'` or `//` inside `a name` is not a string
+# or a comment. Identifiers stay verbatim (labels and procedure names are read from them); only strings are blanked.
+_TOK = re.compile(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`(?:[^`]|``)*`")
 
 
 def strip_comments(text: str) -> str:
     out, i, n = [], 0, len(text)
     while i < n:
         ch = text[i]
-        if ch in "'\"":
-            m = _STR.match(text, i)
+        if ch in "'\"`":
+            m = _TOK.match(text, i)
             j = m.end() if m else n
             out.append(text[i:j])
             i = j
@@ -39,7 +42,7 @@ def strip_comments(text: str) -> str:
 def mask_strings(text: str) -> str:
     """Every string literal blanked to quotes + spaces of the same length, so scans never look inside a string and
     positions still line up with the original text."""
-    return _STR.sub(lambda m: "'" + " " * (len(m.group(0)) - 2) + "'", text)
+    return _TOK.sub(lambda m: m.group(0) if m.group(0)[0] == "`" else "'" + " " * (len(m.group(0)) - 2) + "'", text)
 
 
 def split_statements(text: str) -> list[str]:
@@ -48,8 +51,8 @@ def split_statements(text: str) -> list[str]:
     parts, cur, i, n = [], [], 0, len(text)
     while i < n:
         ch = text[i]
-        if ch in "'\"":
-            m = _STR.match(text, i)
+        if ch in "'\"`":
+            m = _TOK.match(text, i)
             j = m.end() if m else n
             cur.append(text[i:j])
             i = j
@@ -99,14 +102,18 @@ def substitute(text: str, params: dict[str, Any] | None) -> str:
 
 _REFUSE_CLAUSES = [
     (r"\bLOAD\s+CSV\b", "LOAD CSV (needs a server-side CSV directory; cannot be rehearsed faithfully)"),
-    (r"\bIN\s+(CONCURRENT\s+)?TRANSACTIONS\b", "CALL { … } IN TRANSACTIONS (not allowed in an explicit transaction)"),
+    (r"\bIN\s+(?:\$?\w+\s+)?(?:CONCURRENT\s+)?TRANSACTIONS\b",
+     "CALL { … } IN TRANSACTIONS (not allowed in an explicit transaction)"),
     (r"^\s*USE\b|\bUSE\s+\w", "USE (the write must target the store being rehearsed)"),
-    (r"\bCALL\s+[A-Za-z_][\w.]*\s*\(", "CALL <procedure> in a write (APOC and db.* procedures differ between engines)"),
-    (r"\bCALL\s+[A-Za-z_]\w*\.[\w.]+", "CALL <procedure> in a write (APOC and db.* procedures differ between engines)"),
+    (r"\bCALL\s+(?:`[^`]*`|[A-Za-z_]\w*)(?:\s*\.\s*(?:`[^`]*`|[A-Za-z_]\w*))*\s*\(",
+     "CALL <procedure> in a write (APOC and db.* procedures differ between engines)"),
+    (r"\bCALL\s+(?:`[^`]*`|[A-Za-z_]\w*)\s*\.", "CALL <procedure> in a write (APOC and db.* procedures differ between engines)"),
     (r"\b(CREATE|DROP)\s+(OR\s+REPLACE\s+)?(INDEX|CONSTRAINT|RANGE\s+INDEX|TEXT\s+INDEX|POINT\s+INDEX|FULLTEXT\s+INDEX|"
      r"VECTOR\s+INDEX|LOOKUP\s+INDEX|DATABASE|ALIAS|USER|ROLE|GRAPH\s+TYPE)\b", "schema or admin statement"),
-    (r"\bSHOW\b", "SHOW (admin)"),
-    (r"\b(GRANT|REVOKE|DENY|ALTER|START\s+DATABASE|STOP\s+DATABASE)\b", "admin statement"),
+    # anchored to the statement start (a property named `show` or `alter` is not an admin command); EXPLAIN's
+    # query_type 's' is the backstop for anything this misses
+    (r"\A\s*SHOW\b", "SHOW (admin)"),
+    (r"\A\s*(GRANT|REVOKE|DENY|ALTER|START\s+DATABASE|STOP\s+DATABASE)\b", "admin statement"),
 ]
 _REFUSE_FUNCS = [
     (r"\brand\s*\(", "rand() is non-deterministic"),
@@ -137,6 +144,7 @@ def looks_like_write(statement: str) -> bool:
 # ---- the write's footprint (architecture §3, part 2) ----------------------------------------------------------------
 
 _NODE = re.compile(r"\(\s*(?P<var>[A-Za-z_]\w*)?\s*(?P<labels>:[^{}()]*?)?\s*(?P<props>\{[^{}]*\})?\s*\)")
+_NODE_START = re.compile(r"\(\s*(?:[A-Za-z_]\w*|`[^`]*`)?\s*:")
 _REL = re.compile(r"^\s*<?-\s*(?:\[(?P<body>[^\]]*)\])?\s*->?\s*$")
 _KEYVAL = re.compile(r"`?(\w+)`?\s*:\s*('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|-?\d+(?:\.\d+)?|true|false)")
 
@@ -172,7 +180,10 @@ class Footprint:
 
 def _unquote(s: str) -> Any:
     if s[0] in "'\"":
-        return json.loads('"' + s[1:-1].replace('"', '\\"').replace("\\'", "'") + '"')
+        try:
+            return json.loads('"' + s[1:-1].replace('"', '\\"').replace("\\'", "'") + '"')
+        except ValueError:  # a raw newline or an escape JSON does not know: the literal text, never a crash
+            return s[1:-1]
     if s in ("true", "false"):
         return s == "true"
     return float(s) if "." in s else int(s)
@@ -239,14 +250,21 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
     masked = mask_strings(text)
     fp.deletes = bool(re.search(r"\bDELETE\b", masked, re.I))
     nodes = [m for m in _NODE.finditer(masked) if not _is_call(masked, m.start())]
+    # A `(var:` or `(:` the node regex could not read (an inline `WHERE f(x)`, a dynamic label `$(...)`) is a pattern
+    # the slice is not chosen for: report it, so coverage says INCOMPLETE instead of rehearsing on a slice without it.
+    spans = [(m.start(), m.end()) for m in nodes]
+    for um in _NODE_START.finditer(masked):
+        at = um.start()
+        if not _is_call(masked, at) and not any(a <= at < b for a, b in spans):
+            fp.unplaced.append(f"a node pattern Dry run cannot read: {' '.join(masked[at:at + 60].split())!r}")
     var_labels: dict[str, set[str]] = {}
     node_labels: list[list[str]] = []
     anchors: dict[tuple[str, str], Anchor] = {}
     for nm in nodes:
-        raw = nm.group("labels") or ""
-        if re.search(r"[!%]", raw):
+        raw = re.split(r"\bWHERE\b", nm.group("labels") or "", maxsplit=1, flags=re.I)[0]  # inline `(n:L WHERE …)`
+        if re.search(r"[!%]", re.sub(r"`(?:[^`]|``)*`", "", raw)):
             fp.unplaced.append(f"label expression {raw.strip()!r} cannot be placed")
-        labels = re.findall(r"[A-Za-z_]\w*", raw)
+        labels = [q.replace("``", "`") if q else w for q, w in re.findall(r"`((?:[^`]|``)*)`|([A-Za-z_]\w*)", raw)]
         node_labels.append(labels)
         if nm.group("var"):
             var_labels.setdefault(nm.group("var"), set()).update(labels)

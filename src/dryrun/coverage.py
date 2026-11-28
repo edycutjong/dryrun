@@ -80,11 +80,12 @@ def anchors_and_labels(conn: Any, db: Any, fp: cypher.Footprint, cov: Coverage) 
     cov.checked["keyed_anchors"] = sum(1 for a in fp.anchors if a.key is not None)
 
 
-def _key(rec_labels: tuple[str, ...], props: dict[str, Any], keyer: Keyer) -> tuple[str, str, Any] | None:
+def _key(rec_labels: tuple[str, ...], props: dict[str, Any], keyer: Keyer) -> tuple[str, tuple[str, ...], Any] | None:
+    """(label, key properties, key value) — a single-property key's value, or a tuple for a composite key."""
     for lb in rec_labels:
         ks = keyer.keys.get(lb)
-        if ks and len(ks) == 1 and ks[0] in props:
-            return lb, ks[0], props[ks[0]]
+        if ks and all(k in props for k in ks):
+            return lb, tuple(ks), props[ks[0]] if len(ks) == 1 else tuple(props[k] for k in ks)
     return None
 
 
@@ -92,19 +93,20 @@ def degrees(conn: Any, db: Any, fp: cypher.Footprint, changes: list[Change], s0:
             cov: Coverage) -> None:
     """Clause (2): relationship counts per checked node and type set, slice vs Neo4j."""
     typed = None if fp.untyped else sorted(fp.types)
-    # (label, keyprop) -> {key value: types or None(all)}
-    want: dict[tuple[str, str], dict[Any, list[str] | None]] = {}
+    # (label, key properties) -> {key value: types or None(all)}
+    want: dict[tuple[str, tuple[str, ...]], dict[Any, list[str] | None]] = {}
 
     def add(eid: str, all_types: bool) -> None:
         rec = s0.nodes.get(eid)
         if rec is None:
             return  # created by the write: not in Neo4j
         k = _key(rec.labels, rec.props, keyer)
-        if k is None:
-            cov.checked["unkeyed_skipped"] = cov.checked.get("unkeyed_skipped", 0) + 1
-            return
         if not all_types and typed is not None and not typed:
             return  # the write names no relationship type: nothing to compare for this node
+        if k is None:  # no merge key: the same node cannot be addressed on Neo4j, so its degree cannot be compared
+            cov.miss("unkeyed-node", labels=list(rec.labels),
+                     hint="add a uniqueness constraint for this label (relate push merges on it too)")
+            return
         slot = want.setdefault((k[0], k[1]), {})
         if all_types or typed is None:
             slot[k[2]] = None
@@ -131,20 +133,26 @@ def degrees(conn: Any, db: Any, fp: cypher.Footprint, changes: list[Change], s0:
         else:
             add(c.eid, heavy)
     checked = 0
-    for (lb, kp), slot in sorted(want.items()):
+    for (lb, kps), slot in sorted(want.items()):
         groups: dict[tuple[str, ...] | None, list[Any]] = {}
         for v, ts in slot.items():
             groups.setdefault(tuple(ts) if ts is not None else None, []).append(v)
+        one = len(kps) == 1
+        where = f"n.`{kps[0]}` = k" if one else " AND ".join(f"n.`{p}` = k[{i}]" for i, p in enumerate(kps))
         for ts, vals in groups.items():
             pat = "-[r]-" if ts is None else "-[r:" + "|".join(f"`{t}`" for t in ts) + "]-"
-            q = (f"UNWIND $ks AS k MATCH (n:`{lb}`) WHERE n.`{kp}` = k OPTIONAL MATCH (n){pat}() "
+            q = (f"UNWIND $ks AS k MATCH (n:`{lb}`) WHERE {where} OPTIONAL MATCH (n){pat}() "
                  f"RETURN k AS k, count(r) AS c")
-            a = {row["k"]: int(row["c"]) for row in conn.execute(q, {"ks": vals}).fetchall()}
-            b = {k: int(c) for k, c in db.query(q, {"ks": vals}).values}
+            ks = vals if one else [list(v) for v in vals]
+            norm = (lambda x: x) if one else (lambda x: tuple(x))
+            a = {norm(row["k"]): int(row["c"]) for row in conn.execute(q, {"ks": ks}).fetchall()}
+            b = {norm(k): int(c) for k, c in db.query(q, {"ks": ks}).values}
             for v in vals:
                 checked += 1
                 if a.get(v, 0) < b.get(v, 0):
-                    cov.miss("degree", label=lb, key={kp: v}, types=list(ts) if ts else "all", slice=a.get(v, 0),
+                    key = dict(zip(kps, (v,) if one else v, strict=True))
+                    cov.miss("degree", label=lb, key=key, types=list(ts) if ts else "all", slice=a.get(v, 0),
                              neo4j=b.get(v, 0))
-                    cov.scope_add.append(f"MATCH p = (n:`{lb}` {{`{kp}`: {cypher.literal(v)}}}){pat}() RETURN p")
+                    props = ", ".join(f"`{p}`: {cypher.literal(x)}" for p, x in key.items())
+                    cov.scope_add.append(f"MATCH p = (n:`{lb}` {{{props}}}){pat}() RETURN p")
     cov.checked["degree_nodes"] = checked

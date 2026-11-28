@@ -179,3 +179,16 @@ def test_mcp_verify_returns_the_mismatch_rows(seeded, tmp_path: Path):
     assert out["parity_ok"] is False
     assert [r["question"] for r in out["mismatch_rows"]] == ["flags-of-push"]
     assert out["mismatch"]["repro"].endswith("parity-mismatch.rl")
+
+
+def test_incomplete_node_pattern_with_inline_where_call(neo4j, tmp_path: Path):
+    """Before the fix this write rehearsed on a slice chosen for `Term` alone and could PASS: the `Page` pattern with
+    an inline `WHERE toLower(...)` never reached the footprint. Now it is INCOMPLETE, naming the pattern."""
+    _relate_cli_or_skip()
+    run = tmp_path / "run"
+    write = "MATCH (t:Term {id: 'store'}) MATCH (p:Page WHERE toLower(p.id) STARTS WITH 'docs') SET p.seen = true"
+    pipeline.prepare(run, write, {"expect": []}, ROOT / "pinned")
+    pipeline.do_pull(run, neo4j, DEFAULT_ENV)
+    out = pipeline.do_rehearse(run, neo4j)
+    assert out["verdict"]["verdict"] == "INCOMPLETE"
+    assert "unplaced-pattern" in {m["clause"] for m in out["coverage"]["misses"]}
