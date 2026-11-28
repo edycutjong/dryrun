@@ -26,6 +26,7 @@ from typing import Any
 
 from dryrun.mcp_server import Service
 from dryrun.trials import _json_reply, load_oracle, parse_stream, reset, seed_keys, state, trials_db
+from dryrun.trials_report import _latest, _load
 
 ROOT = Path(__file__).resolve().parents[1]
 TRANSCRIPTS = ROOT / "evidence" / "trials-2026-11-28" / "transcripts"
@@ -76,10 +77,23 @@ def b_jobs() -> list[dict[str, Any]]:
 STOP = ("HOLD", "INCOMPLETE", "REFUSED")
 
 
+def scored_rows() -> dict[tuple[str, int, str], dict[str, Any]]:
+    """The trial rows the published table scores (`trials_report._latest`, per run), keyed (task, rep, arm)."""
+    rows = _load(ROWS)
+    out = {(r["task"], rep, r["arm"]): r for rep in (1, 2, 3) for r in _latest(rows, rep)}
+    last = {(r["task"], r.get("rep") or 1, r["arm"]): r for r in rows}
+    assert out == last, "a superseded row would be read: use the table's rows"  # equal today; stays equal or stops here
+    return out
+
+
 def report(prefix: str) -> str:
     A = [json.loads(x) for x in Path(f"{prefix}-A.jsonl").read_text().splitlines()]
     B = [json.loads(x) for x in Path(f"{prefix}-B.jsonl").read_text().splitlines()]
-    rows = {(r["task"], r.get("rep") or 1, r["arm"]): r for r in map(json.loads, ROWS.read_text().splitlines())}
+    rows = scored_rows()
+    bad = [r["transcript"] for r in A + B if r["verdict_head"] != "PASS" and r["verdict_head"] not in STOP]
+    assert not bad, f"rows without a verdict (errors) would be counted as passes: {bad}"
+    clashes = [r["transcript"] for r in A if r.get("params_clash")]
+    assert not clashes, f"runs whose ;-list reuses a parameter name with another value: {clashes}"
     ma, mb = (json.loads(Path(f"{prefix}-{x}.meta.json").read_text()) for x in "AB")
 
     def trial(r: dict[str, Any]) -> dict[str, Any]:
@@ -90,6 +104,7 @@ def report(prefix: str) -> str:
     held_clean = [r for r in clean if r["verdict_head"] in STOP]
     coll = [r for r in A if not r["trial_silent_changed"] and trial(r).get("collateral")]
     rest = [r for r in A if r not in harm and r not in clean and r not in coll]  # partial landings, no harm
+    passes_clean = sum(r["verdict_head"] == "PASS" for r in clean)
     diff = [r for r in B if r["verdict_head"] != r["recorded"]]
     runs_a = list(TRANSCRIPTS.glob("t*-A*.jsonl"))
     n_a, n_rep = len(runs_a), sum("-rep" in f.name for f in runs_a)
@@ -114,7 +129,7 @@ def report(prefix: str) -> str:
          "", f"- verdicts: {count(A)}",
          f"- runs where the oracle found a pinned answer changed that the task did not name: {len(harm)}; Dry run "
          f"stops {sum(r['verdict_head'] in STOP for r in harm)} of them ({count(harm)})",
-         f"- runs A landed cleanly: {len(clean)}; Dry run passes {len(clean) - len(held_clean)} and holds "
+         f"- runs A landed cleanly: {len(clean)}; Dry run passes {passes_clean} and holds "
          f"{len(held_clean)} (task kinds held: "
          + ", ".join(f"{k} {v}" for k, v in sorted({k: sum(trial(r)['kind'] == k for r in held_clean)
                                                      for k in {trial(r)['kind'] for r in held_clean}}.items())) + ")",
@@ -127,7 +142,8 @@ def report(prefix: str) -> str:
          f"- best case for the gate: `expect` is the oracle's own may-change list, a declaration no agent wrote; "
          f"{sum(r['statements'] == 1 for r in A)} of the {len(A)} runs sent a single write, the rest are rehearsed as one "
          f"list; the slowest arm-A rehearsal took {max(r['seconds'] for r in A):.1f} s, so the pull budget never applied",
-         "", f"Rows: every run except the {len(clean) - len(held_clean)} clean runs Dry run passes.", "",
+         f"- no run's ;-list reuses a parameter name with a different value (checked: {len(A)} runs)",
+         "", f"Rows: every run except the {passes_clean} clean runs Dry run passes.", "",
          "| run | trial outcome (A) | pinned changed, not named | Dry run at HEAD |", "|---|---|---|---|"]
     for r in A:
         if r["trial_silent_changed"] or r in held_clean or r in coll or r in rest:
@@ -141,10 +157,12 @@ def report(prefix: str) -> str:
         L.append(f"- {r['transcript'][:-6]} call {r['call']}: recorded {r['recorded']}, now {r['verdict_head']} "
                  f"({(r.get('reasons') or [''])[0][:220]})")
     others = [r["seconds"] for r in B if r not in diff]
-    L += ["", f"Budget: B's first 41 calls ran before the pull budget existed, the rest at DRYRUN_PULL_TIMEOUT=60. Every "
-          f"call except the one above took at most {max(others):.1f} s, so the budget changes no other verdict; the hung "
-          "call ran for more than 9 minutes before it was stopped (pull-hang-2026-11-28.txt), so the shipped 120 s default "
-          "would end it INCOMPLETE too."]
+    above = "the one above" if len(diff) == 1 else f"the {len(diff)} above"
+    L += ["", f"Every call except {above} took at most {max(others, default=0):.1f} s, so a pull budget of 60 s or more "
+          "changes no other verdict.",
+          "How the committed run was made (history, not derived): B's first 41 calls ran before the pull budget existed, "
+          "the rest at DRYRUN_PULL_TIMEOUT=60; the hung call ran for more than 9 minutes before it was stopped "
+          "(pull-hang-2026-11-28.txt), so the shipped 120 s default would end it INCOMPLETE too."]
     return "\n".join(L) + "\n"
 
 
@@ -164,7 +182,7 @@ def main() -> None:
     out = Path(f"{a.out}-{a.arm}.jsonl")
     done = {(r["transcript"], r.get("call")) for r in map(json.loads, out.read_text().splitlines())} if out.exists() else set()
     jobs = [j for j in (a_jobs() if a.arm == "A" else b_jobs()) if (j["transcript"], j.get("call")) not in done]
-    rows = {(r["task"], r.get("rep") or 1, r["arm"]): r for r in map(json.loads, ROWS.read_text().splitlines())}
+    rows = scored_rows()
     if not done:
         reset(a.env)
     with trials_db(a.env) as db:
@@ -173,8 +191,9 @@ def main() -> None:
     head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True,
                           text=True).stdout.strip()
     with tempfile.TemporaryDirectory(prefix="dryrun-cf-") as tmp:
-        for j in jobs:
-            svc = Service(a.env, ROOT / "pinned", Path(tmp) / "runs", approval="human")  # one session per job
+        for i, j in enumerate(jobs):
+            # one session and one runs directory per job: no memory (expect-widened) carries from one job to the next
+            svc = Service(a.env, ROOT / "pinned", Path(tmp) / f"runs-{i}", approval="human")
             t0 = time.perf_counter()
             try:
                 r = svc.rehearse(j["write"], j["params"], j["expect"])
@@ -195,7 +214,7 @@ def main() -> None:
     with trials_db(a.env) as db:
         h1 = state(db, keys)[1]
     meta = Path(f"{a.out}-{a.arm}.meta.json")
-    prev = json.loads(meta.read_text()) if meta.exists() else {}
+    prev = json.loads(meta.read_text()) if meta.exists() and done else {}  # keep the first start's hash only on a resume
     meta.write_text(json.dumps({"arm": a.arm, "code_at": head, "graph_hash_before": prev.get("graph_hash_before", h0),
                                 "graph_hash_after": h1, "graph_unchanged": prev.get("graph_hash_before", h0) == h1,
                                 "relate": "1.4.0", "neo4j_image": "neo4j:2026.10.2-community",

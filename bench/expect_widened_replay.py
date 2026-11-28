@@ -18,6 +18,7 @@ from typing import Any
 
 from dryrun.mcp_server import expect_widened, note_unasked
 from dryrun.trials import _json_reply, parse_stream
+from dryrun.trials_report import _latest, _load
 
 ROOT = Path(__file__).resolve().parents[1]
 TRANSCRIPTS = ROOT / "evidence" / "trials-2026-11-28" / "transcripts"
@@ -74,8 +75,9 @@ def main() -> None:
     ap.add_argument("--out", default=f"evidence/expect-widened-replay-{dt.date.today().isoformat()}")
     a = ap.parse_args()
     runs = [replay(p) for p in sorted(TRANSCRIPTS.glob("t*-B*.jsonl"))]
-    oracle = {(r["task"], r.get("rep") or 1): r.get("expect_widened") or []
-              for r in map(json.loads, ROWS.read_text(encoding="utf-8").splitlines()) if r["arm"] == "B"}
+    rows = _load(ROWS)  # the rows the published table scores (_latest per run); equal to last-wins today, asserted
+    oracle = {(r["task"], rep): r.get("expect_widened") or [] for rep in (1, 2, 3) for r in _latest(rows, rep) if r["arm"] == "B"}
+    assert oracle == {(r["task"], r.get("rep") or 1): r.get("expect_widened") or [] for r in rows if r["arm"] == "B"}
     for r in runs:  # the trial scorer's own reading: expect named an answer the oracle says must not change
         r["oracle_expect_widened"] = oracle.get((r["task"], r["rep"]), [])
     head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()

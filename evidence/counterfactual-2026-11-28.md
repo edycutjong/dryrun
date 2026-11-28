@@ -12,6 +12,7 @@ Arm A sent at least one successful write in 60 of 70 runs (30 primary + 40 repli
 - runs with collateral rows but no pinned answer changed: 7; Dry run passes 5 of them: collateral outside every pinned question is not something the gate sees
 - the other 2 runs (A's outcome: partial, no pinned answer changed, no collateral): HOLD 2
 - best case for the gate: `expect` is the oracle's own may-change list, a declaration no agent wrote; 50 of the 60 runs sent a single write, the rest are rehearsed as one list; the slowest arm-A rehearsal took 6.1 s, so the pull budget never applied
+- no run's ;-list reuses a parameter name with a different value (checked: 60 runs)
 
 Rows: every run except the 19 clean runs Dry run passes.
 
@@ -65,4 +66,5 @@ Every arm-B rehearse call (79) re-rehearsed with the same write, params and expe
 
 - t19-B-rep2 call 2: recorded HOLD, now INCOMPLETE (relate pull did not finish within 60 s: the write's slice scope is too wide to pull for a rehearsal, so nothing was rehearsed and nothing was written. Neo4j queries stopped: 1. Narrow the write (anchor it on keys) or rai)
 
-Budget: B's first 41 calls ran before the pull budget existed, the rest at DRYRUN_PULL_TIMEOUT=60. Every call except the one above took at most 7.4 s, so the budget changes no other verdict; the hung call ran for more than 9 minutes before it was stopped (pull-hang-2026-11-28.txt), so the shipped 120 s default would end it INCOMPLETE too.
+Every call except the one above took at most 7.4 s, so a pull budget of 60 s or more changes no other verdict.
+How the committed run was made (history, not derived): B's first 41 calls ran before the pull budget existed, the rest at DRYRUN_PULL_TIMEOUT=60; the hung call ran for more than 9 minutes before it was stopped (pull-hang-2026-11-28.txt), so the shipped 120 s default would end it INCOMPLETE too.
