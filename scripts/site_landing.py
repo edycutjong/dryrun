@@ -513,7 +513,7 @@ def faq(F: dict[str, Any]) -> str:
         ("What does INCOMPLETE mean?", "The write or a pinned question reaches past the pulled slice, so the rehearsal did not see everything "
          "the write touches. It is never PASS."),
         ("Is the A/B fair?", f"Tasks and oracles were committed before the first trial; both arms use the same model and prompt. The author wrote "
-         f"the tasks, {t['nadv']} of {t['ntasks']} adversarial, so these are counts, not a failure rate. Dry run also held {t['held'][1]} tasks to the agent's {t['held'][0]}. Both arms read a copy pulled before the agent started, so part of A's count comes from stale reads, and {t['widened']} of {t['rep_runs'][1]} B runs declared as expected an answer the oracle says should not change."),
+         f"the tasks, {t['nadv']} of {t['ntasks']} adversarial, so these are counts, not a failure rate. Dry run also held {t['held'][1]} tasks to the agent's {t['held'][0]}. Both arms read a copy pulled before the agent started, so part of A's count comes from stale reads, and {t['widened']} of {t['rep_runs'][1]} B runs declared as expected an answer the oracle says should not change; none of those answers changed in Neo4j."),
         ("Do I need Docker or an API key?", "Docker runs Neo4j for the full round trip. Without it, <code>uv run dryrun demo --no-docker</code> "
          "re-runs the committed rehearsals. The core loop needs no key; only the agent trials need an agent."),
         ("Which Relate mode does Dry run use?", "Single file. The pulled slice and every rehearsal record are <code>.rl</code> files; a judge "

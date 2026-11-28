@@ -1,0 +1,4 @@
+# pytest at 3e71091 + working tree (terminate scoped to the pull's user/database, init --trials, parse guard, clause-1 unit test), 2026-11-28 16:29 WIB; relate-db 1.4.0, neo4j:2026.10.2-community (Docker, colima), Darwin arm64
+........................................................................ [ 90%]
+........                                                                 [100%]
+80 passed in 29.04s

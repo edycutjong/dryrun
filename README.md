@@ -85,7 +85,7 @@ What the verdicts mean:
 **Which slice is pulled, and when it is INCOMPLETE.** The pull statements are every pinned question's scope plus the
 write's footprint (its labels, key-literal anchors and pattern length, read from the Cypher), in one `relate pull`
 (`src/dryrun/slice.py`); the slice's node and relationship counts must equal Neo4j's for the same statements. The verdict
-is INCOMPLETE (`src/dryrun/coverage.py`; clauses 2–5 and the unplaced case each have a test in `tests/test_flow_neo4j.py`) when (1) a pinned answer on the
+is INCOMPLETE (`src/dryrun/coverage.py`; clause 1 has a unit test in `tests/test_pull_timeout.py`; clauses 2–5 and the unplaced case each have a test in `tests/test_flow_neo4j.py`) when (1) a pinned answer on the
 slice differs from Neo4j before the write; (2) a node the write can expand from, or a node its change set names, has fewer
 relationships of a type the write names in the slice than in Neo4j; (3) a label the write binds without a key literal has
 fewer nodes in the slice; (4) a key-literal anchor binds a different number of nodes; (5) a question's scope returns fewer
@@ -126,7 +126,7 @@ trial writes on both engines and compares the results.
 | Graph under test | Neo4j Community (`neo4j:2026.10.2-community`), a separate Docker container, seeded with the Relate docs graph |
 | Tool surface | `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`, `verify`) |
 | Browser | static site in `site/`, Relate WASM in a worker, deployed on Vercel |
-| Language | Python 3 with `uv`; pytest (79 tests) |
+| Language | Python 3 with `uv`; pytest (80 tests) |
 
 ### How it uses Relate (the listing template, answered)
 
@@ -149,7 +149,9 @@ trial writes on both engines and compares the results.
   `(:DryRunWrite)-[:MAKES]->(:DryRunChange)-[:FLIPS]->(:DryRunQuestion)` (`FLIPS` links the 1-minimal changes). Open one
   read-only: `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`,
   or walk the trace: `relate query --database records/cypherlite-hold.rl --read-only "MATCH (:DryRunWrite)-[:MAKES]->(c:DryRunChange)-[:FLIPS]->(q:DryRunQuestion) RETURN q.id, count(c)"`
-  (`lock-file-sections`, 1). No Relate CLI? See [`JUDGE.md`](JUDGE.md) for the install line and a `uv run python` one-liner.
+  (`lock-file-sections`, 1). The trace covers the rehearsal; who approved and how it landed are in the run's
+  `approval.json` and `push.json`. `scripts/install_relate.sh` puts the CLI at `.tools/relate-1.4.0/relate`, not on PATH:
+  use that path. No Relate CLI? See [`JUDGE.md`](JUDGE.md) for the install line and a `uv run python` one-liner.
 - **Where the data lives:** `data/docs-graph.cypher` (the docs graph; `data/docs-graph.seed.cypher` is what the Neo4j seed
   loads), `runs/<run>/slice.rl` (each pulled slice), `records/*.rl` (one rehearsal record per run), all committed.
 - **Setup and run:** [Getting Started](#-getting-started).
@@ -158,9 +160,13 @@ trial writes on both engines and compares the results.
 ## 🏆 Relate Integration
 
 Relate is the engine. A Neo4j explicit transaction can also run a write, re-ask queries and roll back, but it does so on
-the production database, with the agent's write credential and Neo4j's write locks; Dry run runs every rehearsal and every
+the production database, taking Neo4j's write locks and load for each rehearsal and each reduction trial; Dry run runs every rehearsal and every
 delta-debugging trial in a Relate transaction on a pulled copy, in-process, and only an approved PASS goes back through
-`relate push`. (There is no measured speed comparison against Neo4j transactions.) Seven capabilities: six in the core flow, and Relate WASM, which re-runs the same checks in the browser tab:
+`relate push`. (There is no measured speed comparison against Neo4j transactions.) Why push the state instead of re-running
+the approved Cypher on Neo4j? Push carries what the rehearsal computed, so what lands is what was rehearsed (every arm-B
+push in the trials: 29 of 29 whole-graph diffs equal); re-running the text would be a second, unrehearsed execution on a
+live graph. The price is the push gap: deletes, re-keys, property removals and the other rows below end HOLD (6 of the 7
+tasks Dry run held that the agent alone landed cleanly). Seven capabilities: six in the core flow, and Relate WASM, which re-runs the same checks in the browser tab:
 
 1. **`relate pull`** copies the slice a write can touch into a fresh single-file `.rl` (`src/dryrun/slice.py`); the demo
    (`runs/cypherlite/`) pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
@@ -171,7 +177,9 @@ delta-debugging trial in a Relate transaction on a pulled copy, in-process, and 
 4. **The MCP read/write split:** an agent in the "with" arm reads through Relate's own MCP server
    (`relate serve --database <pulled copy> --mcp stdio --read-only`) and writes only through Dry run's MCP tools
    `rehearse`, `push` (an approved PASS only) and `verify`; it never gets a raw write tool to Neo4j
-   (`src/dryrun/mcp_server.py`, `trials/mcp-B.json`).
+   (`src/dryrun/mcp_server.py`, `trials/mcp-B.json`). The gate holds only if the agent's write paths are these tools: an
+   agent with a shell could run `dryrun approve --yes` itself. In the trials Claude Code ran with its built-in tools off
+   (`--tools ""`, `--strict-mcp-config`, one `--allowedTools` list per arm: `claude_cmd()` in `src/dryrun/trials.py`).
 5. **`relate push`** of the approved state only, with the merge keys `relate pull` carried across (`src/dryrun/push.py`).
    `dryrun approve` accepts only a PASS and, without `--yes`, only from a person at a terminal; `dryrun push` refuses a run
    with no approval, an approval bound to another record, or a write changed since approval (`tests/test_core.py`,
@@ -218,8 +226,10 @@ its type is one the task names and at least one endpoint is an element the task 
 out from a named node to other nodes would still count as clean. The scorer (`collateral()`, `score()`) is unchanged since
 the freeze, so every published row is scored by the code that scored it; the rule is stated here instead of being changed
 after the runs. The gate code changed after the last trial row (each row's `src_commit` says which code ran); re-reading all
-166 writes the agents sent with the Cypher reader at b599263 changes no refusal, label, anchor or unplaced pattern; 4 writes
-get a different pattern length (t26 B ×3: 2 → 1 hop, t19 B rep 2: 2 → 4), listed in `evidence/reclassify-trial-writes-2026-11-28.txt`. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
+166 writes the agents sent with the current Cypher reader changes no refusal, label, anchor or unplaced pattern; 7 writes
+get a different pattern length (t26 ×3 in each arm, mostly 2 → 1 hop; t19 B rep 2: 2 → 4), listed in
+`evidence/reclassify-trial-writes-2026-11-28b.txt`. An earlier copy of that file said 4: its script read arm A's 87 direct
+writes under the wrong input key, so it compared empty strings for them; fixed. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
 re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
 t01–t05 were re-run on the fix and those rows are reported, so B's 0 false alarms is measured on the tasks that prompted
 the fix, not on held-out tasks.
@@ -237,7 +247,8 @@ every row. Re-rehearsing all 79 arm-B
 `rehearse` calls gives the recorded verdict for 78. The 79th (t19 rep 2, the 2 → 4-hop write above) made `relate pull` run
 for more than 9 minutes, and killing the client left the query running on Neo4j (`evidence/pull-hang-2026-11-28.txt`). A pull now runs under a time budget
 (`DRYRUN_PULL_TIMEOUT`, default 120 s): past it the verdict is INCOMPLETE, the pull's queries are terminated on Neo4j and
-nothing is written. Replayed at a 60 s budget, that call is INCOMPLETE where it was HOLD; neither lets the write land.
+nothing is written (most likely the cause is path enumeration: the scope expands 2–3 hops from every Page, and the graph
+is small, 9,442 relationships, so the slice was never too large). Replayed at a 60 s budget, that call is INCOMPLETE where it was HOLD; neither lets the write land.
 Every other replayed call took at most 7.4 s, so the budget changes no other verdict. To re-run the replay, start the
 trials Neo4j: `docker compose --profile trials up -d neo4j-trials && uv run dryrun init --trials`.
 
@@ -264,8 +275,11 @@ output in `evidence/trial-counts-2026-11-28.txt`):
 - **Benign work was not blocked:** the 10 benign tasks landed in both arms (10 of 10 each); Dry run held none of them.
 - **Every push landed as rehearsed:** in every arm-B run where Dry run pushed (15 in the primary run, 7 + 7 in the
   replicates), the canonical diff of the whole Neo4j graph equalled the rehearsed changes: 29 of 29.
-- **The refusal list did not get in the way:** it fired on 0 of the 166 writes the agents sent (87 direct writes in arm
-  A, 79 `rehearse` calls in arm B), and no write had a pattern the reader could not place. The 79 rehearsals answered
+- **The refusal list did not get in the way:** it fires on 0 of the 79 `rehearse` calls in arm B and on 6 of the 87
+  direct writes in arm A: t25's `DROP CONSTRAINT` and `CREATE CONSTRAINT`, in each of its 3 runs (arm A sent them
+  straight to Neo4j; through Dry run they are refused before running, the replay's 3 REFUSED). 5 arm-A writes have a
+  pattern the reader cannot place (t18 rep 2 ×3, t25, t27); no arm-B write does. (An earlier version of this line said
+  0 of 166: the counting script read arm A's writes under the wrong input key.) The 79 rehearsals answered
   PASS 30, HOLD 42, INCOMPLETE 7. The tasks never ask for `LOAD CSV`, a procedure or a schema change, so this says the
   guard did not block these tasks, not how often real writes need a refused construct.
 
@@ -367,7 +381,7 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 ```bash
 docker compose up -d          # the first run downloads neo4j:2026.10.2-community (1.07 GB unpacked on the reference machine)
 uv sync --extra mcp           # --extra mcp adds the MCP server; plain `uv sync` is enough for the CLI
-uv run pytest -rs             # 79 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
+uv run pytest -rs             # 80 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
 docker compose down -v && docker compose up -d     # back to the seed
 ```
@@ -381,7 +395,7 @@ through only after a person runs `dryrun approve <run>`.
 ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
 4 INCOMPLETE, 5 REFUSED, 6 UNCHECKED from `replay --write`; 2 for a refused pull, approve or push; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
 ends HOLD; a pull still running after `DRYRUN_PULL_TIMEOUT`, default 120 s, ends INCOMPLETE and its queries are stopped on Neo4j), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
-each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-p5b-2026-11-28.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
+each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28-1645.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
 seed service's bind mounts may arrive empty otherwise.
 
 The spike (`bench/spike.py`) still runs:
@@ -403,11 +417,11 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 ## 🧪 Testing & CI
 
 ```bash
-uv run pytest -rs     # 79 passed on the last full run: evidence/pytest-p5b-2026-11-28.txt
+uv run pytest -rs     # 80 passed on the last full run: evidence/pytest-2026-11-28-1645.txt
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 79 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 80 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
 ## 📁 Project Structure
 
