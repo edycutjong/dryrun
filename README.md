@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/readme-hero-animated.svg" alt="Dry run — rehearses an agent's Neo4j write in Relate before it lands. The agent's bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that." width="100%">
+</p>
+
 # Dry run
 
 **For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run runs before

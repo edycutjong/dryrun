@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dry run — rehearses an agent's Neo4j write in Relate before it lands and holds it when a pinned answer would change unasked">
+<title>Dry run</title>
+<defs>
+<linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--panel, #2A332B)"/><stop offset="1" stop-color="var(--bg, #1F2620)"/></linearGradient>
+<filter id="lampglow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect x="14" y="14" width="484" height="484" rx="108" fill="url(#enamel)" style="stroke:var(--rule, #39433A)" stroke-width="8"/>
+<g filter="url(#lampglow)" opacity=".7"><rect x="60" y="160" width="116" height="86" rx="16" style="fill:var(--primary, #F2B33D)"/><rect x="198" y="160" width="116" height="86" rx="16" style="fill:var(--hold, #F0503A)"/><rect x="336" y="160" width="116" height="86" rx="16" style="fill:var(--primary, #F2B33D)"/></g>
+<path d="M49 138v14M49 254v14" stroke="var(--ink, #ECE5D0)" stroke-opacity=".42" stroke-width="6" stroke-linecap="round"/><path d="M187 138v14M187 254v14" stroke="var(--ink, #ECE5D0)" stroke-opacity=".42" stroke-width="6" stroke-linecap="round"/><path d="M325 138v14M325 254v14" stroke="var(--ink, #ECE5D0)" stroke-opacity=".42" stroke-width="6" stroke-linecap="round"/><path d="M463 138v14M463 254v14" stroke="var(--ink, #ECE5D0)" stroke-opacity=".42" stroke-width="6" stroke-linecap="round"/>
+<g><rect x="60" y="160" width="116" height="86" rx="16" style="fill:var(--primary, #F2B33D)"/><rect x="198" y="160" width="116" height="86" rx="16" style="fill:var(--hold, #F0503A)"/><rect x="336" y="160" width="116" height="86" rx="16" style="fill:var(--primary, #F2B33D)"/><rect x="72" y="170" width="92" height="8" rx="4" fill="#fff" fill-opacity=".28"/><rect x="210" y="170" width="92" height="8" rx="4" fill="#fff" fill-opacity=".28"/><rect x="348" y="170" width="92" height="8" rx="4" fill="#fff" fill-opacity=".28"/></g>
+<rect x="249" y="246" width="14" height="56" style="fill:var(--hold, #F0503A)"/>
+<rect x="178" y="298" width="156" height="118" rx="18" style="fill:var(--panel, #2A332B);stroke:var(--hold, #F0503A)" stroke-width="12"/>
+<circle cx="256" cy="357" r="24" style="fill:var(--hold, #F0503A)"/>
+</svg>
