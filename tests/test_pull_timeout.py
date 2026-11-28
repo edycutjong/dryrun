@@ -77,3 +77,13 @@ def test_init_trials_writes_the_trials_port(tmp_path: Path):
     env = tmp_path / "trials.env"
     assert main(["init", "--trials", "--env", str(env)]) == 0
     assert "NEO4J_URI=http://127.0.0.1:7485" in env.read_text()
+
+
+def test_coverage_clause_1_answer_differs_before_the_write():
+    """Clause 1: a pinned answer on the slice differs from Neo4j's before the write -> INCOMPLETE (not PASS)."""
+    from dryrun import coverage
+
+    cov = coverage.Coverage()
+    coverage.precheck({"q1": ["a"], "q2": ["x"]}, {"q1": ["a"], "q2": ["x", "y"]}, cov)
+    assert cov.complete is False
+    assert [m for m in cov.to_json()["misses"] if "answer-differs" in str(m)]

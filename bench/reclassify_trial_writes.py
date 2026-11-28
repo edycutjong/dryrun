@@ -46,8 +46,8 @@ def writes() -> list[tuple[str, str, str, dict[str, Any]]]:
                 name = c.get("name", "") if isinstance(c, dict) else ""
                 if c.get("type") == "tool_use" and ("rehearse" in name or "write" in name):
                     inp = c.get("input") or {}
-                    out.append((f.name, name, inp.get("write") or inp.get("query") or inp.get("cypher") or "",
-                                inp.get("params") or {}))
+                    text = inp.get("write") or inp.get("statement") or inp.get("query") or inp.get("cypher") or ""
+                    out.append((f.name, name, text, inp.get("params") or {}))
     return out
 
 

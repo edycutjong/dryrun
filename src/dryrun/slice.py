@@ -42,9 +42,9 @@ class PullTimeout(RuntimeError):
         self.seconds, self.terminated = seconds, terminated
         stopped = (f"Its {len(terminated)} queries were stopped on Neo4j." if terminated else
                    "WARNING: no matching query was found on Neo4j to stop; check SHOW TRANSACTIONS, it may still be running.")
-        super().__init__(f"relate pull did not finish within {seconds:g} s: the write's slice scope is too wide to pull "
-                         f"for a rehearsal, so nothing was rehearsed and nothing was written. {stopped} "
-                         "Narrow the write (anchor it on keys) or raise DRYRUN_PULL_TIMEOUT.")
+        super().__init__(f"relate pull did not finish within {seconds:g} s, so nothing was rehearsed and nothing was "
+                         f"written. {stopped} A variable-length scope from many nodes can enumerate far more paths than the "
+                         "graph has relationships: anchor the write on keys, or raise DRYRUN_PULL_TIMEOUT.")
 
 
 def terminate_scope_queries(db: Any, statements: list[str], user: str, database: str) -> list[str]:
