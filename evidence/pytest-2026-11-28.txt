@@ -1,0 +1,19 @@
+# pytest, 2026-11-28 10:07 WIB, commit 09e3cf1 + working tree (error-state tests), relate-db 1.4.0, Darwin arm64
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/Hackathon/devpost/devpost-relate/dryrun/build
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 52 items
+
+tests/test_changeset.py ....                                             [  7%]
+tests/test_cli.py ...                                                    [ 13%]
+tests/test_core.py ........................                              [ 59%]
+tests/test_flow_neo4j.py ..........                                      [ 78%]
+tests/test_neo4j.py ..                                                   [ 82%]
+tests/test_seed.py ..                                                    [ 86%]
+tests/test_trials.py .....                                               [ 96%]
+tests/test_wasm_parity.py ..                                             [100%]
+
+============================= 52 passed in 19.80s ==============================

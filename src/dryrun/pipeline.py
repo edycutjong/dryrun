@@ -105,7 +105,8 @@ def do_pull(run: Path, db: Neo4j, env_file: Path, scope_add: list[str] | None = 
 
 
 def do_rehearse(run: Path, db: Neo4j | None, trial_cap: int = 2000, trial_timeout: float = 5.0,
-                expect_override: list[str] | None = None, record_name: Path | None = None) -> dict[str, Any]:
+                expect_override: list[str] | None = None, record_name: Path | None = None,
+                write_timeout: float = 60.0) -> dict[str, Any]:
     """Rehearse the run's write on its slice. `db` None = replay: coverage is read from the recorded coverage.json."""
     import relate
 
@@ -113,7 +114,8 @@ def do_rehearse(run: Path, db: Neo4j | None, trial_cap: int = 2000, trial_timeou
     if expect_override is not None:
         expect = expect_override
     slice_rl = run / "slice.rl"
-    R = rehearse.rehearse(slice_rl, write, params, qs, expect, run, trial_cap=trial_cap, trial_timeout=trial_timeout)
+    R = rehearse.rehearse(slice_rl, write, params, qs, expect, run, trial_cap=trial_cap, trial_timeout=trial_timeout,
+                          write_timeout=write_timeout)
     cov_json: dict[str, Any] | None
     pull_info = load_json(run / "pull.json") if (run / "pull.json").exists() else {}
     if db is not None:
@@ -213,8 +215,40 @@ def do_verify(run: Path, db: Neo4j) -> dict[str, Any]:
     target = reh["after"] if pushed else reh["before"]
     V = push.verify(db, qs, target)
     V["compared_with"] = "rehearsal post-state (pushed)" if pushed else "rehearsal pre-state (not pushed)"
+    if not V["parity_ok"]:
+        V["mismatch"] = parity_mismatch(run, qs, target, V.pop("_now"))
+    else:
+        V.pop("_now", None)
     save(run / "verify.json", V)
     return V
+
+
+def parity_mismatch(run: Path, qs: list[pinned.Question], expected: dict[str, list[str]],
+                    now: dict[str, list[str]]) -> dict[str, Any]:
+    """DR5: a mismatch is a finding, never hidden: the rows on each side, saved as JSON and as a tiny `.rl` repro that
+    plain `relate` opens (`MATCH (m:DryRunParityMismatch) RETURN m.question, m.only_expected, m.only_neo4j`)."""
+    import relate
+
+    rows = []
+    for q in qs:
+        if q.id in expected and expected[q.id] != now.get(q.id):
+            exp, got = expected[q.id], now.get(q.id, [])
+            rows.append({"question": q.id, "cypher": q.text, "expected_rows": len(exp), "neo4j_rows": len(got),
+                         "only_expected": sorted(set(exp) - set(got))[:50], "only_neo4j": sorted(set(got) - set(exp))[:50]})
+    repro = run / "parity-mismatch.rl"
+    if repro.exists():
+        repro.unlink()
+    conn = relate.connect(database=str(repro))
+    try:
+        for r in rows:
+            conn.execute("CREATE (:DryRunParityMismatch {question: $q, cypher: $c, expected_rows: $e, neo4j_rows: $n, "
+                         "only_expected: $oe, only_neo4j: $on})",
+                         {"q": r["question"], "c": r["cypher"], "e": r["expected_rows"], "n": r["neo4j_rows"],
+                          "oe": r["only_expected"], "on": r["only_neo4j"]}).fetchall()
+    finally:
+        conn.close()
+    save(run / "parity-mismatch.json", rows)
+    return {"questions": [r["question"] for r in rows], "json": str(run / "parity-mismatch.json"), "repro": str(repro)}
 
 
 def change_ids(changes: list[dict[str, Any]]) -> list[tuple[Any, ...]]:

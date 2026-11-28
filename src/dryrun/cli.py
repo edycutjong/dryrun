@@ -10,6 +10,8 @@ import sys
 import time
 from pathlib import Path
 
+import httpx
+
 from dryrun import NEO4J_IMAGE, RELATE_VERSION, __version__
 from dryrun.neo4j_http import DEFAULT_ENV
 
@@ -65,7 +67,7 @@ def cmd_rehearse(a: argparse.Namespace) -> int:
     run = Path(a.run)
     with pipeline.neo4j(_env(a)) as db:
         out = pipeline.do_rehearse(run, db, a.trial_cap, a.trial_timeout, a.expect or None,
-                                   Path(a.record) if a.record else None)
+                                   Path(a.record) if a.record else None, write_timeout=a.write_timeout)
     _print_json_or(a, out, pipeline.summary(out))
     return out["verdict"]["exit"]
 
@@ -124,6 +126,10 @@ def cmd_verify(a: argparse.Namespace) -> int:
     for q, ok in sorted(par.items()):
         if not ok:
             print(f"  differs: {q}")
+    if not V["parity_ok"]:
+        print(f"  rows on each side: {V['mismatch']['json']}; repro store: {V['mismatch']['repro']} "
+              f"(relate query --database {V['mismatch']['repro']} --read-only "
+              "\"MATCH (m:DryRunParityMismatch) RETURN m.question, m.only_expected, m.only_neo4j\")")
     return 0 if V["parity_ok"] else 1
 
 
@@ -144,7 +150,8 @@ def cmd_replay(a: argparse.Namespace) -> int:
         spec["expect"] = a.expect or spec.get("expect", [])
         pipeline.prepare(work, text, spec, src / "pinned")
         (work / "coverage.json").unlink(missing_ok=True)
-    out = pipeline.do_rehearse(work, None, a.trial_cap, a.trial_timeout, a.expect or None)
+    out = pipeline.do_rehearse(work, None, a.trial_cap, a.trial_timeout, a.expect or None,
+                               write_timeout=a.write_timeout)
     print(f"replay of {src} (no Neo4j; the committed slice {out['slice_sha256'][:12]}… is opened read-only and copied)")
     print(pipeline.summary(out))
     if not a.write and (src / "rehearsal.json").exists():
@@ -211,6 +218,8 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--expect", nargs="*", default=None)
         sp.add_argument("--trial-cap", type=int, default=2000)
         sp.add_argument("--trial-timeout", type=float, default=5.0)
+        sp.add_argument("--write-timeout", type=float, default=60.0,
+                        help="seconds the write may run on the slice before the rehearsal ends HOLD (default 60)")
 
     s = sub.add_parser("rehearse", help="classify, coverage-check and rehearse RUN's write; write the record")
     common(s)
@@ -274,6 +283,9 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+EXIT_UNREACHABLE = 8  # Neo4j did not answer
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     a = parser.parse_args(sys.argv[1:] if argv is None else argv)
@@ -281,7 +293,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
     t0 = time.perf_counter()
-    rc = a.fn(a)
+    try:
+        rc = a.fn(a)
+    except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+        env = getattr(a, "env", None)
+        print(f"dryrun: cannot reach Neo4j ({e}). Start it with `docker compose up -d`, or point --env at the credentials "
+              f"file of a running Neo4j{f' (used: {env})' if env else ''}. Nothing was pulled, rehearsed or pushed.",
+              file=sys.stderr)
+        return EXIT_UNREACHABLE
     if os.environ.get("DRYRUN_TIMING"):
         print(f"[{a.cmd} {time.perf_counter() - t0:.2f} s]", file=sys.stderr)
     return int(rc or 0)

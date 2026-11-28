@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -138,3 +139,28 @@ def test_mcp_service_rehearse_verify_and_refused_push(neo4j, tmp_path: Path):
     assert r["verdict"] == "HOLD" and r["push_gap"]["cannot_carry"] == r["push_gap"]["of"] == 5
     assert svc.verify(r["rehearsal_id"])["parity_ok"]  # nothing was written: Neo4j still answers as before the write
     assert "only a PASS" in svc.push(r["rehearsal_id"])["refused"]
+
+
+def test_verify_reports_parity_mismatch_with_a_repro(seeded, tmp_path: Path):
+    """Error state (DR5): the committed demo run says its revised write was pushed; on the seed it was not, so the
+    pinned answers on Neo4j differ from the rehearsal's post-state. verify exits 1, names the question, saves the rows on
+    each side and a tiny .rl repro that plain relate opens."""
+    import shutil
+
+    import relate
+
+    from dryrun import cli
+
+    run = tmp_path / "demo"
+    shutil.copytree(ROOT / "runs" / "demo", run, ignore=shutil.ignore_patterns("*.rl"))
+    rc = cli.main(["verify", str(run)])
+    assert rc == 1
+    rows = json.loads((run / "parity-mismatch.json").read_text())
+    assert [r["question"] for r in rows] == ["flags-of-push"]
+    assert rows[0]["only_expected"] or rows[0]["only_neo4j"]
+    conn = relate.connect(database=str(run / "parity-mismatch.rl"), read_only=True)
+    try:
+        got = conn.execute("MATCH (m:DryRunParityMismatch) RETURN m.question AS q").fetchall()
+        assert [r["q"] for r in got] == ["flags-of-push"]
+    finally:
+        conn.close()

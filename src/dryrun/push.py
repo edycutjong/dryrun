@@ -250,4 +250,4 @@ def verify(db: Any, questions: list[pinned.Question], post_answers: dict[str, li
     par = {q: now[q] == post_answers[q] for q in post_answers}
     return {"parity": par, "parity_ok": all(par.values()),
             "at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-            "answers_sha256": canon.sha256_text(json.dumps(now, sort_keys=True))}
+            "answers_sha256": canon.sha256_text(json.dumps(now, sort_keys=True)), "_now": now}

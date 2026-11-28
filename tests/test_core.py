@@ -229,3 +229,39 @@ def test_footprint_keyword_touching_paren():
         assert fp.labels == {"Person"} and fp.anchors, w
     assert cypher.footprint("MATCH (n:Person) DETACH DELETE(n)", {}, keys).deleted_labels == {"Person"}
     assert cypher.footprint("SET x.y = 1", {}, keys).unplaced
+
+
+def test_runaway_write_ends_hold_with_its_limit(store: Path, tmp_path: Path):
+    """Error state: a write that runs past --write-timeout on the slice ends HOLD (never a hang), naming the limit."""
+    slow = "MATCH (a) UNWIND range(1, 200000000) AS x WITH a, x WHERE x = -1 SET a.n = x"
+    R = rehearse.rehearse(store, slow, {}, [], [], tmp_path, write_timeout=0.05)
+    if not R.get("write_error"):
+        pytest.skip("the write finished inside 50 ms on this machine")
+    assert "timed out" in R["write_error"] and "--write-timeout" in R["write_error"]
+    v = verdict.decide({**R, "slice_unchanged": True}, {"complete": True})
+    assert v["verdict"] == "HOLD" and v["axes"] == ["write"]
+
+
+def test_pull_refuses_a_non_empty_store(tmp_path: Path):
+    """Error state: `relate pull` writes into an empty database only; dryrun refuses before calling it."""
+    from dryrun import slice as slice_mod
+
+    out = tmp_path / "slice.rl"
+    out.write_bytes(b"not empty")
+    with pytest.raises(FileExistsError, match="fresh store"):
+        slice_mod.pull(tmp_path / "missing.env", ["MATCH (n) RETURN n"], out, None)
+    assert out.read_bytes() == b"not empty"
+
+
+def test_cli_neo4j_unreachable_exits_8(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    """Error state: Neo4j does not answer -> exit 8 with what to do, nothing pulled."""
+    from dryrun import cli
+
+    env = tmp_path / "bad.env"
+    env.write_text("NEO4J_URI=http://127.0.0.1:9\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD=x\n")
+    env.chmod(0o600)
+    run = tmp_path / "run"
+    rc = cli.main(["pull", "--env", str(env), "--write", "writes/demo-revised.cypher", "--out", str(run)])
+    assert rc == 8
+    assert "cannot reach Neo4j" in capsys.readouterr().err
+    assert not (run / "slice.rl").exists()

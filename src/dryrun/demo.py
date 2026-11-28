@@ -72,7 +72,8 @@ def run(a: argparse.Namespace) -> int:
 
         rc = 0
         for r in ("cypherlite", "demo-hold", "demo"):
-            ns = argparse.Namespace(run=str(runs / r), write=None, work=None, expect=None, trial_cap=2000, trial_timeout=5.0)
+            ns = argparse.Namespace(run=str(runs / r), write=None, work=None, expect=None, trial_cap=2000, trial_timeout=5.0,
+                                    write_timeout=60.0)
             _say(f"== replay {runs / r}")
             rc |= cmd_replay(ns)
         return rc

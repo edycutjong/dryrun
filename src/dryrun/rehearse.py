@@ -178,7 +178,7 @@ def expected_counter(kind: str, changes: list[Change], kc: dict[str, int]) -> in
 
 def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: list[pinned.Question],
              expect: list[str], work: Path, trial_cap: int = 2000, trial_timeout: float = 5.0,
-             reduce: bool = True) -> dict[str, Any]:
+             reduce: bool = True, write_timeout: float = 60.0) -> dict[str, Any]:
     import relate
 
     t_start = time.perf_counter()
@@ -215,6 +215,7 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
 
         def run_write() -> tuple[Snapshot, dict[str, list[str]]] | None:
             nonlocal err
+            conn.statement_timeout = write_timeout  # a runaway write ends as a HOLD, never a hang
             try:
                 for s in statements:
                     cur = conn.execute(s, params)
@@ -224,7 +225,11 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
                 return snapshot(conn), pinned.ask_relate(conn, questions)
             except Exception as e:  # noqa: BLE001 - the write's own error is the answer
                 err = f"{type(e).__name__}: {e}"
+                if "timed out" in str(e):
+                    err += f" (the write's limit on the slice is {write_timeout:g} s: --write-timeout)"
                 return None
+            finally:
+                conn.statement_timeout = None
 
         t = time.perf_counter()
         out = _txn(conn, run_write)
