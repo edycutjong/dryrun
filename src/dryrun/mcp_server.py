@@ -37,7 +37,7 @@ def rehearse_reply(out: dict[str, Any], run: Path, approval: str = "human") -> d
         qs.append({"id": qid, "changed": changed, "expected": qid in out.get("expect", []),
                    **(_diff_rows(out["before"][qid], out["after"][qid]) if changed else {"rows": len(out["before"][qid])}),
                    **({"one_minimal_changes": red.get("kept", []), "required_by": red.get("required_by", []),
-                       "reduction": red.get("status")} if changed else {})})
+                       "reduction": red.get("status"), "reproduces_full": red.get("reproduces_full")} if changed else {})})
     gap = out.get("push_gap", [])
     return {"verdict": V["verdict"], "reasons": V["reasons"], "answers": V["answers_line"], "transport": V["transport_line"],
             "questions": qs,

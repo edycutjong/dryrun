@@ -265,3 +265,113 @@ def test_cli_neo4j_unreachable_exits_8(tmp_path: Path, capsys: pytest.CaptureFix
     assert rc == 8
     assert "Neo4j did not answer" in capsys.readouterr().err
     assert not (run / "slice.rl").exists()
+
+
+def test_guard_and_scanners_read_backtick_identifiers():
+    """A backticked procedure is still a procedure; a `'` or `//` inside a backticked name is neither a string nor a
+    comment (before: `it's` opened a string that hid the CALL, and `odd//name` cut the rest of the write off)."""
+    for stmt in ("MATCH (a:Page {id: 's'}) CALL `apoc`.`create`.`addLabels`(a, ['X']) YIELD node RETURN node",
+                 "CALL `db`.labels() YIELD label RETURN label",
+                 "MATCH (n:`it's`) CALL apoc.do.when(true, 'x', '') YIELD value RETURN 'a'"):
+        assert any("procedure" in r for r in cypher.guard(stmt)[0]), stmt
+    fp = cypher.footprint("MATCH (a:Page {id: 'x'}) SET a.`odd//name` = 1 WITH a MATCH (b:Flag) SET b.z = 2", {},
+                          {"Page": ("id",), "Flag": ("id",)})
+    assert fp.labels == {"Page", "Flag"}
+    assert cypher.split_statements("CREATE (:`a;b` {t: 1}); CREATE (:B)") == ["CREATE (:`a;b` {t: 1})", "CREATE (:B)"]
+    assert cypher.footprint("MATCH (a:`My Label`) SET a.t = 1", {}, {}).labels == {"My Label"}
+    assert cypher.guard("CALL { MATCH (n:Page) SET n.x = 1 }")[0] == []  # a subquery is not a procedure
+
+
+def test_footprint_reports_a_node_pattern_it_cannot_read():
+    """An inline `WHERE f(x)` inside a node pattern used to drop the pattern from the footprint without a trace, so the
+    slice was chosen without its label and the rehearsal could PASS on a slice that held none of the matched nodes."""
+    keys = {"Page": ("id",), "Term": ("id",)}
+    fp = cypher.footprint("MATCH (t:Term {id: 'store'}) MATCH (p:Page WHERE toLower(p.id) STARTS WITH 'docs') "
+                          "SET p.seen = true", {}, keys)
+    assert any("cannot read" in u for u in fp.unplaced)
+    fp2 = cypher.footprint("MATCH (p:Page WHERE p.id STARTS WITH 'docs') SET p.seen = true", {}, keys)
+    assert fp2.labels == {"Page"} and not fp2.unplaced  # readable inline WHERE: whole-label anchor, no junk labels
+    assert not cypher.footprint("MATCH (p:Page {id: toLower('X')}) SET p.y = 1", {}, keys).unplaced
+
+
+class _StoreAsNeo4j:
+    """A Relate store behind the `query()` interface coverage uses for Neo4j (the comparison side)."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def query(self, q, params=None):
+        rows = self.conn.execute(q, params or {}).fetchall()
+
+        class R:
+            values = [list(r.values()) for r in rows]
+
+            def scalar(self):
+                return self.values[0][0]
+        return R()
+
+
+def test_degree_check_composite_keys_and_unkeyed_nodes(tmp_path: Path):
+    """Clause (2) compares composite-key nodes too, and a node with no merge key is a coverage miss (INCOMPLETE),
+    never a silent skip: its degree on Neo4j cannot be compared."""
+    from dryrun import coverage
+    from dryrun.changeset import Change, Keyer, snapshot
+
+    def mk(name: str, extra: bool) -> object:
+        c = relate.connect(database=str(tmp_path / name))
+        c.execute("CREATE (:Ver {pkg: 'relate', v: '1.4'})-[:NEXT]->(:Ver {pkg: 'relate', v: '1.5'}), (:Note {t: 'n'})")
+        if extra:
+            c.execute("MATCH (a:Ver {v: '1.4'}) CREATE (a)-[:NEXT]->(:Ver {pkg: 'relate', v: '2.0'})")
+        return c
+
+    slice_conn, full = mk("slice.rl", False), mk("full.rl", True)
+    s0 = snapshot(slice_conn)
+    keyer = Keyer({"Ver": ("pkg", "v")})
+    ver = next(e for e, r in s0.nodes.items() if r.props.get("v") == "1.4")
+    note = next(e for e, r in s0.nodes.items() if "Note" in r.labels)
+    fp = cypher.footprint("MATCH (a:Ver {pkg: 'relate', v: '1.4'})-[:NEXT]->(b) SET b.seen = true", {}, keyer.keys)
+    cov = coverage.Coverage()
+    coverage.degrees(slice_conn, _StoreAsNeo4j(full), fp, [Change("PropSet", ver, "k", prop="seen")], s0, keyer, cov)
+    assert [m["clause"] for m in cov.misses] == ["degree"] and cov.misses[0]["key"] == {"pkg": "relate", "v": "1.4"}
+    cov2 = coverage.Coverage()
+    coverage.degrees(slice_conn, _StoreAsNeo4j(full), fp, [Change("NodeDelete", note, "k")], s0, keyer, cov2)
+    assert "unkeyed-node" in {m["clause"] for m in cov2.misses} and not cov2.complete
+
+
+def test_guard_batched_transactions_and_admin_words_in_names():
+    assert cypher.guard("CALL { WITH 1 AS x CREATE (:A) } IN 100 TRANSACTIONS")[0]
+    assert cypher.guard("CALL { WITH 1 AS x CREATE (:A) } IN 4 CONCURRENT TRANSACTIONS OF 10 ROWS")[0]
+    assert cypher.guard("SHOW CONSTRAINTS")[0] and cypher.guard("  GRANT ROLE r TO u")[0]
+    for ok in ("MATCH (p:Page {id: 'x'}) SET p.show = true", "MATCH (p:Page {id: 'x'}) SET p.alter = 1, p.grant = 2"):
+        assert cypher.guard(ok)[0] == [], ok
+    fp = cypher.footprint("MERGE (n:Page {id: 'a\nb'}) SET n.x = 1", {}, {"Page": ("id",)})  # raw newline: no crash
+    assert fp.labels == {"Page"}
+
+
+def test_value_type_change_and_rel_property_updates_are_carried(store: Path, tmp_path: Path):
+    """1 -> 1.0 is a change (the hash saw it, the change set did not); a relationship property update keeps its
+    endpoints, so push can carry it and the merge-key replay reproduces it (two properties on one relationship)."""
+    R = rehearse.rehearse(store, "MATCH (p:Person {id: 'ada'}) SET p.level = 1", {}, [], [], tmp_path / "a")
+    c = relate.connect(database=str(tmp_path / "lv.rl"))
+    c.execute("CREATE CONSTRAINT person_id FOR (n:Person) REQUIRE n.id IS UNIQUE")
+    c.execute("CREATE (:Person {id: 'ada', level: 1})-[:KNOWS {since: 1}]->(:Person {id: 'bob'})")
+    c.close()
+    R = rehearse.rehearse(tmp_path / "lv.rl", "MATCH (p:Person {id: 'ada'}) SET p.level = 1.0", {}, [], [], tmp_path / "b")
+    assert [ch["kind"] for ch in R["changes"]] == ["PropSet"] and R["replay_ok"]
+    R = rehearse.rehearse(tmp_path / "lv.rl", "MATCH (:Person {id: 'ada'})-[r:KNOWS]->() SET r.since = 2, r.note = 'x'",
+                          {}, [], [], tmp_path / "c")
+    assert [ch["kind"] for ch in R["changes"]] == ["RelPropSet", "RelPropSet"]
+    assert R["replay_check"] == {"by_element_id": True, "by_merge_key": True} and R["push_gap"] == []
+    assert verdict.decide({**R}, {"complete": True})["verdict"] == "PASS"
+
+
+def test_relationship_key_type_is_never_treated_as_carried(tmp_path: Path):
+    """A relationship uniqueness constraint reaches the push-gap classifier (it never did: the branch was unreachable)."""
+    c = relate.connect(database=str(tmp_path / "rk.rl"))
+    c.execute("CREATE CONSTRAINT person_id FOR (n:Person) REQUIRE n.id IS UNIQUE")
+    c.execute("CREATE CONSTRAINT knows_id FOR ()-[r:KNOWS]-() REQUIRE r.id IS UNIQUE")
+    c.execute("CREATE (:Person {id: 'ada'}), (:Person {id: 'bob'})")
+    c.close()
+    R = rehearse.rehearse(tmp_path / "rk.rl", "MATCH (a:Person {id: 'ada'}), (b:Person {id: 'bob'}) "
+                          "CREATE (a)-[:KNOWS {id: 'k1'}]->(b)", {}, [], [], tmp_path / "w")
+    assert R["push_gap"] == [0] and "relationship-key type" in R["changes"][0]["push_reason"]

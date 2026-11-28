@@ -28,6 +28,7 @@ from dryrun.changeset import (
     diff,
     kind_counts,
     merge_keys,
+    rel_merge_keys,
     qname,
     snapshot,
 )
@@ -81,8 +82,9 @@ def classify(conn: Any, statements: list[str], params: dict[str, Any]) -> Classi
 
 
 def _node_match(var: str, eid: str, s0: Snapshot, s1: Snapshot, keyer: Keyer, renamed: dict[str, Any],
-                params: dict[str, Any]) -> str:
-    """A MATCH clause addressing a node by its merge key (path b), or by its full label set + property map if unkeyed."""
+                params: dict[str, Any], current: dict[str, dict[str, Any]] | None = None) -> str:
+    """A MATCH clause addressing a node by its merge key (path b), or by its full label set + property map if unkeyed
+    (`current` holds the map as earlier changes of the same replay left it)."""
     rec = s0.nodes.get(eid) or s1.nodes[eid]
     for lb in rec.labels:
         ks = keyer.keys.get(lb)
@@ -94,8 +96,8 @@ def _node_match(var: str, eid: str, s0: Snapshot, s1: Snapshot, keyer: Keyer, re
                 conds.append(f"{var}.{qname(k)} = ${pname}")
             return f"MATCH ({var}:{qname(lb)}) WHERE {' AND '.join(conds)}"
     pname = f"{var}_props_{len(params)}"
-    params[pname] = rec.props
-    labels = "".join(f":{qname(lb)}" for lb in rec.labels)
+    params[pname] = (current or {}).get(eid, rec.props)
+    labels = "".join(f":{qname(lb)}" for lb in rec.labels if lb not in (current or {}).get(f"-labels:{eid}", ()))
     return f"MATCH ({var}{labels}) WHERE properties({var}) = ${pname}"
 
 
@@ -106,11 +108,14 @@ def apply_b(conn: Any, changes: list[Change], subset: list[int], s0: Snapshot, s
     idx = sorted(subset, key=lambda i: (_ORDER[changes[i].kind], i))
     renamed: dict[str, dict[str, Any]] = {}
     created: dict[str, str] = {}  # S1 element id -> element id in this store
+    current: dict[str, Any] = {}  # property maps (and removed labels) as earlier changes in this replay left them
+    rel_now: dict[str, dict[str, Any]] = {}  # relationship property maps after earlier RelPropSet/RelPropRemove
     for i in idx:
         c, p = changes[i], {}
         if c.kind == "NodeCreate":
             labels = ":".join(qname(lb) for lb in c.labels)
-            row = conn.execute(f"CREATE (n:{labels}) SET n = $props RETURN elementId(n) AS e", {"props": c.props}).fetchall()
+            head = f"CREATE (n:{labels})" if labels else "CREATE (n)"
+            row = conn.execute(f"{head} SET n = $props RETURN elementId(n) AS e", {"props": c.props}).fetchall()
             created[c.eid] = row[0]["e"]
             continue
 
@@ -118,19 +123,32 @@ def apply_b(conn: Any, changes: list[Change], subset: list[int], s0: Snapshot, s
             if eid in created:
                 p[f"{var}_e"] = created[eid]
                 return f"MATCH ({var}) WHERE elementId({var}) = ${var}_e"
-            return _node_match(var, eid, s0, s1, keyer, renamed, p)
+            return _node_match(var, eid, s0, s1, keyer, renamed, p, current)
+
+        def moved(eid: str, prop: str, value: Any = None, remove: bool = False) -> None:
+            if eid in created:
+                return
+            props = dict(current.get(eid, (s0.nodes.get(eid) or s1.nodes[eid]).props))
+            if remove:
+                props.pop(prop, None)
+            else:
+                props[prop] = value
+            current[eid] = props
 
         if c.kind in ("PropSet", "KeyChange"):
             p["v"] = c.new
             conn.execute(f"{m('n', c.eid)} SET n.{qname(c.prop or '')} = $v", p)
             if c.kind == "KeyChange":
                 renamed.setdefault(c.eid, {})[c.prop or ""] = c.new
+            moved(c.eid, c.prop or "", c.new)
         elif c.kind == "PropRemove":
             conn.execute(f"{m('n', c.eid)} REMOVE n.{qname(c.prop or '')}", p)
+            moved(c.eid, c.prop or "", remove=True)
         elif c.kind == "LabelAdd":
             conn.execute(f"{m('n', c.eid)} SET n:{qname(c.label or '')}", p)
         elif c.kind == "LabelRemove":
             conn.execute(f"{m('n', c.eid)} REMOVE n:{qname(c.label or '')}", p)
+            current[f"-labels:{c.eid}"] = (*current.get(f"-labels:{c.eid}", ()), c.label or "")
         elif c.kind == "NodeDelete":
             conn.execute(f"{m('n', c.eid)} DELETE n", p)
         elif c.kind == "RelCreate":
@@ -139,7 +157,7 @@ def apply_b(conn: Any, changes: list[Change], subset: list[int], s0: Snapshot, s
             conn.execute(head + f"CREATE (a)-[r:{qname(c.rtype or '')}]->(b) SET r = $rp", p)
         elif c.kind in ("RelDelete", "RelPropSet", "RelPropRemove"):
             old = s0.rels[c.eid]
-            p["rp"] = old.props
+            p["rp"] = rel_now.get(c.eid, old.props)
             head = (f"{m('a', c.start or '')} {m('b', c.end or '')} MATCH (a)-[r:{qname(c.rtype or '')}]->(b) "
                     f"WHERE properties(r) = $rp WITH r LIMIT 1 ")
             if c.kind == "RelDelete":
@@ -147,8 +165,10 @@ def apply_b(conn: Any, changes: list[Change], subset: list[int], s0: Snapshot, s
             elif c.kind == "RelPropSet":
                 p["v"] = c.new
                 conn.execute(head + f"SET r.{qname(c.prop or '')} = $v", p)
+                rel_now[c.eid] = {**p["rp"], (c.prop or ""): c.new}
             else:
                 conn.execute(head + f"REMOVE r.{qname(c.prop or '')}", p)
+                rel_now[c.eid] = {k: v for k, v in p["rp"].items() if k != c.prop}
 
 
 def _txn(conn: Any, fn: Any) -> Any:
@@ -192,11 +212,12 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
     conn = relate.connect(database=str(scratch))
     R: dict[str, Any] = {"statements": statements, "params": params, "expect": sorted(expect),
                          "write_sha256": canon.sha256_text(write),
-                         "order": "deterministic: changes sorted by kind, merge key, property; no shuffle, no seed"}
+                         "order": "deterministic: changes sorted by kind, merge key, property, then content; no shuffle, no seed"}
     try:
         cl = classify(conn, statements, params)
         R["classification"] = cl.to_json()
         keys = merge_keys(conn)
+        rel_keys = rel_merge_keys(conn)
         keyer = Keyer(keys)
         R["merge_keys"] = {k: list(v) for k, v in sorted(keys.items())}
         R["footprint"] = cypher.footprint(write, params, keys).to_json()
@@ -251,7 +272,7 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
         R["counter_check"] = cc
         R["counter_check_ok"] = all(v["change_set"] == v["counter"] for v in cc.values())
         R["kind_counts"] = kc
-        verdicts = pushgap.classify(changes, s0, s1, keyer)
+        verdicts = pushgap.classify(changes, s0, s1, keyer, rel_keys)
         R["changes"] = [{"seq": i, **c.to_json(), "describe": c.describe(), "pushable": v.carried, "push_reason": v.reason}
                         for i, (c, v) in enumerate(zip(changes, verdicts, strict=True))]
         R["push_gap"] = [i for i, v in enumerate(verdicts) if not v.carried]
@@ -339,10 +360,14 @@ def _reduce(conn: Any, changes: list[Change], q: pinned.Question, before: list[s
                 "seconds": round(time.perf_counter() - t0, 4)}
     except ValueError as e:
         return {"status": f"not reduced ({e})", "trials": sum(outcomes.values())}
+    if grouped:  # the inner trials applied closures over the whole change list: report (and replay) that closed set
+        closed = close(red.kept)
+        red.required_by_closure = sorted(set(red.required_by_closure) | (set(closed) - set(red.kept)))
+        red.kept = closed
     kept_only = [i for i in red.kept if i not in red.required_by_closure]
 
     def full_answer() -> list[str]:
-        apply_a(conn, changes, red.kept)
+        apply_a(conn, changes, close(red.kept))
         return pinned.ask_relate(conn, [q])[q.id]
 
     reproduces = _txn(conn, full_answer) == after
@@ -354,7 +379,12 @@ def _reduce(conn: Any, changes: list[Change], q: pinned.Question, before: list[s
                 alone += flips(close([i]))
             except Inconclusive:
                 pass
-    return {"alone_flip": alone, "status": "1-minimal" if red.one_minimal else f"not verified 1-minimal ({red.reason})",
+    status = "1-minimal" if red.one_minimal else f"not verified 1-minimal ({red.reason})"
+    if grouped:
+        status += " (grouped: minimality checked inside the kept groups)"
+    if not reproduces:
+        status += "; the kept set alone does not reproduce the full write's answer"
+    return {"alone_flip": alone, "status": status,
             "kept": kept_only, "required_by": red.required_by_closure, "trials": red.tests,
             "seconds": round(red.seconds, 4), "one_minimal": red.one_minimal, "reproduces_full": reproduces,
             "grouped": grouped, "outcomes": outcomes, "of": len(changes)}

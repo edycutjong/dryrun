@@ -51,14 +51,27 @@ class Snapshot:
         return len(self.nodes), len(self.rels)
 
 
+def _uniqueness(conn: Any, entity: str) -> dict[str, tuple[str, ...]]:
+    """label/type -> key properties from the store's uniqueness constraints. Rows are sorted, so a label with two
+    uniqueness constraints always gets the same one (the first in sort order), whatever order the engine lists them in."""
+    rows = sorted((tuple(r.get("labelsOrTypes") or []), tuple(r.get("properties") or []))
+                  for r in conn.execute("SHOW CONSTRAINTS").fetchall()
+                  if r.get("entityType") == entity and "UNIQUENESS" in str(r.get("type", "")))
+    out: dict[str, tuple[str, ...]] = {}
+    for labels, props in rows:
+        for label in labels:
+            out.setdefault(label, props)
+    return out
+
+
 def merge_keys(conn: Any) -> dict[str, tuple[str, ...]]:
     """label -> key properties, from the store's node uniqueness constraints (what relate push merges on)."""
-    out: dict[str, tuple[str, ...]] = {}
-    for row in conn.execute("SHOW CONSTRAINTS").fetchall():
-        if row.get("entityType") == "NODE" and "UNIQUENESS" in str(row.get("type", "")):
-            for label in row.get("labelsOrTypes") or []:
-                out[label] = tuple(row.get("properties") or [])
-    return out
+    return _uniqueness(conn, "NODE")
+
+
+def rel_merge_keys(conn: Any) -> dict[str, tuple[str, ...]]:
+    """relationship type -> key properties, from relationship uniqueness constraints (push behaviour not measured)."""
+    return _uniqueness(conn, "RELATIONSHIP")
 
 
 def snapshot(conn: Any) -> Snapshot:
@@ -160,7 +173,7 @@ def diff(s0: Snapshot, s1: Snapshot, keyer: Keyer) -> list[Change]:
         keyprops = {p for label in rec.labels for p in keyer.keys.get(label, ())}
         for p in sorted(set(rec.props) | set(new.props)):
             a, b = rec.props.get(p, _MISSING), new.props.get(p, _MISSING)
-            if a == b:
+            if (a is _MISSING) == (b is _MISSING) and jdump(a) == jdump(b):  # 1, 1.0 and true differ
                 continue
             if b is _MISSING:
                 out.append(Change("PropRemove", eid, ident0[eid], prop=p, old=a))
@@ -186,14 +199,16 @@ def diff(s0: Snapshot, s1: Snapshot, keyer: Keyer) -> list[Change]:
         new_r = s1.rels[eid]
         for p in sorted(set(r.props) | set(new_r.props)):
             a, b = r.props.get(p, _MISSING), new_r.props.get(p, _MISSING)
-            if a == b:
+            if (a is _MISSING) == (b is _MISSING) and jdump(a) == jdump(b):  # 1, 1.0 and true differ
                 continue
             if b is _MISSING:
-                out.append(Change("RelPropRemove", eid, rkey(r), prop=p, old=a, rtype=r.type))
+                out.append(Change("RelPropRemove", eid, rkey(r), prop=p, old=a, rtype=r.type, start=r.start, end=r.end))
             else:
                 out.append(Change("RelPropSet", eid, rkey(r), prop=p, old=None if a is _MISSING else a, new=b,
-                                  rtype=r.type))
-    out.sort(key=lambda c: (_ORDER[c.kind], c.key, c.prop or "", c.label or ""))
+                                  rtype=r.type, start=r.start, end=r.end))  # endpoints: push gap, scope, replay (b)
+    # content breaks ties (parallel relationships, identical unkeyed creates): the order never depends on engine row order
+    out.sort(key=lambda c: (_ORDER[c.kind], c.key, c.prop or "", c.label or "", jdump(c.props or None), jdump(c.new),
+                            jdump(c.old)))
     return out
 
 
@@ -270,7 +285,8 @@ def apply_a(conn: Any, changes: Sequence[Change], subset: Iterable[int]) -> None
         k = c.kind
         if k == "NodeCreate":
             labels = ":".join(qname(lb) for lb in c.labels)
-            row = conn.execute(f"CREATE (n:{labels}) SET n = $p RETURN elementId(n) AS e", {"p": c.props}).fetchall()
+            head = f"CREATE (n:{labels})" if labels else "CREATE (n)"
+            row = conn.execute(f"{head} SET n = $p RETURN elementId(n) AS e", {"p": c.props}).fetchall()
             idmap[c.eid] = row[0]["e"]
         elif k in ("PropSet", "KeyChange"):
             conn.execute(f"MATCH (n) WHERE elementId(n) = $e SET n.{qname(c.prop or '')} = $v", {"e": c.eid, "v": c.new})

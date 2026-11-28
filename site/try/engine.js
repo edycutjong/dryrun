@@ -139,12 +139,16 @@ export class Engine {
     for (const [e, x] of s0.rels) {
       if (!s1.rels.has(e)) { out.push({ kind: "RelDelete", eid: e, key: rkey(x), rtype: x.type, start: x.start, end: x.end, props: x.props }); continue; }
       props(x.props, s1.rels.get(e).props, (p, old, nv, removed) =>
-        out.push({ kind: removed ? "RelPropRemove" : "RelPropSet", eid: e, key: rkey(x), prop: p, old, new: nv, rtype: x.type }));
+        out.push({ kind: removed ? "RelPropRemove" : "RelPropSet", eid: e, key: rkey(x), prop: p, old, new: nv, rtype: x.type, start: x.start, end: x.end }));
     }
-    const k = (c) => [ORDER.indexOf(c.kind), c.key, c.prop || "", c.label || ""];
+    // content breaks ties (parallel relationships, identical unkeyed creates), as in changeset.diff
+    const blank = (v) => (v && typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length ? null : v);
+    const k = (c) => [ORDER.indexOf(c.kind), c.key, c.prop || "", c.label || "", jdump(blank(c.props) ?? null),
+      jdump(c.new ?? null), jdump(c.old ?? null)];
     out.sort((a, b) => {
       const x = k(a), y = k(b);
-      return x[0] - y[0] || cmp(x[1], y[1]) || cmp(x[2], y[2]) || cmp(x[3], y[3]);
+      return x[0] - y[0] || cmp(x[1], y[1]) || cmp(x[2], y[2]) || cmp(x[3], y[3]) || cmp(x[4], y[4]) || cmp(x[5], y[5])
+        || cmp(x[6], y[6]);
     });
     return out;
   }

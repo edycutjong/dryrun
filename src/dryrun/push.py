@@ -177,10 +177,20 @@ def totals(report: Any) -> dict[str, int]:
 def push_and_parity(run: Path, env_file: Path, db: Any, slice_path: Path, statements: list[str], params: dict[str, Any],
                     changes: list[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer, questions: list[pinned.Question],
                     pre_answers: dict[str, list[str]], post_answers: dict[str, list[str]]) -> dict[str, Any]:
+    approved = run / "approved.rl"
+    try:  # the approved store holds the write committed: never leave it behind, whatever path returns
+        return _push_and_parity(run, env_file, db, slice_path, statements, params, changes, s0, s1, keyer, questions,
+                                pre_answers, post_answers, approved)
+    finally:
+        approved.unlink(missing_ok=True)
+
+
+def _push_and_parity(run: Path, env_file: Path, db: Any, slice_path: Path, statements: list[str], params: dict[str, Any],
+                     changes: list[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer, questions: list[pinned.Question],
+                     pre_answers: dict[str, list[str]], post_answers: dict[str, list[str]], approved: Path) -> dict[str, Any]:
     import relate
 
     P: dict[str, Any] = {"mode": "push"}
-    approved = run / "approved.rl"
     approved_store(slice_path, approved, statements, params)
     ro = relate.connect(database=str(approved), read_only=True)
     try:
@@ -225,16 +235,21 @@ def push_and_parity(run: Path, env_file: Path, db: Any, slice_path: Path, statem
                         "expected": {k: len(v) for k, v in expected.items()}}
     if landed != expected:
         P["whole_graph"]["diff"] = {"landed": landed, "expected": expected}
-    # re-push: must leave Neo4j's canonical graph unchanged
-    again = run_push(env_file, approved, scope_file, dry=False)
-    canon_again = canonical(neo4j_snapshot(db), keyer)
-    P["repush"] = {"exit": again["exit"], "totals": totals(again["report"]), "canonical_unchanged": canon_again == canon_after}
-    P["repush_noop"] = again["exit"] == 0 and canon_again == canon_after
+    # re-push: must leave Neo4j's canonical graph unchanged. Only after a push that landed exactly what was rehearsed:
+    # after a failed push or a mismatch, a second write to Neo4j would bury the finding (DR5).
+    if res["exit"] == 0 and P["parity_ok"] and landed == expected:
+        again = run_push(env_file, approved, scope_file, dry=False)
+        canon_again = canonical(neo4j_snapshot(db), keyer)
+        P["repush"] = {"exit": again["exit"], "totals": totals(again["report"]),
+                       "canonical_unchanged": canon_again == canon_after}
+        P["repush_noop"] = again["exit"] == 0 and canon_again == canon_after
+    else:
+        P["repush"] = {"skipped": "the push failed or did not land exactly the rehearsed changes"}
+        P["repush_noop"] = False
     P["neo4j_counts"] = {"before": {"nodes": len(before.nodes), "rels": len(before.rels)},
                          "after": {"nodes": len(after_snap.nodes), "rels": len(after_snap.rels)}}
     P["at"] = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     P["ok"] = not P.get("error") and P["parity_ok"] and P["whole_graph"]["equal"] and P["repush_noop"]
-    approved.unlink(missing_ok=True)
     return P
 
 
