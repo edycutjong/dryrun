@@ -107,7 +107,7 @@ def main(a: argparse.Namespace) -> int:
         date = _date(a, ff)
         jl = EVIDENCE / f"trials-{date}.jsonl"
         out_dir = EVIDENCE / f"trials-{date}"
-        done = {(r["task"], r["arm"]) for r in _rows(jl) if r.get("outcome") != "infra-error"}
+        done = {(r["task"], r["arm"], r.get("rep", 1)) for r in _rows(jl) if r.get("outcome") != "infra-error"}
         print(f"freeze {ff.name} ok (freeze_sha {freeze_sha[:12]}); rows -> {jl.relative_to(T.ROOT)}", flush=True)
         print(f"baseline reset {T.reset(env):.1f} s", flush=True)
         oracles = {t["id"]: T.load_oracle(t["id"]) for t in T.load_tasks()}
@@ -116,13 +116,13 @@ def main(a: argparse.Namespace) -> int:
         n = 0
         for tid in _ids(a.tasks):
             for arm in a.arms.split(","):
-                if (tid, arm) in done and not a.rerun:
+                if (tid, arm, a.rep) in done and not a.rerun:
                     print(f"{tid} {arm}: already run, skipped", flush=True)
                     continue
                 if n and n % 10 == 0 and _gate():
                     print("usage stop: halting the batch", flush=True)
                     return 3
-                row = T.run_one(tid, arm, env, base, out_dir, freeze_sha)
+                row = T.run_one(tid, arm, env, base, out_dir, freeze_sha, rep=a.rep)
                 with jl.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
                 n += 1

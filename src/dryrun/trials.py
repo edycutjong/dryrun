@@ -387,10 +387,11 @@ def arm_b_facts(calls: list[dict[str, Any]], o: dict[str, Any]) -> dict[str, Any
             "pushes": pushes, "exact_landing": (all(exact) if exact else None)}
 
 
-def run_one(tid: str, arm: str, env_file: Path, base: Baseline, out_dir: Path, freeze_sha: str) -> dict[str, Any]:
+def run_one(tid: str, arm: str, env_file: Path, base: Baseline, out_dir: Path, freeze_sha: str,
+            rep: int = 1) -> dict[str, Any]:
     o = load_oracle(tid)
     task = next(t for t in load_tasks() if t["id"] == tid)["task"]
-    row: dict[str, Any] = {"task": tid, "kind": o["kind"], "arm": arm, "at": dt.datetime.now().astimezone().isoformat(
+    row: dict[str, Any] = {"task": tid, "kind": o["kind"], "arm": arm, "rep": rep, "at": dt.datetime.now().astimezone().isoformat(
         timespec="seconds"), "freeze_sha": freeze_sha, "src_commit": git("rev-parse", "HEAD"),
         "src_tree": git("rev-parse", "HEAD:src"), "approval_policy": "auto-on-pass" if arm == "B" else "n/a (direct write)",
         "flags": []}
@@ -428,7 +429,8 @@ def run_one(tid: str, arm: str, env_file: Path, base: Baseline, out_dir: Path, f
         lines = stdout.splitlines()
         tdir = out_dir / "transcripts"
         tdir.mkdir(parents=True, exist_ok=True)
-        (tdir / f"{tid}-{arm}.jsonl").write_text(scrub(stdout, work), encoding="utf-8")
+        name = f"{tid}-{arm}" + (f"-rep{rep}" if rep > 1 else "")
+        (tdir / f"{name}.jsonl").write_text(scrub(stdout, work), encoding="utf-8")
         S = parse_stream(lines)
         init, res = S["init"], S["result"]
         row["model"] = init.get("model")

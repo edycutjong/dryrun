@@ -269,6 +269,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--date", help="evidence date stamp (default today)")
     s.add_argument("--freeze", help="freeze file (default the newest evidence/trials-freeze-*.txt)")
     s.add_argument("--rerun", action="store_true", help="run rows that already exist again (both rows are kept)")
+    s.add_argument("--rep", type=int, default=1, help="replicate number (1 = the pre-registered run; 2+ = labelled replicates)")
     s.set_defaults(fn=cmd_trials)
     return p
 
