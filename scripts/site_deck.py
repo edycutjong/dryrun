@@ -153,14 +153,15 @@ def deck(F: dict[str, Any], chip: str) -> str:
 
     # 3 — the loop
     stations = [
-        ("Pull", "relate pull", "the slice the write can touch → slice.rl", n(r1["pull"]["slice"]["nodes"]), ""),
-        ("Rehearse", "conn.rollback()", "write in a Relate transaction; ask before and after", f"{lk['b']}→{lk['a']}", "hold"),
-        ("Explain", "ddmin", "1-minimal changes · what push cannot carry", f"{len(r2['gap'])}/{len(r2['changes'])}", "hold"),
-        ("Push", "relate push", "only the approved, rehearsed state", f"{tot['created']}/{tot['updated']}", ""),
-        ("Re-ask", "parity", "the pinned questions, on Neo4j", f"{F['parity'][0]}/{F['parity'][1]}", "after"),
+        ("Pull", "relate pull", "the slice the write can touch → slice.rl", n(r1["pull"]["slice"]["nodes"]), "", "nodes"),
+        ("Rehearse", "conn.rollback()", "write in a Relate transaction; ask before and after", f"{lk['b']}→{lk['a']}", "hold", "rows, unasked"),
+        ("Explain", "ddmin", "1-minimal changes · what push cannot carry", f"{len(r2['gap'])}/{len(r2['changes'])}", "hold", "cannot carry"),
+        ("Push", "relate push", "only the approved, rehearsed state", f"+{tot['created']}", "", f"{tot['created']} created · {tot['updated']} updated"),
+        ("Re-ask", "parity", "the pinned questions, on Neo4j", f"{F['parity'][0]}/{F['parity'][1]}", "after", "equal on Neo4j"),
     ]
-    st_html = "".join(f'<li class="s-st"><span class="s-lampdot{(" v-" + v) if v else ""}"><b class="data">{e(g)}</b></span><p class="s-st-n">{e(a)}</p>'
-                      f'<p class="s-st-c data">{e(b)}</p><p class="s-st-d">{e(c)}</p></li>' for a, b, c, g, v in stations)
+    st_html = "".join(f'<li class="s-st s-st-{a.lower().replace("-", "")}"><span class="s-lampdot{(" v-" + v) if v else ""}"><b class="data">{e(g)}</b></span>'
+                      f'<span class="s-lamp-sub data">{e(u)}</span><p class="s-st-n">{e(a)}</p>'
+                      f'<p class="s-st-c data">{e(b)}</p><p class="s-st-d">{e(c)}</p></li>' for a, b, c, g, v, u in stations)
     S.append(slide(3, "s-loop", f"""
 <h2 class="s-h2">One loop. Relate runs pull, rehearse and push.</h2>
 <ol class="s-flow" data-stage>{st_html}</ol>
@@ -189,8 +190,8 @@ def deck(F: dict[str, Any], chip: str) -> str:
 <li data-k="4"><b>Why</b> <span class="data">{k1}: 1-minimal · {red1['alone_flip']} of {red1['of']} flip it alone</span></li>
 </ol>""", notes(
         "Press → to step. Pull, then the route sets amber: the write is rehearsed, nothing proven yet.",
-        f"One section turns red: lock-file-sections goes from {lk['b']} rows to {lk['a']}, which nobody asked for. Delta debugging names {k1}, a 1-minimal "
-        f"change that flips the answer; {red1['alone_flip']} of the {red1['of']} changes each change it on their own, and none alone reproduces "
+        f"One section turns red: lock-file-sections goes from {lk['b']} rows to {lk['a']}, which nobody asked for. {k1} is the 1-minimal set ddmin reports; "
+        f"the red outlines are the {red1['alone_flip']} of the {red1['of']} changes that each change it on their own, and none alone reproduces "
         f"{lk['b']} → {lk['a']}. Nothing is pushed."),
         steps=4))
 
@@ -229,7 +230,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
         "Same model, claude-sonnet-5-5 headless, same prompt. Arm B's Neo4j write tool is replaced by rehearse, push and verify; a write lands only "
         "through push after a PASS, and the harness approved every PASS automatically (auto-on-pass). No human approved.",
         f"The cost is real: B held {t['held'][1]} tasks to A's {t['held'][0]}, and landed {t['clean'][1]} cleanly to A's {t['clean'][0]}. B's zero is enforced by its gate, "
-        "and 6 of 60 B runs declared as expected an answer the oracle says should not change. Both arms read a copy pulled before the agent started, "
+        f"and {t['widened']} of {t['rep_runs'][1]} B runs declared as expected an answer the oracle says should not change. Both arms read a copy pulled before the agent started, "
         "so part of A's count comes from stale reads. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix.")))
 
     # 7 — Relate is the engine
@@ -237,9 +238,10 @@ def deck(F: dict[str, Any], chip: str) -> str:
     assert push_cmd.startswith("relate push ") and "--rel-mode keyed" in push_cmd
     src = {f: (ROOT / "src" / "dryrun" / f).read_text(encoding="utf-8") for f in ("rehearse.py", "slice.py", "cypher.py", "mcp_server.py")}
     assert "conn.autocommit = False" in src["rehearse.py"] and "conn.rollback()" in src["rehearse.py"]
-    assert '"pull", "--from"' in src["slice.py"] and "query_type" in src["cypher.py"] and "relate serve --mcp" in src["mcp_server.py"]
+    assert '"pull", "--from", str(env_file)' in src["slice.py"] and "relate serve --mcp" in src["mcp_server.py"]
+    assert 'conn.execute("EXPLAIN " + s' in src["rehearse.py"] and "summ.query_type" in src["rehearse.py"]
     assert (ROOT / "records" / "demo-pass.rl").exists()
-    caps = [("Pull", 'relate pull --from neo4j --query slice.scope.cypher'), ("Rehearse", "conn.autocommit = False … conn.rollback()"),
+    caps = [("Pull", 'relate pull --from neo4j.env --query slice.scope.cypher'), ("Rehearse", "conn.autocommit = False … conn.rollback()"),
             ("Classify", "query_type from EXPLAIN"), ("Agent", "relate serve --mcp stdio --read-only"),
             ("Push", "relate push --rel-mode keyed --nodes-update add"), ("Tab", f"@relate/relate-wasm {w['version']}"),
             ("Record", "records/demo-pass.rl")]
@@ -249,9 +251,9 @@ def deck(F: dict[str, Any], chip: str) -> str:
 <h2 class="s-h2">Relate is the engine. Remove it and nothing runs.</h2>
 <ol class="s-caps">{plates}</ol>""",
         notes(
-        "Seven Relate surfaces carry the loop. Pull: src/dryrun/slice.py calls relate pull --from (the Neo4j env file) --query (the scope) --database (slice.rl). "
+        "Seven Relate surfaces carry the loop. Pull: src/dryrun/slice.py calls relate pull --from (the Neo4j env file, neo4j.env) --query (the scope) --database (slice.rl). "
         "Rehearse: src/dryrun/rehearse.py sets conn.autocommit = False, runs the write, asks the questions, then conn.rollback(). Classify: query_type from EXPLAIN "
-        "(src/dryrun/cypher.py). Agent: relate serve --mcp stdio --read-only gives the agent its read tools (trials/mcp-B.json).",
+        "(src/dryrun/rehearse.py). Agent: relate serve --mcp stdio --read-only gives the agent its read tools (trials/mcp-B.json).",
         f"Push: {e(push_cmd.replace('<neo4j.env>', 'the env file'))} (runs/demo/push.json). Tab: @relate/relate-wasm {w['version']}, self-hosted. Record: records/demo-pass.rl opens "
         "with plain relate query --read-only. In the agent trials, arm B never had a raw write tool to Neo4j: Relate's read tools, plus Dry run's rehearse, push and verify.")))
 
@@ -262,7 +264,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
 <div><dt>rebuild, bulk rename slice</dt><dd class="data">{w['rebuild']['bulk-fix']} ms <span>median of {min(w['rebuilds'])}</span></dd></div>
 <div><dt>rebuild, dedupe slice</dt><dd class="data">{w['rebuild']['dedupe']} ms <span>median of {min(w['rebuilds'])}</span></dd></div></dl>
 <p class="s-lede">No Neo4j here: best verdict UNCHECKED, never PASS.</p></div>
-<figure class="s-shot"><img src="../assets/try-tab-2x.png" width="1360" height="1120" loading="lazy" decoding="async" alt="A capture of the Try tab after one click on the bulk rename, cropped to the verdict: HOLD; lock-file-sections, changed and unasked, 10 rows to 0">
+<figure class="s-shot"><img src="../assets/try-tab-2x.png" width="1360" height="972" loading="lazy" decoding="async" alt="A capture of the Try tab after one click on the bulk rename, cropped to the verdict: HOLD; lock-file-sections, changed and unasked, 10 rows to 0">
 <figcaption class="data">capture of /try/, cropped</figcaption></figure>""", notes(
         "The browser rebuilds the committed slice in Relate WASM on every click, applies the write, and asks the same pinned questions.",
         f"A parity test runs the tab's engine in Node {e(w['node'].lstrip('v').split('.')[0])} on the same WASM and engine.js the page loads: {w['checks']} checks, 0 failures: "
@@ -274,7 +276,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
     import re as _re
     cost = _re.search(r"Dry run held (\d+) tasks the agent alone landed cleanly", QUOTES[1][1])
     assert cost and t["nadv"] == 20 and wg["nodes_added"] == 22 and "22 duplicate nodes" in QUOTES[2][1], cost
-    items = [(f"{t['nadv']}/{t['ntasks']}", "tasks are adversarial, written by the author: counts, not a rate."),
+    items = [(f"{t['nadv']}/{t['ntasks']}", "adversarial tasks, author-written: counts, not a rate."),
              (cost.group(1), "tasks Dry run held that the agent alone landed cleanly."),
              (str(wg["nodes_added"]), "duplicates stay on Neo4j: push cannot carry the delete.")]
     qs = "".join(f'<div class="s-q"><p class="s-q-n data">{e(fig)}</p><p>{e(txt)}</p></div>' for fig, txt in items)
@@ -295,11 +297,12 @@ def deck(F: dict[str, Any], chip: str) -> str:
 cd dryrun &amp;&amp; docker compose up -d
 uv sync
 uv run dryrun demo
-<span class="tl gap"># no Docker: the committed rehearsals</span>
-uv run dryrun demo --no-docker</pre></div>
+
+<span class="tl gap"># no Docker: the committed rehearsals</span>uv run dryrun demo --no-docker</pre></div>
 <div class="s-qr-box s-qr-lg"><div class="s-qr" data-stage>{qr}</div><p class="data">dryrun-phi.vercel.app</p>
 <p class="s-links data">/try/ · in your browser<br>/judge/ · the evidence</p></div>
-</div>""", notes(
+</div>
+<p class="s-url data">dryrun-phi.vercel.app</p>""", notes(
         f"Clone, start Neo4j with Docker, run the demo: pull, rehearse, hold, push, parity. The demo itself takes 10–13 s on an M1 Max once Neo4j is up "
         f"and seeded: {t_rec} s recorded, {t_fc} s from a fresh clone and {t_fd} s wall-clock including uv run on another.",
         f"Or open the tab and edit the write yourself. Every measured number in this deck has a file in evidence/ or runs/ (the {F['reused']}-file reuse count is in docs/DISCLOSURE.md).")))
