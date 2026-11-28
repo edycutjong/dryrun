@@ -5,11 +5,13 @@ tool: an agent's write reaches Neo4j only as rehearse → PASS → an approval b
 `human` (default): a person runs `dryrun approve <run>`. Policy `auto-on-pass` exists only for the measured agent trials
 and is written into every approval it makes.
 
-Expect-widened rule (added after the agent trials): the server remembers, for its session, every pinned answer a
-rehearsal reported as changed although the request did not expect it. If a later rehearsal's `expect` names one of
+Expect-widened rule (added after the agent trials): the server remembers, in its runs directory (`.unasked.json`,
+so a restart does not reset it), every pinned answer a rehearsal reported as changed although the request did not
+expect it. If a later rehearsal's `expect` names one of
 those answers, the reply flags it, and `auto-on-pass` will not approve a PASS whose changed answers include it: a person
 has to run `dryrun approve`. The agent writes `expect`, so the gate cannot tell a justified declaration from a
-convenient one; this rule hands the convenient-looking ones to a person instead of trusting them.
+convenient one; this rule hands the convenient-looking ones to a person instead of trusting them. It cannot see a wide
+`expect` declared before any rehearsal reported the answer, nor one sent to a server with a different runs directory.
 """
 
 from __future__ import annotations
@@ -43,7 +45,7 @@ def note_unasked(seen: dict[str, str], out: dict[str, Any], rehearsal_id: str) -
 
 
 def expect_widened(seen: dict[str, str], out: dict[str, Any]) -> list[dict[str, Any]]:
-    """Ids in this rehearsal's `expect` that an earlier rehearsal in the session reported as changed-unasked.
+    """Ids in this rehearsal's `expect` that an earlier rehearsal (this runs directory) reported as changed-unasked.
 
     `blocks_auto_approval` is true when the answer also changed in this rehearsal, i.e. the PASS depends on the widened
     declaration; an id that did not change here did not decide the verdict.
@@ -97,7 +99,11 @@ class Service:
 
     def __init__(self, env_file: Path, pinned_dir: Path, runs_dir: Path, approval: str = "human"):
         self.env_file, self.pinned_dir, self.runs_dir, self.approval = env_file, pinned_dir, runs_dir, approval
-        self.unasked: dict[str, str] = {}  # pinned id -> first rehearsal in this session that changed it unexpected
+        # pinned id -> first rehearsal that changed it unexpected. Kept in the runs directory, so restarting the server
+        # (or a second session on the same runs directory) does not forget it; a different runs directory starts empty.
+        self.unasked_file = runs_dir / ".unasked.json"
+        self.unasked: dict[str, str] = (json.loads(self.unasked_file.read_text(encoding="utf-8"))
+                                        if self.unasked_file.exists() else {})
 
     def rehearse(self, write: str, params: dict[str, Any] | None = None, expect: list[str] | None = None) -> dict[str, Any]:
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -117,8 +123,13 @@ class Service:
             return unreachable(e)
         except PullTimeout as e:
             return pull_timeout_reply(e, run)
+        if self.unasked_file.exists():  # another session on this runs directory may have added to it
+            self.unasked = {**json.loads(self.unasked_file.read_text(encoding="utf-8")), **self.unasked}
         widened = expect_widened(self.unasked, out)
+        before = dict(self.unasked)
         note_unasked(self.unasked, out, run.name)
+        if self.unasked != before:
+            self.unasked_file.write_text(json.dumps(self.unasked, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         if widened:
             (run / "expect-widened.json").write_text(json.dumps(widened, indent=2) + "\n", encoding="utf-8")
         return rehearse_reply(out, run, self.approval, widened)
@@ -136,8 +147,8 @@ class Service:
             held = auto_approval_refused(run)
             if held:
                 return {"pushed": False, "refused": "auto-on-pass does not approve this PASS: expect names "
-                        + ", ".join(held) + ", which an earlier rehearsal in this session reported as changed but not "
-                        "expected. A person decides: dryrun approve " + str(run), "nothing_written": True}
+                        + ", ".join(held) + ", which an earlier rehearsal on this runs directory reported as changed but "
+                        "not expected. A person decides: dryrun approve " + str(run), "nothing_written": True}
             push.approve(run, reh["record_sha256"], "PASS", yes=True)
             ap = pipeline.load_json(run / "approval.json")
             ap["approved_by"] = "auto-on-pass policy (agent trial arm B)"

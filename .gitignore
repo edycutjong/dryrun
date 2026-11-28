@@ -30,3 +30,4 @@ relate-download/
 /runs/*/approved.rl
 /runs/*/.scratch.rl*
 /tmp-*
+/runs/.unasked.json

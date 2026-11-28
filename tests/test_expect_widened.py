@@ -77,7 +77,8 @@ class _NoDB:
 
 def test_service_session_refuses_auto_approval_after_widening(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     outs = iter([_out("HOLD", ["capabilities-unverified"], []),
-                 _out("PASS", ["capabilities-unverified"], ["capabilities-unverified"])])
+                 _out("PASS", ["capabilities-unverified"], ["capabilities-unverified"]),
+                 _out("PASS", ["capabilities-unverified"], ["capabilities-unverified"])])  # the third: after a restart
 
     def prepare(run: Path, write: str, meta: dict[str, Any], pinned_dir: Path) -> None:
         run.mkdir(parents=True)
@@ -106,5 +107,12 @@ def test_service_session_refuses_auto_approval_after_widening(tmp_path: Path, mo
     p = svc.push(r2["rehearsal_id"])
     assert p["pushed"] is False and "capabilities-unverified" in p["refused"] and p["nothing_written"] is True
     assert not (run2 / "approval.json").exists()
-    # a fresh session (a new server process) has no memory of the first rehearsal
-    assert Service(tmp_path / "none.env", tmp_path / "pinned", tmp_path / "runs").unasked == {}
+    # a restarted server on the same runs directory remembers the first rehearsal: widening after a restart is flagged too
+    again = Service(tmp_path / "none.env", tmp_path / "pinned", tmp_path / "runs", approval="auto-on-pass")
+    assert again.unasked == {"capabilities-unverified": r1["rehearsal_id"]}
+    r3 = again.rehearse("MATCH (n:Flag {id: 'a'}) SET n.x = 1", expect=["capabilities-unverified"])
+    assert r3["expect_widened"][0]["blocks_auto_approval"] is True
+    p3 = again.push(r3["rehearsal_id"])
+    assert p3["pushed"] is False and "capabilities-unverified" in p3["refused"]
+    # a different runs directory starts with no memory
+    assert Service(tmp_path / "none.env", tmp_path / "pinned", tmp_path / "other-runs").unasked == {}
