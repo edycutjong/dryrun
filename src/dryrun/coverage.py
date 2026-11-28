@@ -54,6 +54,8 @@ def scope_counts(conn: Any, db: Any, questions: list[Question], cov: Coverage) -
 
 
 def anchors_and_labels(conn: Any, db: Any, fp: cypher.Footprint, cov: Coverage) -> None:
+    for u in fp.unplaced:  # the slice cannot be chosen for a pattern no label places: never claim it is complete
+        cov.miss("unplaced-pattern", detail=u, hint="name a label on the node (or a keyed anchor) so the slice can hold it")
     labels_whole = {a.label for a in fp.anchors if a.key is None}
     if fp.unbounded:
         labels_whole |= fp.labels

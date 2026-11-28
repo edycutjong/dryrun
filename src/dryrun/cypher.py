@@ -136,7 +136,7 @@ def looks_like_write(statement: str) -> bool:
 
 # ---- the write's footprint (architecture §3, part 2) ----------------------------------------------------------------
 
-_NODE = re.compile(r"\(\s*(?P<var>[A-Za-z_]\w*)?\s*(?P<labels>(?::\s*`?[A-Za-z_][\w]*`?\s*)*)(?P<props>\{[^{}]*\})?\s*\)")
+_NODE = re.compile(r"\(\s*(?P<var>[A-Za-z_]\w*)?\s*(?P<labels>:[^{}()]*?)?\s*(?P<props>\{[^{}]*\})?\s*\)")
 _REL = re.compile(r"^\s*<?-\s*(?:\[(?P<body>[^\]]*)\])?\s*->?\s*$")
 _KEYVAL = re.compile(r"`?(\w+)`?\s*:\s*('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|-?\d+(?:\.\d+)?|true|false)")
 
@@ -159,12 +159,15 @@ class Footprint:
     length: int = 0  # the longest chained pattern, in hops
     anchors: list[Anchor] = field(default_factory=list)
     deletes: bool = False  # DELETE / DETACH DELETE: every type counts for the deleted nodes
+    deleted_labels: set[str] = field(default_factory=set)
+    unplaced: list[str] = field(default_factory=list)  # patterns no label places: the slice cannot be chosen for them
     notes: list[str] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
         return {"labels": sorted(self.labels), "types": sorted(self.types), "untyped": self.untyped,
                 "unbounded": self.unbounded, "length": self.length, "anchors": [a.to_json() for a in self.anchors],
-                "deletes": self.deletes, "notes": self.notes}
+                "deletes": self.deletes, "deleted_labels": sorted(self.deleted_labels), "unplaced": self.unplaced,
+                "notes": self.notes}
 
 
 def _unquote(s: str) -> Any:
@@ -190,16 +193,51 @@ def _rel_hops(body: str | None) -> tuple[list[str], int | None]:
     return types, int(hi) if hi else None
 
 
+def _longest_simple_path(edges: dict[str, list[tuple[str, int]]], cap: int = 22) -> int:
+    """Largest hop total over simple paths of the (small) pattern graph: how far a write can reach from an anchor."""
+    if len(edges) > cap:
+        return sum(h for vs in edges.values() for _, h in vs) // 2
+    best = 0
+
+    def dfs(v: str, seen: set[str], total: int) -> None:
+        nonlocal best
+        best = max(best, total)
+        for w, h in edges.get(v, []):
+            if w not in seen:
+                seen.add(w)
+                dfs(w, seen, total + h)
+                seen.discard(w)
+
+    for v in edges:
+        dfs(v, {v}, 0)
+    return best
+
+
 def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[str, ...]]) -> Footprint:
-    """Labels, types, anchors and pattern length of a write (one statement or a `;`-list)."""
+    """Labels, types, anchors and pattern length of a write (one statement or a `;`-list).
+
+    Pattern length is the sum of hops over each group of patterns that share a variable, across clauses, so a reach
+    written as `MATCH (a)-[:T]->(b) MATCH (b)-[:U]->(c)` counts 2. A pattern chain in which no node carries a label (on
+    itself or on its variable anywhere in the write), or a label expression with `!`/`%`, is reported in `unplaced`:
+    the slice cannot be chosen for it, and coverage turns that into INCOMPLETE.
+    """
     fp = Footprint()
     text = substitute(strip_comments(write), params)
     masked = mask_strings(text)
     fp.deletes = bool(re.search(r"\bDELETE\b", masked, re.I))
-    nodes = list(_NODE.finditer(masked))
+    nodes = [m for m in _NODE.finditer(masked) if m.start() == 0 or not (masked[m.start() - 1].isalnum()
+                                                                          or masked[m.start() - 1] == "_")]
+    var_labels: dict[str, set[str]] = {}
+    node_labels: list[list[str]] = []
     anchors: dict[tuple[str, str], Anchor] = {}
     for nm in nodes:
-        labels = [lb.strip(" `") for lb in re.findall(r":\s*`?([A-Za-z_]\w*)`?", nm.group("labels") or "")]
+        raw = nm.group("labels") or ""
+        if re.search(r"[!%]", raw):
+            fp.unplaced.append(f"label expression {raw.strip()!r} cannot be placed")
+        labels = re.findall(r"[A-Za-z_]\w*", raw)
+        node_labels.append(labels)
+        if nm.group("var"):
+            var_labels.setdefault(nm.group("var"), set()).update(labels)
         if not labels:
             continue
         fp.labels.update(labels)
@@ -207,24 +245,39 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
         lits = {k: _unquote(v) for k, v in _KEYVAL.findall(props)}
         for lb in labels:
             kp = keys.get(lb)
-            if kp and all(p in lits for p in kp):
+            if kp and all(p in lits for p in kp) and "|" not in raw:
                 key = {p: lits[p] for p in kp}
                 anchors.setdefault((lb, json.dumps(key, sort_keys=True)), Anchor(lb, key))
             else:
                 anchors[(lb, "*")] = Anchor(lb, None)
-    # a label bound without a key literal anchors every node of it, which subsumes its keyed anchors
     whole = {lb for (lb, k) in anchors if k == "*"}
     fp.anchors = sorted((a for (lb, k), a in anchors.items() if k == "*" or lb not in whole),
                         key=lambda a: (a.label, json.dumps(a.key, sort_keys=True)))
-    # relationship patterns and chain length: consecutive node patterns joined by a relationship pattern
-    chain = 0
-    best = 0
-    for prev, cur in zip(nodes, nodes[1:], strict=False):
-        between = masked[prev.end():cur.start()]
-        rm = _REL.match(between)
+    # chains (consecutive node patterns joined by a relationship pattern) and variable-sharing groups
+    parent = list(range(len(nodes)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first_of: dict[str, int] = {}
+    for i, nm in enumerate(nodes):
+        v = nm.group("var")
+        if v:
+            if v in first_of:
+                parent[find(i)] = find(first_of[v])
+            else:
+                first_of[v] = i
+    hops_at: list[tuple[int, int]] = []
+    chains: list[list[int]] = [[0]] if nodes else []
+    for i in range(1, len(nodes)):
+        rm = _REL.match(masked[nodes[i - 1].end():nodes[i].start()])
         if rm is None:
-            chain = 0
+            chains.append([i])
             continue
+        chains[-1].append(i)
         types, hops = _rel_hops(rm.group("body"))
         if types:
             fp.types.update(types)
@@ -233,10 +286,30 @@ def footprint(write: str, params: dict[str, Any] | None, keys: dict[str, tuple[s
         if hops is None:
             fp.unbounded = True
             hops = 0
-        chain += hops
-        best = max(best, chain)
-    # a relationship pattern written with an anonymous end, e.g. (a)-[:T]->() is covered above; bare `--` too
-    fp.length = best
+        parent[find(i)] = find(i - 1)
+        hops_at.append((i, hops))
+    # pattern graph: one vertex per variable (anonymous nodes are their own vertex), one weighted edge per relationship
+    vid = {i: (nodes[i].group("var") or f"#{i}") for i in range(len(nodes))}
+    edges: dict[str, list[tuple[str, int]]] = {}
+    for i, h in hops_at:
+        a_, b_ = vid[i - 1], vid[i]
+        edges.setdefault(a_, []).append((b_, h))
+        edges.setdefault(b_, []).append((a_, h))
+    fp.length = _longest_simple_path(edges)
+
+    def labelled(i: int) -> bool:
+        v = nodes[i].group("var")
+        return bool(node_labels[i]) or bool(v and var_labels.get(v))
+
+    placed_groups = {find(i) for i in range(len(nodes)) if labelled(i)}
+    for ch in chains:
+        if not any(find(i) in placed_groups for i in ch):
+            seg = masked[nodes[ch[0]].start():nodes[ch[-1]].end()]
+            fp.unplaced.append(f"no label places the pattern {seg.strip()[:80]!r}")
+    m = re.findall(r"\bDELETE\s+([A-Za-z_][\w \t,]*)", masked, re.I)
+    for group in m:
+        for v in re.findall(r"[A-Za-z_]\w*", group.split("\n")[0]):
+            fp.deleted_labels |= var_labels.get(v, set())
     if fp.unbounded:
         fp.notes.append("unbounded variable-length pattern: whole-label scope for every label it can reach")
     return fp
@@ -253,16 +326,23 @@ def pull_statements(fp: Footprint) -> list[str]:
         if fp.untyped:
             out.append("MATCH (a)-[r]->(b) RETURN a, r, b")
         return out
-    rel = ""
-    if fp.length > 0:
-        types = "" if fp.untyped or not fp.types else ":" + "|".join(f"`{t}`" for t in sorted(fp.types))
-        rel = f"-[{types}*0..{fp.length}]-()"
+    types = "" if fp.untyped or not fp.types else ":" + "|".join(f"`{t}`" for t in sorted(fp.types))
     for a in fp.anchors:
         where = ""
         if a.key:
             where = " WHERE " + " AND ".join(f"a.`{k}` = {literal(v)}" for k, v in a.key.items())
-        if rel:
-            out.append(f"MATCH p = (a:`{a.label}`){rel}{where} RETURN p")
+            if fp.length > 0:
+                out.append(f"MATCH p = (a:`{a.label}`)-[{types}*0..{fp.length}]-(){where} RETURN p")
+            else:
+                out.append(f"MATCH (a:`{a.label}`){where} RETURN a")
         else:
-            out.append(f"MATCH (a:`{a.label}`){where} RETURN a")
+            # every node of the label: copy hop by hop (DISTINCT), never enumerate whole paths from every node
+            out.append(f"MATCH (a:`{a.label}`) RETURN a")
+            for k in range(1, fp.length + 1):
+                if k == 1:
+                    out.append(f"MATCH (a:`{a.label}`)-[r{types}]-(b) RETURN a, r, b")
+                else:
+                    out.append(f"MATCH (a:`{a.label}`)-[{types}*{k - 1}..{k - 1}]-(x)-[r{types}]-(b) RETURN DISTINCT x, r, b")
+        if a.label in fp.deleted_labels:  # a deleted node loses every relationship: pull them all, one hop
+            out.append(f"MATCH (a:`{a.label}`)-[r]-(b){where} RETURN a, r, b")
     return out
