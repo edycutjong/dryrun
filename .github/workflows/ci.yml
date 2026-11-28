@@ -86,7 +86,7 @@ jobs:
           python-version: '3.12'
       - name: pip-audit (requirements exported from uv.lock)
         run: |
-          uv export --locked --no-hashes --no-emit-project -o /tmp/requirements.txt
+          uv export --locked --all-extras --no-hashes --no-emit-project -o /tmp/requirements.txt
           uvx pip-audit --requirement /tmp/requirements.txt --disable-pip --no-deps
 
   build:

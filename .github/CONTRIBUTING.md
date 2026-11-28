@@ -8,7 +8,7 @@ Thanks for looking. Issues and small pull requests are welcome.
 git clone https://github.com/edycutjong/dryrun && cd dryrun
 uv sync                      # Python 3.10+; relate-db is pinned in pyproject.toml
 uv run pytest -rs            # tests that need Docker Neo4j skip with a printed reason
-docker compose up -d && uv run pytest -rs -m neo4j   # the real round trip
+bash scripts/install_relate.sh && docker compose up -d && uv run dryrun init && uv run pytest -rs -m neo4j   # the real round trip
 ```
 
 ## Before you open a PR

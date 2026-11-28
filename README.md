@@ -308,7 +308,7 @@ uv run pytest -rs     # 69 passed on the last full run: evidence/pytest-2026-11-
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4; `ci.yml` is unchanged since). Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
 ## 📁 Project Structure
 
@@ -351,7 +351,7 @@ on 2026-11-28.
 | File | Origin | What changed |
 |---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141` | Relate version 1.0.1 → 1.4.0 |
-| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure, the quality and secret-scan jobs; dropped the Python matrix, coverage gate, pip-audit, build, end-to-end, performance and deploy-gate stages; new Docker Neo4j round-trip job |
+| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure, the quality and secret-scan jobs; dropped the Python matrix, coverage gate, end-to-end, performance and deploy-gate stages; new Docker Neo4j round-trip job, pip-audit and build jobs rewritten for uv |
 | `.gitignore` | `edycutjong/witness@8ad2141` | most entries kept; `.tools/`, the `/runs/` rules and `!.env.example` added; `out/` and `/export/` dropped |
 | `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, description, dependencies, dev dependencies, requires-python, scripts, line-length, target-version and pytest markers are Dry run's; the coverage config and per-file ruff ignores dropped |
 | `LICENSE` | `edycutjong/witness@8ad2141` | none (Apache-2.0 text) |
