@@ -1,0 +1,30 @@
+# P7 fresh clone check, 2026-11-28; clone of edycutjong/dryrun at b9a33ca9170241c2f6c3c6619fc73dfb4a368230 into ~/.cache/dryrun-final (deleted afterwards); DO_NOT_TRACK=1 on every relate process
+## Docker path
+$ docker compose up -d -> exit 0; dryrun-neo4j reused (Running, Healthy); dryrun-seed recreated; seed log: nodes=4285 relationships=9442 constraints=11
+$ uv run dryrun demo --yes -> exit 0
+6:  relate pull: 2637 nodes / 3065 relationships in 2.60 s (Neo4j, same statements: 2637 / 3065; counts match)
+7:  verdict: HOLD  (held on: answers)
+21:  relate pull: 951 nodes / 3380 relationships in 1.95 s (Neo4j, same statements: 951 / 3380; counts match)
+22:  verdict: HOLD  (held on: transport)
+43:  relate pull: 951 nodes / 3380 relationships in 1.29 s (Neo4j, same statements: 951 / 3380; counts match)
+44:  verdict: PASS
+54:  push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.51 s
+55:    parity on Neo4j: 9/9 pinned answers equal the rehearsal
+56:    whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
+57:    re-push: no-op (Neo4j canonical graph unchanged)
+60:records: records/cypherlite-hold.rl, demo-hold.rl, demo-pass.rl (open read-only: relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport")
+61:demo: as expected
+## No-Docker path
+$ uv run dryrun demo --no-docker -> exit 0
+    whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
+    re-push: no-op (Neo4j canonical graph unchanged)
+$ scripts/install_relate.sh -> exit 0 (project-local .tools/relate-1.4.0; not ~/.local/bin)
+Good "relate-release" signature for relate-release with ED25519 key SHA256:BfnIA0YD0h+ldihdq8V1k/xFY91lm8mRCuVS21+3kzA
+relate-darwin-arm64: OK
+Relate v1.4.0
+$ .tools/relate-1.4.0/relate query --database records/demo-pass.rl --read-only ... -> exit 0
+rows[1]{r.verdict,r.answers,r.transport}:
+  PASS,answers: 1 changed (0 unasked),transport: push can carry all 65 changes
+timings:
+  {"elapsed_ms":3.31425,"parse_ms":1.007417,"plan_ms":0.48033400000000004,"execute_ms":1.767,"lex_parse_ms":0.353167,"rewrite_ms":0.056959,"lower_ms":0.279292,"result_generation_ms":0.012}
+$ git checkout -- runs records -> exit 0; git status entries: 0; HEAD b9a33ca9170241c2f6c3c6619fc73dfb4a368230

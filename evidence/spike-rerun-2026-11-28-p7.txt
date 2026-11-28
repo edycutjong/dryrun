@@ -1,0 +1,16 @@
+# spike re-run p7 2026-11-28; cmd: DO_NOT_TRACK=1 uv run python bench/spike.py --out /tmp/dryrun-p7/spike (wipes and re-seeds local Neo4j volume per script)
+neo4j {'nodes': 4285, 'rels': 9442, 'constraints': 11}
+pull {'seconds': 0.239, 'slice': {'nodes': 238, 'rels': 1128}, 'neo4j_same_query': {'nodes': 238, 'rels': 1128}, 'constraints_in_slice': 11}
+params [{'old': 'push-allow-plaintext', 'new': 'pull-allow-plaintext'}, {'old': 'push-query', 'new': 'pull-query'}]
+first write (MERGE + DELETE) {'RelCreate': 4, 'RelDelete': 13, 'NodeDelete': 2} flipped ['flags-of-push'] push cannot apply 15 of 19 changes restored True counters ok True
+revised write (additive) {'PropSet': 2, 'RelCreate': 4} flipped ['flags-of-push'] push can apply all 6 changes restored True counters ok True
+hand check first True
+hand check revised True
+replay {'first': True, 'revised': True}
+trials {'n': 1000, 'seed': 20261128, 'change_set_size': 19, 'wall_s': 2.018, 'trials_per_s': 495.6, 'p50_ms': 1.83, 'p95_ms': 3.67, 'max_ms': 54.43, 'counts_restored': 1000, 'what': 'subset apply (closure_a) -> ask both in-slice pinned questions -> rollback -> count check'}
+ddmin first flags-of-push 19 -> 1 0.01s 1-minimal True
+ddmin revised flags-of-push 6 -> 1 0.00s 1-minimal True
+push 0 {'created': 4, 'updated': 6, 'skipped': 0} exact True parity {'flags-of-push': True, 'undocumented-flags': True} outside unchanged True re-push {'created': 0, 'updated': 10, 'skipped': 0} noop True
+delete check True [['push-allow-plaintext', 6], ['push-query', 7]] [['push-allow-plaintext', 6], ['push-query', 7]] {'nodes_added': 0, 'nodes_removed': 0, 'rels_added': 4, 'rels_removed': 0}
+parallel True [[{}]] -> [[{'anchor': 'dryrun-parallel'}]]
+verdict GO {'pull_counts_match': True, 'diff_correct_hand_checked': True, 'counts_restored_every_rollback': True, 'trials_per_s_ge_50': True, 'push_lands_with_parity': True, 'repush_noop': True} -> /tmp/dryrun-p7/spike/spike-2026-11-28.json

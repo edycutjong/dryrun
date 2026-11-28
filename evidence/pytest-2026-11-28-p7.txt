@@ -1,0 +1,11 @@
+date: 2026-11-28
+git rev-parse HEAD: b9a33ca9170241c2f6c3c6619fc73dfb4a368230
+relate --version: Relate v1.4.0
+relate-db: (eval):1: no such file or directory: ./.tools/relate-1.4.0/relate-db
+neo4j image: neo4j:2026.10.2-community
+uname -m: arm64
+command: DO_NOT_TRACK=1 uv run pytest -rs
+---
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 33.98s
