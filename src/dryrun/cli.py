@@ -333,6 +333,8 @@ def main(argv: list[str] | None = None) -> int:
               "or pass --env with NEO4J_URI, NEO4J_USERNAME and NEO4J_PASSWORD.", file=sys.stderr)
         return 2
     except FileNotFoundError as e:
+        if not str(e.filename or "").endswith((".json", ".rl", ".cypher")):
+            raise  # a missing executable or other file: the traceback names it
         print(f"dryrun: {e.filename or e}: not found. Is the run directory right? A run needs `dryrun pull` first "
               "(rehearse), `dryrun rehearse` (approve, push, verify).", file=sys.stderr)
         return 2

@@ -79,6 +79,7 @@ function presetById(id) { return S.data[S.scenario].writes.find((w) => w.id === 
 function presetWrite() { const w = presetById(S.preset); return w && $("write").value.trim() === w.statement.trim() ? w : null; }
 
 function selectPreset(id, run = true) {
+  if (S.busy) return;
   const w = presetById(id);
   S.preset = id;
   S.on = new Set(w.changes.map((_, i) => i));
@@ -183,6 +184,7 @@ function setBusy(b) { S.busy = b; $("run").disabled = b; }
 
 async function rehearse() {
   if (!S.scenario) return;
+  S.rerun = false; // this run reads the current switches; only changes made while it runs ask for another
   const d = S.data[S.scenario];
   const w = presetWrite();
   const text = $("write").value;
@@ -301,7 +303,7 @@ function renderStrip(r, expect = []) {
     const ob = li.querySelector("[data-off]");
     if (ob) ob.addEventListener("click", () => {
       for (const i of w.alone_flips[q.id]) closureOff(i, w.changes, S.on);
-      renderPlates(); rehearse();
+      renderPlates(); schedule();
     });
     strip.appendChild(li);
   }

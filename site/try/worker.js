@@ -6,7 +6,11 @@ import { Engine } from "./engine.js";
 const ready = init();
 const engines = {};
 
-self.onmessage = async (e) => {
+// One job at a time: rehearse() awaits (hashing), and two interleaved jobs would share one store.
+let queue = Promise.resolve();
+self.onmessage = (e) => { queue = queue.then(() => handle(e)); };
+
+async function handle(e) {
   const { id, type, scenario, file, args } = e.data;
   try {
     await ready;
@@ -27,4 +31,4 @@ self.onmessage = async (e) => {
   } catch (err) {
     self.postMessage({ id, ok: false, error: String(err && err.message ? err.message : err), trap: isWasmTrap(err) });
   }
-};
+}

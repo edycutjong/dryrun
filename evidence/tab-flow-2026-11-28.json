@@ -1,7 +1,7 @@
 {
- "first_verdict_s": 0.98,
+ "first_verdict_s": 0.89,
  "bulk_verdict": "HOLD",
- "bulk_proof": "rebuilt 2,637 nodes / 3,065 rels in 483 ms · canonical slice hash 8166968419b8… = dryrun's hash of runs/cypherlite/slice.rl · write 7 ms · post-state de5de15bd002… = record",
+ "bulk_proof": "rebuilt 2,637 nodes / 3,065 rels in 430 ms · canonical slice hash 8166968419b8… = dryrun's hash of runs/cypherlite/slice.rl · write 7 ms · post-state de5de15bd002… = record",
  "bulk_recorded": "Recorded live run (cypherlite/rehearsal.json, coverage checked against Neo4j): HOLD — answers: 1 changed (1 unasked); transport: push can carry all 11 changes.",
  "bulk_unasked": [
   "lock-file-sections"
