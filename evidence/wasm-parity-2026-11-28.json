@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T02:57:27.015Z",
+  "at": "2026-11-28T03:24:18.193Z",
   "relate_wasm": {
     "package": "@relate/relate-wasm",
     "version": "1.4.0",
@@ -18,13 +18,11 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        579.6,
-        471.1,
-        464.9,
-        465.9,
-        465
+        542.8,
+        458.5,
+        471
       ],
-      "rebuild_ms_median": 465.9,
+      "rebuild_ms_median": 471,
       "nodes": 2637,
       "rels": 3065
     },
@@ -46,9 +44,9 @@
       },
       "changes": 11,
       "ms": {
-        "rebuild": 464.7,
-        "write": 8.5,
-        "total": 1037.4
+        "rebuild": 452.7,
+        "write": 7.1,
+        "total": 863.6
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -76,13 +74,11 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        251.6,
-        252.2,
-        254,
-        255.6,
-        251.6
+        247.1,
+        249.6,
+        249.9
       ],
-      "rebuild_ms_median": 252.2,
+      "rebuild_ms_median": 249.6,
       "nodes": 951,
       "rels": 3380
     },
@@ -104,9 +100,9 @@
       },
       "changes": 215,
       "ms": {
-        "rebuild": 270.5,
-        "write": 13.7,
-        "total": 561.3
+        "rebuild": 250.9,
+        "write": 12.8,
+        "total": 463.1
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -143,9 +139,9 @@
       },
       "changes": 65,
       "ms": {
-        "rebuild": 247.2,
-        "write": 9,
-        "total": 520.8
+        "rebuild": 263.3,
+        "write": 9.7,
+        "total": 481.4
       },
       "verdict_tab": "UNCHECKED",
       "verdict_recorded": "PASS",
@@ -162,6 +158,16 @@
           "switched_off": 8,
           "answer_returns": true
         }
+      }
+    },
+    {
+      "scenario": "dedupe",
+      "write": "edited-writes",
+      "checks": {
+        "anchor_miss_is_hold_changed_nothing": true,
+        "read_is_refused_as_read": true,
+        "float_write_rehearses": true,
+        "guard_refuses_load_csv": true
       }
     }
   ]

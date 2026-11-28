@@ -164,3 +164,18 @@ def test_verify_reports_parity_mismatch_with_a_repro(seeded, tmp_path: Path):
         assert [r["q"] for r in got] == ["flags-of-push"]
     finally:
         conn.close()
+
+
+def test_mcp_verify_returns_the_mismatch_rows(seeded, tmp_path: Path):
+    """DR5 over MCP: verify on a run whose push is not on the seeded graph returns parity_ok false WITH the rows."""
+    import shutil
+
+    from dryrun.mcp_server import Service
+    from dryrun.neo4j_http import DEFAULT_ENV
+
+    runs = tmp_path / "runs"
+    shutil.copytree(ROOT / "runs" / "demo", runs / "demo", ignore=shutil.ignore_patterns("slice.rl"))
+    out = Service(DEFAULT_ENV, ROOT / "pinned", runs).verify("demo")
+    assert out["parity_ok"] is False
+    assert [r["question"] for r in out["mismatch_rows"]] == ["flags-of-push"]
+    assert out["mismatch"]["repro"].endswith("parity-mismatch.rl")

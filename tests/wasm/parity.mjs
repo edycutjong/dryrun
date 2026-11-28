@@ -96,6 +96,23 @@ for (const sc of index) {
   }
 }
 
+// Tab behaviour on edited writes (no Python record to compare): the verdict the CLI rules give for the same shapes
+{
+  const data = JSON.parse(readFileSync(join(site, "try", "data", "dedupe.json"), "utf8"));
+  const eng = new Engine(RelateDb, data);
+  const row = { scenario: "dedupe", write: "edited-writes", checks: {} };
+  const miss = await eng.rehearse({ statement: "MATCH (f:Flag {id: 'no-such-flag'}) SET f.note = 'x'", params: {} });
+  const vm = decide(miss, [], []);
+  check(row, "anchor_miss_is_hold_changed_nothing", vm.verdict === "HOLD" && vm.reasons[0].includes("changed nothing"), vm.verdict);
+  const rd = await eng.rehearse({ statement: "MATCH (f:Flag) RETURN count(f) AS n", params: {} });
+  check(row, "read_is_refused_as_read", decide(rd, [], []).verdict === "REFUSED" && rd.kind === "READ");
+  const fl = await eng.rehearse({ statement: "MATCH (f:Flag {id: 'database'}) SET f.score = 1.5", params: {} });
+  check(row, "float_write_rehearses", !fl.error && fl.changes.length === 1 && fl.changes[0].kind === "PropSet", fl.error ?? "");
+  const rf = guard("LOAD CSV FROM 'file:///x.csv' AS r CREATE (:Flag {id: r[0]})", rules);
+  check(row, "guard_refuses_load_csv", rf.length === 1 && rf[0].startsWith("LOAD CSV"));
+  results.push(row);
+}
+
 const report = {
   at: new Date().toISOString(), relate_wasm: version, node: process.version,
   machine: `${os.type()} ${os.arch()} ${os.cpus()[0]?.model ?? ""}`.trim(),

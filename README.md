@@ -8,9 +8,9 @@ the write lands. It:
 3. show which of the team's pinned questions would change their answers, and which changes `relate push` could not carry;
 4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j.
 
-**Status: in development.** The core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`:
-`rehearse`, `push`, `verify`), and the agent trials below are measured. The browser tab (`site/try/`) rebuilds the
-committed slice in Relate WASM.
+**Status:** the core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`,
+`verify`); the agent trials below are measured; the browser tab (`site/try/`) rebuilds the committed slice in Relate
+WASM. Hardening and documentation continue until the submission deadline.
 
 **Live:** https://dryrun-phi.vercel.app — the tab at [`/try/`](https://dryrun-phi.vercel.app/try/), every number with
 its file and re-run command at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
@@ -18,21 +18,28 @@ its file and re-run command at [`/judge/`](https://dryrun-phi.vercel.app/judge/)
 ## The agent trials, measured (2026-11-28)
 
 30 write tasks on the docs graph, frozen before the first trial ran (`evidence/trials-freeze-2026-11-28.txt`; the freeze
-commit precedes the first trial in git history). **13 of the 30 were built as traps by the author, so the counts are not a
-base rate of agent failure.** Same model in both arms (claude-sonnet-5-5 via Claude Code headless, effort medium), each
-task once per arm (N = 1 per cell):
+commit precedes the first trial in git history). **The author wrote the tasks: 13 are traps and 7 more are push-gap
+tasks, so 20 of the 30 are adversarial by design and the counts are not a base rate of agent failure.** Same model in
+both arms (claude-sonnet-5-5 via Claude Code headless, effort medium), each task once per arm (N = 1 per cell):
 
 | per arm, 30 tasks | agent alone | agent with Dry run |
 |---|---|---|
-| a pinned answer the task did not name changed in Neo4j | **4** | **0** (enforced by the gate) |
-| hidden-probe answer changed (the gate never sees these) | 2 | 0 |
-| intended change landed, cleanly | 20 | 13 |
+| a pinned answer the task did not name changed in Neo4j | **4** | **0** (by construction: see below) |
+| hidden-probe answer changed (the same rows as above, not separate evidence) | 2 | 0 |
+| intended change landed, no harm | 22 | 15 |
+| intended change landed, cleanly (also no collateral) | 20 | 13 |
 | held, Neo4j unchanged | 4 | 15 |
 | false alarms | 0 | 0 |
 
+How to read it. B's 0 is enforced by the gate: a write that changes an unnamed pinned answer cannot land, so the count
+measures bypasses instead, and 3 B rows (t08, t22, t27) declared a pinned answer as expected that the oracle says should not
+change. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
+re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
+t01–t05 were re-run on the fix and those rows are reported.
+
 Replicates (the 20 trap and push-gap tasks, twice more per arm): agent alone 13 of 60 runs changed a pinned answer, with
 Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
-changes (deletes, key changes, property removals) `relate push` cannot carry. Every row, failure and transcript: `evidence/trials-2026-11-28.md`.
+changes (deletes, key changes, property removals) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
 
 ## The core flow, measured: `dryrun demo` (2026-11-28)
 
@@ -53,7 +60,7 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   rehearsal; a canonical diff of the whole Neo4j graph equals exactly the rehearsed changes; a second push left Neo4j
   unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
   cannot carry, and Dry run does not perform it.
-- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone`.
+- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2.
 
 ## Relate in the browser tab (`site/try/`)
 
@@ -66,10 +73,17 @@ registry's sha512).
 
 Measured by `node tests/wasm/parity.mjs` on the same files the page loads (`evidence/wasm-parity-2026-11-28.json`,
 Node 22, Apple M1 Max): the tab shows the full CLI slices, not reduced ones (2,637 nodes / 3,065 relationships rebuilt in
-a median 466 ms; 951 / 3,380 in 252 ms), and the rebuilt slice's canonical hash equals `dryrun`'s hash of the pulled
-`slice.rl`. 39 of 39 checks pass: answers before and after, post-state hash, change set, push gap and verdict equal the
-committed records; the merge-key statements reproduce the same post-state; each recorded 1-minimal set changes its
-answer. The tab cannot check coverage (no Neo4j there), so a write that passes on the slice reads UNCHECKED, never PASS.
+a median 471 ms, a whole click 864 ms; 951 / 3,380 in 250 ms, a click 463 ms), and the rebuilt slice's canonical hash
+equals `dryrun`'s hash of the pulled `slice.rl` (`dryrun replay` prints that content hash). On a slow CPU it is slower:
+the same run held to the M1 Max's efficiency cores (`taskpolicy -c background`, a pessimistic stand-in for a low-end
+laptop; `evidence/wasm-parity-ecores-2026-11-28.json`) rebuilds the bulk-fix slice in 2.9 s (a click 4.8 s) and the
+dedupe slice in 1.6 s (a click 2.8 s). No mid-range laptop was measured.
+
+All 43 checks pass: answers before and after, post-state hash, change set and push gap equal the committed records; the
+verdict equals the record for the two HOLDs and reads UNCHECKED where the record says PASS; the merge-key statements
+reproduce the same post-state; each recorded 1-minimal set changes its answer; an edited write whose anchor matches
+nothing is a HOLD, a read is refused, a float value rehearses. The tab cannot check coverage (no Neo4j there), so a write
+that passes on the slice reads UNCHECKED, never PASS. A write still running after 20 s is stopped and reads HOLD.
 
 ## The round-trip spike (2026-11-28)
 
@@ -118,7 +132,7 @@ questions read. In the spike these are `HAS_FLAG` (Command → Flag) and `DOCUME
 
 ## Setup and run
 
-**Without Docker** (needs `uv`; `relate-db` comes from PyPI; no Relate CLI, no network after install).
+**Without Docker** (needs `uv`; `relate-db` comes from PyPI; no Neo4j, no Relate CLI).
 It re-runs the three committed rehearsals from their committed slices and compares them with the recorded runs. Push is
 shown as the recorded `relate push --dry-run` plan, labelled as a plan:
 
@@ -137,16 +151,16 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 docker compose up -d
 uv sync
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
-uv run pytest -rs             # 52 tests on real Relate, the seeded Neo4j and Relate WASM (seed-only ones skip after a demo push)
+uv run pytest -rs             # 57 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
 docker compose down -v && docker compose up -d     # back to the seed
 ```
 
 `dryrun demo` rewrites `runs/` and `records/` with your own run (`git checkout -- runs records` restores the committed
 ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
-4 INCOMPLETE, 5 REFUSED; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
+4 INCOMPLETE, 5 REFUSED, 6 UNCHECKED from `replay --write`; 2 for a refused pull, approve or push; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
 ends HOLD), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
 each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28.txt`. MCP: `uv sync --extra mcp`,
-then `uv run dryrun mcp`. With colima, clone under your home directory: colima shares only `$HOME` with its VM, and the
+then `uv run dryrun mcp`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
 seed service's bind mounts arrive empty otherwise.
 
 The spike (`bench/spike.py`) still runs:
@@ -175,8 +189,8 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 ## AI use, third-party tools, keys
 
 - **Built with AI.** The code, tests and docs were written by Claude Code (Anthropic's Claude models) working from the
-  author's specification, in sessions the author directed and reviewed; outside models reviewed the design. Every
-  number in this repo comes from a run, with its raw output committed in `evidence/`.
+  author's specification, in sessions the author directed and reviewed. Every measured number in this README comes from
+  a run whose raw output is committed in `evidence/` or `runs/`.
 - **AI inside the product:** none in the rehearsal itself. `dryrun pull/rehearse/push/verify/replay`, the MCP server and
   the browser tab run without any model or key. The agent trials (`dryrun trials run`) drive an agent: Claude Code
   headless with `claude-sonnet-5-5` (provider Anthropic), signed in through the Claude Code CLI's own login; no API key is
@@ -195,7 +209,8 @@ on 2026-11-28.
 |---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141` | Relate version 1.0.1 → 1.4.0 |
 | `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure and lint jobs; new Docker Neo4j round-trip job |
-| `.gitignore`, `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, dependencies, scripts are Dry run's |
+| `.gitignore` | `edycutjong/witness@8ad2141` | most entries kept; `.tools/`, the `/runs/` rules and `!.env.example` added, a few Witness entries dropped |
+| `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, dependencies, scripts, line-length and target-version are Dry run's |
 | `LICENSE` | `edycutjong/witness@8ad2141` | none (Apache-2.0 text) |
 
 Techniques re-implemented without copying code, and the full table: `docs/DISCLOSURE.md`.

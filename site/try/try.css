@@ -11,12 +11,13 @@ main { padding: 0 clamp(16px, 4vw, 40px) 32px; max-width: 1440px; margin: 0 auto
 textarea { width: 100%; min-height: 180px; resize: vertical; background: #171d18; color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: 12px; font: 400 13.5px/1.55 var(--font-data); transition: border-color var(--t) var(--ease); }
 textarea:hover { border-color: var(--unlit); }
 textarea:focus { border-color: var(--before); outline: none; }
+textarea:focus-visible { outline: 2px solid var(--before); outline-offset: 2px; }
 .params { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 .params details summary { cursor: pointer; transition: color var(--t) var(--ease); }
 .params details summary:hover { color: var(--ink); }
 .params pre { max-height: 180px; overflow: auto; background: #171d18; border: 1px solid var(--rule); padding: 8px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .actions { display: flex; align-items: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
-.status { color: var(--muted); font-size: 13px; }
+.status { color: var(--muted); font: 400 13.5px/1.4 var(--font-body); }
 .plates-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .plate-tools { display: flex; gap: 6px; }
 .btn.small { font-size: 13px; padding: 7px 10px; }
@@ -52,7 +53,7 @@ textarea:focus { border-color: var(--before); outline: none; }
 .vlines div { overflow-wrap: anywhere; }
 .recorded { margin: 10px 0 0; font-size: 14px; }
 .proof { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; overflow-wrap: anywhere; }
-.proof .ok { color: var(--after); }
+.proof .ok { color: var(--ink); font-weight: 400; }  /* green is reserved for parity on Neo4j */
 .proof .bad { color: var(--hold-text); }
 
 .strip { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -88,6 +89,8 @@ textarea:focus { border-color: var(--before); outline: none; }
 .register table { width: 100%; border-collapse: collapse; font: 400 13px/1.4 var(--font-data); }
 .register th { text-align: left; font: 700 13px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); padding: 8px 6px; border-bottom: 1px solid var(--rule); }
 .register td { padding: 7px 6px; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.register td:nth-child(2) { font-family: var(--font-body); }
+.register td:nth-child(1) { white-space: nowrap; }
 .register td.v-HOLD, .register td.v-REFUSED { color: var(--hold-text); }
 .register td.v-UNCHECKED { color: var(--before); }
 

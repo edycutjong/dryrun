@@ -6,13 +6,21 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const TITLES = { "bulk-fix": "Bulk text fix", dedupe: "Dedupe flags" };
 
-const S = { index: [], rules: [], data: {}, scenario: null, preset: null, on: new Set(), last: null, busy: false, seq: 0 };
+const S = { index: [], rules: [], data: {}, inWorker: new Set(), scenario: null, preset: null, on: new Set(), last: null, busy: false, seq: 0 };
+const WATCHDOG_MS = 20000; // a runaway write: the worker is stopped and restarted, the verdict is HOLD (like --write-timeout)
 let worker, pending = new Map(), msgId = 0;
 
 function startWorker() {
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onmessage = (e) => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); p(e.data); } };
   worker.onerror = (e) => status(`the engine failed to start: ${e.message || "worker error"}`, true);
+  S.inWorker = new Set();
+}
+async function ensureLoaded(id) {
+  if (S.inWorker.has(id)) return { ok: true };
+  const res = await call({ type: "load", scenario: id, file: S.index.find((s) => s.id === id).file });
+  if (res.ok) { S.inWorker.add(id); S.data[id] = res.data; }
+  return res;
 }
 const call = (msg) => new Promise((resolve) => { const id = ++msgId; pending.set(id, resolve); worker.postMessage({ id, ...msg }); });
 
@@ -35,7 +43,7 @@ async function boot() {
   $("run").addEventListener("click", () => rehearse());
   $("allon").addEventListener("click", () => { const w = presetWrite(); if (!w) return; S.on = new Set(w.changes.map((_, i) => i)); renderPlates(); schedule(); });
   $("alloff").addEventListener("click", () => { if (!presetWrite()) return; S.on = new Set(); renderPlates(); schedule(); });
-  $("write").addEventListener("input", () => { renderPresetButtons(); renderPlates(); });
+  $("write").addEventListener("input", () => { renderPresetButtons(); renderPlates(); renderNames(); });
   $("write").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") rehearse(); });
   const want = new URLSearchParams(location.search).get("s");
   await selectScenario(index.some((s) => s.id === want) ? want : index[0].id);
@@ -47,12 +55,11 @@ async function selectScenario(id) {
     const b = $(`tab-${sc.id}`);
     b.setAttribute("aria-pressed", String(sc.id === id));
   }
-  if (!S.data[id]) {
+  if (!S.inWorker.has(id)) {
     status(`loading the ${TITLES[id] || id} slice…`); setBusy(true);
-    const res = await call({ type: "load", scenario: id, file: S.index.find((s) => s.id === id).file });
+    const res = await ensureLoaded(id);
     setBusy(false);
     if (!res.ok) { status(`could not load the slice: ${res.error}`, true); return; }
-    S.data[id] = res.data;
   }
   const d = S.data[id];
   S.last = null;
@@ -68,8 +75,8 @@ function selectPreset(id, run = true) {
   S.preset = id;
   S.on = new Set(w.changes.map((_, i) => i));
   $("write").value = w.statement;
-  $("task").innerHTML = `<b>Request:</b> “${esc(w.task)}”` +
-    (w.expect.length ? ` <span class="data">· names: ${w.expect.map(esc).join(", ")}</span>` : ` <span class="data">· names no pinned question</span>`);
+  $("task").innerHTML = `<b>Request:</b> “${esc(w.task)}” <span class="data" id="names"></span>`;
+  renderNames();
   const p = w.params || {};
   const keys = Object.keys(p);
   $("params").innerHTML = keys.length
@@ -78,6 +85,13 @@ function selectPreset(id, run = true) {
   renderPresetButtons();
   renderPlates();
   if (run) rehearse();
+}
+
+function renderNames() {
+  const w = presetById(S.preset), el = $("names");
+  if (!w || !el) return;
+  el.textContent = !presetWrite() ? "· your edited write names no pinned question, so any changed answer counts as unasked"
+    : w.expect.length ? `· names: ${w.expect.join(", ")}` : "· names no pinned question";
 }
 
 function renderPresetButtons() {
@@ -175,6 +189,7 @@ async function rehearse() {
       const v = decide({ kind: "WRITE", flipped: [], changes: [], gap: [] }, [], refusals);
       S.last = { r: null, v, full: false, custom: true };
       renderVerdict(v, null, w, false); renderStrip(null); logRow(label, 0, v.verdict, 0); renderPlates();
+      setBusy(false);
       status("refused before running: nothing was applied");
       return;
     }
@@ -183,12 +198,27 @@ async function rehearse() {
   const args = w && !full
     ? { stmts: w.apply_order.filter((i) => S.on.has(i)).map((i) => w.changes[i].stmt) }
     : { statement: text, params };
-  const res = await call({ type: "rehearse", scenario: S.scenario, args });
-  if (seq !== S.seq) return; // a newer click superseded this one
+  const loaded = await ensureLoaded(S.scenario);
+  if (!loaded.ok) { setBusy(false); status(`could not load the slice: ${loaded.error}`, true); return; }
+  let timer;
+  const res = await Promise.race([
+    call({ type: "rehearse", scenario: S.scenario, args }),
+    new Promise((resolve) => { timer = setTimeout(() => resolve({ ok: false, timeout: true }), WATCHDOG_MS); }),
+  ]);
+  clearTimeout(timer);
+  if (res.timeout) {
+    worker.terminate(); pending.clear(); startWorker();
+    const v = { verdict: "HOLD", reasons: [`the write did not finish in ${WATCHDOG_MS / 1000} s in this tab; the engine was stopped and restarted (the CLI ends a runaway write the same way: --write-timeout)`], axes: ["write"], answers: "answers: not read", transport: "transport: not checked", unasked: [] };
+    S.last = { r: null, v, full: false, custom: !w };
+    setBusy(false); renderVerdict(v, null, w, false); renderStrip(null); logRow(label, 0, "HOLD", WATCHDOG_MS);
+    status("stopped a write that ran too long", true);
+    return;
+  }
+  if (seq !== S.seq) return; // a newer click superseded this one (it owns the busy state)
   setBusy(false);
   if (!res.ok) {
     status(res.trap ? "the engine trapped and cannot be reused: reload the page" : `error: ${res.error}`, true);
-    if (res.trap) { worker.terminate(); S.data = {}; startWorker(); }
+    if (res.trap) { worker.terminate(); pending.clear(); startWorker(); }
     return;
   }
   const r = res.r;

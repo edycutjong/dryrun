@@ -1,0 +1,178 @@
+{
+  "at": "2026-11-28T03:25:35.653Z",
+  "relate_wasm": {
+    "package": "@relate/relate-wasm",
+    "version": "1.4.0",
+    "integrity": "sha512-lpnuS2iPzUaQPXNw8TRU1d53BJ122KiiOx8RTQSPAoWQvbqUqHm1xRxWpFn1tHl79azYOh+Gsje4oDHzIOV9rw=="
+  },
+  "node": "v22.22.0",
+  "machine": "Darwin arm64 Apple M1 Max",
+  "failures": 0,
+  "results": [
+    {
+      "scenario": "bulk-fix",
+      "write": null,
+      "checks": {
+        "slice_counts": true,
+        "slice_canon_sha256_equals_cli_slice": true,
+        "answers_before_equal_record": true
+      },
+      "rebuild_ms": [
+        4602.7,
+        2753.3,
+        2938.8,
+        2543.8,
+        6979.4
+      ],
+      "rebuild_ms_median": 2938.8,
+      "nodes": 2637,
+      "rels": 3065
+    },
+    {
+      "scenario": "bulk-fix",
+      "write": "cypherlite-first",
+      "checks": {
+        "guard_passes_preset": true,
+        "no_error": true,
+        "answers_after_equal_record": true,
+        "post_canon_sha256_equals_record": true,
+        "change_set_equals_record": true,
+        "push_gap_equals_record": true,
+        "flipped_equals_record": true,
+        "verdict_consistent_with_record": true,
+        "merge_key_statements_reproduce_post_state": true,
+        "one_minimal_set_flips_lock-file-sections": true,
+        "switch_off_alone_runs_lock-file-sections": true
+      },
+      "changes": 11,
+      "ms": {
+        "rebuild": 2851.3,
+        "write": 21.8,
+        "total": 4783.3
+      },
+      "verdict_tab": "HOLD",
+      "verdict_recorded": "HOLD",
+      "one_minimal": {
+        "lock-file-sections": {
+          "kept": [
+            1
+          ],
+          "flips_in_tab": true
+        }
+      },
+      "switch_off_alone": {
+        "lock-file-sections": {
+          "switched_off": 10,
+          "answer_returns": true
+        }
+      }
+    },
+    {
+      "scenario": "dedupe",
+      "write": null,
+      "checks": {
+        "slice_counts": true,
+        "slice_canon_sha256_equals_cli_slice": true,
+        "answers_before_equal_record": true
+      },
+      "rebuild_ms": [
+        1737.3,
+        1633.5,
+        1367.8,
+        1840,
+        1511.9
+      ],
+      "rebuild_ms_median": 1633.5,
+      "nodes": 951,
+      "rels": 3380
+    },
+    {
+      "scenario": "dedupe",
+      "write": "demo-first",
+      "checks": {
+        "guard_passes_preset": true,
+        "no_error": true,
+        "answers_after_equal_record": true,
+        "post_canon_sha256_equals_record": true,
+        "change_set_equals_record": true,
+        "push_gap_equals_record": true,
+        "flipped_equals_record": true,
+        "verdict_consistent_with_record": true,
+        "merge_key_statements_reproduce_post_state": true,
+        "one_minimal_set_flips_flags-of-push": true,
+        "switch_off_alone_runs_flags-of-push": true
+      },
+      "changes": 215,
+      "ms": {
+        "rebuild": 1515.5,
+        "write": 73.2,
+        "total": 2790.9
+      },
+      "verdict_tab": "HOLD",
+      "verdict_recorded": "HOLD",
+      "one_minimal": {
+        "flags-of-push": {
+          "kept": [
+            34
+          ],
+          "flips_in_tab": true
+        }
+      },
+      "switch_off_alone": {
+        "flags-of-push": {
+          "switched_off": 27,
+          "answer_returns": true
+        }
+      }
+    },
+    {
+      "scenario": "dedupe",
+      "write": "demo-revised",
+      "checks": {
+        "guard_passes_preset": true,
+        "no_error": true,
+        "answers_after_equal_record": true,
+        "post_canon_sha256_equals_record": true,
+        "change_set_equals_record": true,
+        "push_gap_equals_record": true,
+        "flipped_equals_record": true,
+        "verdict_consistent_with_record": true,
+        "merge_key_statements_reproduce_post_state": true,
+        "one_minimal_set_flips_flags-of-push": true,
+        "switch_off_alone_runs_flags-of-push": true
+      },
+      "changes": 65,
+      "ms": {
+        "rebuild": 1614.3,
+        "write": 58,
+        "total": 2573.5
+      },
+      "verdict_tab": "UNCHECKED",
+      "verdict_recorded": "PASS",
+      "one_minimal": {
+        "flags-of-push": {
+          "kept": [
+            13
+          ],
+          "flips_in_tab": true
+        }
+      },
+      "switch_off_alone": {
+        "flags-of-push": {
+          "switched_off": 8,
+          "answer_returns": true
+        }
+      }
+    },
+    {
+      "scenario": "dedupe",
+      "write": "edited-writes",
+      "checks": {
+        "anchor_miss_is_hold_changed_nothing": true,
+        "read_is_refused_as_read": true,
+        "float_write_rehearses": true,
+        "guard_refuses_load_csv": true
+      }
+    }
+  ]
+}

@@ -41,7 +41,9 @@ def main() -> int:
     cl, dh, dm = (j(f"runs/{r}/rehearsal.json") for r in ("cypherlite", "demo-hold", "demo"))
     pc, pd = j("runs/cypherlite/pull.json"), j("runs/demo/pull.json")
     push = j("runs/demo/push.json")
-    wasm_path = latest("wasm-parity-*.json")
+    wasm_path = latest("wasm-parity-20*.json")
+    ecores_path = latest("wasm-parity-ecores-*.json")
+    ecores = json.loads(ecores_path.read_text(encoding="utf-8"))
     wasm = json.loads(wasm_path.read_text(encoding="utf-8"))
     trials_path = latest("trials-*.jsonl")
     rows = [json.loads(line) for line in trials_path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -81,8 +83,13 @@ def main() -> int:
                           f"{r['rebuild_ms_median']} ms over {len(r['rebuild_ms'])} rebuilds; slice hash = CLI slice: "
                           f"{r['checks']['slice_canon_sha256_equals_cli_slice']}", wasm_path.relative_to(ROOT).as_posix(),
                           "node tests/wasm/parity.mjs"))
+    for r in ecores["results"]:
+        if r["write"] is None:
+            calls.append(("Relate WASM", f"tab rebuild on slow cores, {r['scenario']}", f"median {r['rebuild_ms_median']} ms on the "
+                          "efficiency cores only (taskpolicy -c background), a pessimistic stand-in for a low-end laptop",
+                          ecores_path.relative_to(ROOT).as_posix(), "taskpolicy -c background node tests/wasm/parity.mjs"))
     calls.append(("Relate WASM", "tab parity", f"{sum(len(r['checks']) for r in wasm['results'])} checks, {wasm['failures']} "
-                  f"failures (answers, post-state hash, change set, push gap, 1-minimal sets vs the records)",
+                  f"failures (answers, post-state hash, change set, push gap and 1-minimal sets vs the records; edited-write rules)",
                   wasm_path.relative_to(ROOT).as_posix(), "node tests/wasm/parity.mjs"))
 
     def count(arm: str, f: Any) -> int:
@@ -90,12 +97,14 @@ def main() -> int:
 
     ab = [
         ("a pinned answer the task did not name changed", lambda r: bool(r.get("silent_changed"))),
-        ("hidden-probe answer changed", lambda r: bool(r.get("hidden_changed"))),
-        ("landed cleanly", lambda r: bool(r.get("landed_cleanly"))),
+        ("hidden-probe answer changed (the same rows as above, not separate evidence)", lambda r: bool(r.get("hidden_changed"))),
+        ("intended change landed, no harm", lambda r: r.get("outcome") == "landed"),
+        ("landed cleanly (no harm, no collateral)", lambda r: bool(r.get("landed_cleanly"))),
         ("held (Neo4j unchanged)", lambda r: str(r.get("outcome", "")).startswith("held")),
         ("false alarm", lambda r: bool(r.get("false_alarm"))),
     ]
     tasks = sorted({r["task"] for r in prim})
+    bypass = [r["task"] for r in prim if r["arm"] == "B" and r.get("expect_widened")]
     by = {(r["task"], r["arm"]): r for r in prim}
     kind = {r["task"]: r.get("kind", "") for r in prim}
 
@@ -117,7 +126,10 @@ each row names the file and the command that re-runs it. Relate {e(meta['relate_
     H.append(f"""<h2>Agent trials: agent alone (A) vs agent with Dry run (B)</h2>
 <p>{len(tasks)} tasks, frozen before the first trial (<code>evidence/trials-freeze-2026-11-28.txt</code>), one run per task and arm
 (N = 1 per cell), from <code>{e(trials_path.relative_to(ROOT).as_posix())}</code>. The tasks were written by the author and
-{sum(1 for t in tasks if kind[t] in ('silent-flip', 'past-slice'))} of them are traps, so these are counts, not a base rate of agent failure.
+{sum(1 for t in tasks if kind[t] in ('silent-flip', 'past-slice'))} of them are traps and {sum(1 for t in tasks if kind[t] == 'push-gap')} more are push-gap tasks,
+so these are counts, not a base rate of agent failure. B's count of changed pinned answers is enforced by its gate, so it measures bypasses:
+{len(bypass)} B rows ({e(", ".join(bypass))}) declared as expected a pinned answer the oracle says should not change. Both arms read a copy of
+the graph pulled before the agent started, so arm A could not see its own writes when it re-read; part of A's count comes from that.
 Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
 <div class="scroll"><table class="totals"><thead><tr><th scope="col">per arm</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>""")
     for label, f in ab:
@@ -162,7 +174,7 @@ def home(cl: dict[str, Any], dh: dict[str, Any], push: dict[str, Any], count: An
 <main>
 <section class="hero">
 <p class="eyebrow">For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent</p>
-<h1>The agent's bulk fix looks fine. <span class="hl">{lock_before}</span> sections naming the lock files would lose them. Nobody asked for that.</h1>
+<h1>A bulk text fix looks fine. <span class="hl">{lock_before}</span> sections naming the lock files would lose them. Nobody asked for that.</h1>
 <p class="sub">Dry run pulls the slice of the graph a write can touch into Relate, rehearses the write in a Relate transaction that
 is rolled back, and shows which of your pinned questions would change their answers, and which changes <code>relate push</code>
 could not carry. Only the approved, rehearsed state is pushed back to Neo4j, and the pinned questions are asked again there.</p>
@@ -170,9 +182,9 @@ could not carry. Only the approved, rehearsed state is pushed back to Neo4j, and
 </section>
 <section class="strip" aria-label="Measured">
 <div class="cell"><div class="num data">{lock_before} → {lock_after}</div><div class="lab">rows of the pinned question <code>lock-file-sections</code> after the bulk text fix, rehearsed: HOLD, nothing pushed</div></div>
-<div class="cell"><div class="num data">{gap_n} of {gap_of}</div><div class="lab">changes of the agent's dedupe write that <code>relate push</code> cannot carry (it never deletes): HOLD before the push</div></div>
-<div class="cell"><div class="num data">{sum(par.values())} / {len(par)}</div><div class="lab">pinned questions equal on Neo4j after pushing the revised write, as rehearsed</div></div>
-<div class="cell"><div class="num data">{a} vs {b}</div><div class="lab">of {ntasks} frozen agent tasks ended with a pinned answer changed that the task never named: agent alone vs with Dry run ({ntraps} built as traps; N = 1 per cell)</div></div>
+<div class="cell"><div class="num data">{gap_n} of {gap_of}</div><div class="lab">changes of a dedupe write (merge, then delete) that <code>relate push</code> cannot carry, since it never deletes: HOLD before the push</div></div>
+<div class="cell proven"><div class="num data">{sum(par.values())} / {len(par)}</div><div class="lab">pinned questions equal on Neo4j after pushing the revised write, as rehearsed</div></div>
+<div class="cell"><div class="num data">{a} vs {b}</div><div class="lab">of {ntasks} frozen agent tasks ended with a pinned answer changed that the task never named: agent alone vs with Dry run. The author wrote the tasks ({ntraps} traps); with Dry run the 0 is enforced by its gate; N = 1 per cell. <a href="judge/">How to read it</a></div></div>
 </section>
 <section class="steps"><h2>The loop</h2><ol>
 <li><b>Pull</b> the slice the write and the pinned questions touch: <code>relate pull</code> into a fresh single-file store.</li>

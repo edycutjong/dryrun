@@ -48,6 +48,10 @@ def cmd_pull(a: argparse.Namespace) -> int:
     from dryrun import pipeline
 
     run = Path(a.run)
+    if (run / "slice.rl").exists() and not a.replace:
+        print(f"dryrun: {run / 'slice.rl'} exists. A pull writes into a fresh store only; pass --replace to discard this run's "
+              "slice and pull again, or choose a new --out.", file=sys.stderr)
+        return 2
     text, spec = pipeline.load_write(Path(a.write))
     if a.expect:
         spec["expect"] = a.expect
@@ -153,6 +157,7 @@ def cmd_replay(a: argparse.Namespace) -> int:
     out = pipeline.do_rehearse(work, None, a.trial_cap, a.trial_timeout, a.expect or None,
                                write_timeout=a.write_timeout)
     print(f"replay of {src} (no Neo4j; the committed slice {out['slice_sha256'][:12]}… is opened read-only and copied)")
+    print(f"  slice content hash (canonical, as the browser tab prints it): {out.get('slice_canon_sha256', '?')}")
     print(pipeline.summary(out))
     if not a.write and (src / "rehearsal.json").exists():
         rec = pipeline.load_json(src / "rehearsal.json")
@@ -165,10 +170,11 @@ def cmd_replay(a: argparse.Namespace) -> int:
         if (src / "push.json").exists():
             print("  recorded live push: " + push_lines(pipeline.load_json(src / "push.json")).replace("\n", "\n  "))
         ok = same_v and same_c
-    else:
-        ok = True
+        rc = 0 if ok else 1
+    else:  # the judge's own write: the exit code is the verdict's (0 PASS, 3 HOLD, 4 INCOMPLETE, 5 REFUSED, 6 UNCHECKED)
+        rc = int(out["verdict"]["exit"])
     shutil.rmtree(work, ignore_errors=True)
-    return 0 if ok else 1
+    return rc
 
 
 def cmd_demo(a: argparse.Namespace) -> int:
@@ -212,6 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--expect", nargs="*", default=None)
     s.add_argument("--scope-add", action="append", default=None)
     s.add_argument("--max-slice", type=int, default=200_000)
+    s.add_argument("--replace", action="store_true", help="discard RUN's existing slice.rl and pull a fresh one")
     s.set_defaults(fn=cmd_pull)
 
     def reh_opts(sp: argparse.ArgumentParser) -> None:
@@ -295,9 +302,10 @@ def main(argv: list[str] | None = None) -> int:
     t0 = time.perf_counter()
     try:
         rc = a.fn(a)
-    except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+    except httpx.HTTPError as e:
         env = getattr(a, "env", None)
-        print(f"dryrun: cannot reach Neo4j ({e}). Start it with `docker compose up -d`, or point --env at the credentials "
+        print(f"dryrun: cannot reach Neo4j ({type(e).__name__}: {e}). Start it with `docker compose up -d`, "
+              "or point --env at the credentials "
               f"file of a running Neo4j{f' (used: {env})' if env else ''}. Nothing was pulled, rehearsed or pushed.",
               file=sys.stderr)
         return EXIT_UNREACHABLE

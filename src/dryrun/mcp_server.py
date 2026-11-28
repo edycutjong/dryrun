@@ -15,6 +15,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from dryrun import canon, pipeline, push
 
 
@@ -65,10 +67,14 @@ class Service:
         while run.exists():
             n += 1
             run = self.runs_dir / f"{rid}-{n}"
-        pipeline.prepare(run, write, {"params": params or {}, "expect": expect or []}, self.pinned_dir)
-        with pipeline.neo4j(self.env_file) as db:
-            pipeline.do_pull(run, db, self.env_file)
-            out = pipeline.do_rehearse(run, db)
+        try:
+            with pipeline.neo4j(self.env_file) as db:
+                db.query("RETURN 1")  # reach Neo4j before creating anything
+                pipeline.prepare(run, write, {"params": params or {}, "expect": expect or []}, self.pinned_dir)
+                pipeline.do_pull(run, db, self.env_file)
+                out = pipeline.do_rehearse(run, db)
+        except httpx.HTTPError as e:
+            return unreachable(e)
         return rehearse_reply(out, run, self.approval)
 
     def _run(self, rehearsal_id: str) -> Path:
@@ -88,19 +94,33 @@ class Service:
         try:
             with pipeline.neo4j(self.env_file) as db:
                 P = pipeline.do_push(run, db, self.env_file)
+        except httpx.HTTPError as e:
+            return {"pushed": False, **unreachable(e)}
         except (PermissionError, RuntimeError, ValueError) as e:
             return {"pushed": False, "refused": str(e)}
         return {"pushed": P.get("push", {}).get("exit") == 0, "approved_by": P.get("approved_by"),
                 "report": P.get("totals"), "parity": P.get("parity"), "parity_ok": P.get("parity_ok"),
                 "whole_graph_equal": P.get("whole_graph", {}).get("equal"), "repush_noop": P.get("repush_noop"),
-                "error": P.get("error")}
+                "parity_mismatch": P.get("parity_mismatch") or None, "error": P.get("error")}
 
     def verify(self, rehearsal_id: str) -> dict[str, Any]:
         run = self._run(rehearsal_id)
-        with pipeline.neo4j(self.env_file) as db:
-            V = pipeline.do_verify(run, db)
-        return {"parity": V["parity"], "parity_ok": V["parity_ok"], "compared_with": V["compared_with"],
-                "answers_sha256": V["answers_sha256"], "record_sha256": canon.sha256_file(run / "record.rl")}
+        try:
+            with pipeline.neo4j(self.env_file) as db:
+                V = pipeline.do_verify(run, db)
+        except httpx.HTTPError as e:
+            return unreachable(e)
+        out = {"parity": V["parity"], "parity_ok": V["parity_ok"], "compared_with": V["compared_with"],
+               "answers_sha256": V["answers_sha256"], "record_sha256": canon.sha256_file(run / "record.rl")}
+        if not V["parity_ok"]:  # DR5: the rows on each side, and the .rl repro
+            out["mismatch"] = V["mismatch"]
+            out["mismatch_rows"] = pipeline.load_json(Path(V["mismatch"]["json"]))
+        return out
+
+
+def unreachable(e: Exception) -> dict[str, Any]:
+    return {"error": f"neo4j unreachable ({type(e).__name__}: {e})", "nothing_written": True,
+            "hint": "start Neo4j (docker compose up -d) or fix the credentials file the server was started with"}
 
 
 def build(service: Service) -> Any:

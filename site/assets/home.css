@@ -11,6 +11,8 @@ h1 .hl { color: var(--hold-text); }
 .cell:last-child { border-right: 0; }
 .cell:hover { background: rgba(255, 255, 255, .03); }
 .num { font-size: clamp(26px, 3vw, 36px); color: var(--before); }
+.cell.proven .num { color: var(--after); }  /* parity on Neo4j: the only green */
+.lab a { color: var(--ink); }
 .lab { font-size: 14px; margin-top: 8px; }
 .steps h2 { font: 700 22px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; margin: 36px 0 12px; }
 .steps ol { margin: 0; padding-left: 22px; max-width: 900px; }

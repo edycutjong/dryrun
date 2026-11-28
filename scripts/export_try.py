@@ -15,15 +15,15 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
 SCENARIOS = {
     "bulk-fix": (RUNS / "cypherlite", [
-        {"id": "cypherlite-first", "title": "the agent's bulk text fix", "run": RUNS / "cypherlite"}]),
+        {"id": "cypherlite-first", "title": "the bulk text fix", "run": RUNS / "cypherlite"}]),
     "dedupe": (RUNS / "demo", [
-        {"id": "demo-first", "title": "the agent's first write", "run": RUNS / "demo-hold"},
-        {"id": "demo-revised", "title": "the revised write", "run": RUNS / "demo"}]),
+        {"id": "demo-first", "title": "first write: merge, then delete", "run": RUNS / "demo-hold"},
+        {"id": "demo-revised", "title": "revised write: additive", "run": RUNS / "demo"}]),
 }
 
 
 def main() -> int:
-    out_dir = ROOT / "site" / "try" / "data"
+    out_dir = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else ROOT / "site" / "try" / "data"
     out_dir.mkdir(parents=True, exist_ok=True)
     index = []
     for name, (run, writes) in SCENARIOS.items():
@@ -32,7 +32,8 @@ def main() -> int:
         path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8")
         index.append({"id": name, "file": f"data/{name}.json", "nodes": data["slice"]["nodes"],
                       "rels": data["slice"]["rels"], "writes": [w["id"] for w in data["writes"]]})
-        print(f"{path.relative_to(ROOT)}: {data['slice']['nodes']} nodes / {data['slice']['rels']} rels, "
+        shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        print(f"{shown}: {data['slice']['nodes']} nodes / {data['slice']['rels']} rels, "
               f"{path.stat().st_size / 1e6:.2f} MB, writes " +
               ", ".join(f"{w['id']} ({len(w['changes'])} changes, checks {all(w['checks'].values())})"
                         for w in data["writes"]))

@@ -12,7 +12,7 @@ export function jdump(v) {
   if (typeof v === "object") {
     return "{" + Object.keys(v).sort(cmp).map((k) => JSON.stringify(k) + ":" + jdump(v[k])).join(",") + "}";
   }
-  if (typeof v === "number" && !Number.isInteger(v)) throw new Error("float values are not exported to the tab");
+  if (typeof v === "number" && !Number.isInteger(v)) return String(Number(v.toPrecision(12))); // canon.value: 12 significant digits
   return JSON.stringify(v);
 }
 
@@ -37,6 +37,7 @@ export async function sha256(text) {
 }
 
 function value(v) {
+  if (typeof v === "number" && !Number.isInteger(v)) return Number(v.toPrecision(12));
   if (v === null || typeof v !== "object") return v;
   if (Array.isArray(v)) return v.map(value);
   if (v.kind === "node") return { node: sortStr(v.labels), props: value(v.properties) };
@@ -182,8 +183,8 @@ export class Engine {
   async rehearse({ statement, params, stmts }) {
     const t0 = performance.now();
     const rebuildMs = this.rebuild();
-    const sliceHash = await this.canonHash(this.snapshot());
     const s0 = this.snapshot();
+    const sliceHash = await this.canonHash(s0);
     const before = this.ask();
     let stats = null, error = null, kind = "WRITE";
     const t1 = performance.now();
@@ -195,21 +196,31 @@ export class Engine {
       }
     } catch (e) { error = String(e.message || e); }
     const writeMs = performance.now() - t1;
-    const s1 = this.snapshot();
-    const after = this.ask();
-    const changes = this.diff(s0, s1);
-    if (!stmts && !error && changes.length === 0 && stats && Object.values(stats).every((v) => !v)) kind = "READ";
-    const gap = this.pushgap(changes, s0, s1);
-    const flipped = this.data.pinned.map((q) => q.id).filter((id) => jdump(before[id]) !== jdump(after[id]));
+    let after = before, changes = [], gap = [], flipped = [], postHash = null;
+    try {
+      const s1 = this.snapshot();
+      after = this.ask();
+      changes = this.diff(s0, s1);
+      gap = this.pushgap(changes, s0, s1);
+      flipped = this.data.pinned.map((q) => q.id).filter((id) => jdump(before[id]) !== jdump(after[id]));
+      postHash = await this.canonHash(s1);
+    } catch (e) {
+      error = error || `reading the store after the write failed: ${e.message || e}`;
+      after = before; changes = []; gap = []; flipped = [];
+    }
+    // a read only when the statement has no write clause (cypher.looks_like_write); a write that changed nothing is a HOLD
+    if (!stmts && !error && changes.length === 0 && !looksLikeWrite(statement)) kind = "READ";
     return {
-      kind, error, before, after, changes, gap, flipped, sliceHash,
-      postHash: await this.canonHash(s1),
+      kind, error, before, after, changes, gap, flipped, sliceHash, stats,
+      postHash,
       ms: { rebuild: rebuildMs, write: writeMs, total: performance.now() - t0 },
     };
   }
 }
 
-// verdict.decide with coverage not checked (the tab has no Neo4j): the best possible verdict is UNCHECKED, never PASS.
+// A subset of verdict.decide: REFUSED (guard, read), HOLD (write error, empty change set, unasked change, push gap),
+// else UNCHECKED, because the tab has no Neo4j to check coverage against: never PASS. Not ported (they need the CLI's
+// transaction and replay checks): rollback_restored, counter_check_ok, replay_ok and UNSUPPORTED.
 export function decide(r, expect, refusals) {
   const unasked = r.flipped.filter((q) => !expect.includes(q));
   const n = r.changes.length, k = r.gap.filter((g) => !g.carried).length;
@@ -232,6 +243,9 @@ export function decide(r, expect, refusals) {
 export function stripAndMask(text) {
   return text.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''");
+}
+export function looksLikeWrite(text) {
+  return /\b(CREATE|MERGE|SET|DELETE|REMOVE|DETACH|FOREACH)\b/i.test(stripAndMask(text));
 }
 export function guard(text, rules) {
   const t = stripAndMask(text);

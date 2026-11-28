@@ -203,6 +203,7 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
         base = counts(conn)
         s0 = snapshot(conn)
         h0 = canon_hash(s0, keyer)
+        R["slice_canon_sha256"] = h0  # content hash (merge-key identity), equal across engines: the browser tab prints it too
         before = pinned.ask_relate(conn, questions)
         R["slice_counts"] = {"nodes": base[0], "rels": base[1]}
         R["before"] = before

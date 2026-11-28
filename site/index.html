@@ -8,7 +8,7 @@
 <main>
 <section class="hero">
 <p class="eyebrow">For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent</p>
-<h1>The agent's bulk fix looks fine. <span class="hl">10</span> sections naming the lock files would lose them. Nobody asked for that.</h1>
+<h1>A bulk text fix looks fine. <span class="hl">10</span> sections naming the lock files would lose them. Nobody asked for that.</h1>
 <p class="sub">Dry run pulls the slice of the graph a write can touch into Relate, rehearses the write in a Relate transaction that
 is rolled back, and shows which of your pinned questions would change their answers, and which changes <code>relate push</code>
 could not carry. Only the approved, rehearsed state is pushed back to Neo4j, and the pinned questions are asked again there.</p>
@@ -16,9 +16,9 @@ could not carry. Only the approved, rehearsed state is pushed back to Neo4j, and
 </section>
 <section class="strip" aria-label="Measured">
 <div class="cell"><div class="num data">10 → 0</div><div class="lab">rows of the pinned question <code>lock-file-sections</code> after the bulk text fix, rehearsed: HOLD, nothing pushed</div></div>
-<div class="cell"><div class="num data">172 of 215</div><div class="lab">changes of the agent's dedupe write that <code>relate push</code> cannot carry (it never deletes): HOLD before the push</div></div>
-<div class="cell"><div class="num data">9 / 9</div><div class="lab">pinned questions equal on Neo4j after pushing the revised write, as rehearsed</div></div>
-<div class="cell"><div class="num data">4 vs 0</div><div class="lab">of 30 frozen agent tasks ended with a pinned answer changed that the task never named: agent alone vs with Dry run (13 built as traps; N = 1 per cell)</div></div>
+<div class="cell"><div class="num data">172 of 215</div><div class="lab">changes of a dedupe write (merge, then delete) that <code>relate push</code> cannot carry, since it never deletes: HOLD before the push</div></div>
+<div class="cell proven"><div class="num data">9 / 9</div><div class="lab">pinned questions equal on Neo4j after pushing the revised write, as rehearsed</div></div>
+<div class="cell"><div class="num data">4 vs 0</div><div class="lab">of 30 frozen agent tasks ended with a pinned answer changed that the task never named: agent alone vs with Dry run. The author wrote the tasks (13 traps); with Dry run the 0 is enforced by its gate; N = 1 per cell. <a href="judge/">How to read it</a></div></div>
 </section>
 <section class="steps"><h2>The loop</h2><ol>
 <li><b>Pull</b> the slice the write and the pinned questions touch: <code>relate pull</code> into a fresh single-file store.</li>

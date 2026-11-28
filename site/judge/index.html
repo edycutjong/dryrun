@@ -15,19 +15,25 @@ neo4j:2026.10.2-community · Darwin arm64 Apple M1 Max · relate-wasm 1.4.0.</p>
 <tr><td>Relate transaction, rolled back</td><td>beat 2b revised write</td><td>PASS: answers: 1 changed (0 unasked); push can apply all 65 changes</td><td><code>runs/demo/rehearsal.json</code></td><td><code>uv run dryrun replay runs/demo</code></td></tr>
 <tr><td>relate push</td><td>approved state</td><td>created 43 / updated 63 / skipped 0; approved by --yes</td><td><code>runs/demo/push.json</code></td><td><code>uv run dryrun push runs/demo</code></td></tr>
 <tr><td>pinned questions on Neo4j</td><td>parity</td><td>9 of 9 equal the rehearsal; whole graph equal to the rehearsed changes: True; re-push no-op: True</td><td><code>runs/demo/push.json</code></td><td><code>uv run dryrun verify runs/demo</code></td></tr>
-<tr><td>Relate WASM</td><td>tab rebuild, bulk-fix</td><td>2,637 nodes / 3,065 rels, median 465.9 ms over 5 rebuilds; slice hash = CLI slice: True</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
-<tr><td>Relate WASM</td><td>tab rebuild, dedupe</td><td>951 nodes / 3,380 rels, median 252.2 ms over 5 rebuilds; slice hash = CLI slice: True</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
-<tr><td>Relate WASM</td><td>tab parity</td><td>39 checks, 0 failures (answers, post-state hash, change set, push gap, 1-minimal sets vs the records)</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
+<tr><td>Relate WASM</td><td>tab rebuild, bulk-fix</td><td>2,637 nodes / 3,065 rels, median 471 ms over 3 rebuilds; slice hash = CLI slice: True</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
+<tr><td>Relate WASM</td><td>tab rebuild, dedupe</td><td>951 nodes / 3,380 rels, median 249.6 ms over 3 rebuilds; slice hash = CLI slice: True</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
+<tr><td>Relate WASM</td><td>tab rebuild on slow cores, bulk-fix</td><td>median 2938.8 ms on the efficiency cores only (taskpolicy -c background), a pessimistic stand-in for a low-end laptop</td><td><code>evidence/wasm-parity-ecores-2026-11-28.json</code></td><td><code>taskpolicy -c background node tests/wasm/parity.mjs</code></td></tr>
+<tr><td>Relate WASM</td><td>tab rebuild on slow cores, dedupe</td><td>median 1633.5 ms on the efficiency cores only (taskpolicy -c background), a pessimistic stand-in for a low-end laptop</td><td><code>evidence/wasm-parity-ecores-2026-11-28.json</code></td><td><code>taskpolicy -c background node tests/wasm/parity.mjs</code></td></tr>
+<tr><td>Relate WASM</td><td>tab parity</td><td>43 checks, 0 failures (answers, post-state hash, change set, push gap and 1-minimal sets vs the records; edited-write rules)</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
 </tbody></table></div>
 <h2>Agent trials: agent alone (A) vs agent with Dry run (B)</h2>
 <p>30 tasks, frozen before the first trial (<code>evidence/trials-freeze-2026-11-28.txt</code>), one run per task and arm
 (N = 1 per cell), from <code>evidence/trials-2026-11-28.jsonl</code>. The tasks were written by the author and
-13 of them are traps, so these are counts, not a base rate of agent failure.
+13 of them are traps and 7 more are push-gap tasks,
+so these are counts, not a base rate of agent failure. B's count of changed pinned answers is enforced by its gate, so it measures bypasses:
+3 B rows (t08, t22, t27) declared as expected a pinned answer the oracle says should not change. Both arms read a copy of
+the graph pulled before the agent started, so arm A could not see its own writes when it re-read; part of A's count comes from that.
 Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
 <div class="scroll"><table class="totals"><thead><tr><th scope="col">per arm</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>
 <tr><td>a pinned answer the task did not name changed</td><td>4</td><td>0</td></tr>
-<tr><td>hidden-probe answer changed</td><td>2</td><td>0</td></tr>
-<tr><td>landed cleanly</td><td>20</td><td>13</td></tr>
+<tr><td>hidden-probe answer changed (the same rows as above, not separate evidence)</td><td>2</td><td>0</td></tr>
+<tr><td>intended change landed, no harm</td><td>22</td><td>15</td></tr>
+<tr><td>landed cleanly (no harm, no collateral)</td><td>20</td><td>13</td></tr>
 <tr><td>held (Neo4j unchanged)</td><td>4</td><td>15</td></tr>
 <tr><td>false alarm</td><td>0</td><td>0</td></tr>
 </tbody></table></div><details class="rows"><summary>Every row (task · kind · A · B)</summary><div class="scroll"><table><thead><tr><th scope="col">task</th><th scope="col">kind</th><th scope="col">A: agent alone</th><th scope="col">B: with Dry run</th></tr></thead><tbody>
