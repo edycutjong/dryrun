@@ -46,7 +46,7 @@
       r.querySelectorAll(".s-hold .cnt .a[data-from]").forEach((a) => { a.dataset.to = a.dataset.to || a.textContent; a.textContent = a.dataset.from; });
       void r.offsetWidth;
       r.classList.add("armed", "st1");
-      for (let i = 2; i <= steps(r); i++) timers.push(setTimeout(() => { r.classList.add("st" + i); if (i === 3) roll(r); }, AT[i]));
+      for (let i = 2; i <= steps(r); i++) timers.push(setTimeout(() => { r.classList.add("st" + i); if (i === 3) r.querySelectorAll(".s-hold .cnt .a[data-from]").forEach((x) => { x.textContent = x.dataset.to; }); }, AT[i]));
       timers.push(setTimeout(() => { settle(r); if (then) then(); }, AT[steps(r)] + 700));
     };
     // Run 1 plays once and rests on its HOLD (the red section is the moment); runs 2 and 3 play when asked.

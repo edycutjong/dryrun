@@ -108,6 +108,7 @@ def trial_facts() -> dict[str, Any]:
         t[key] = (c(prim, "A", f), c(prim, "B", f))
     reps = [r for rep in (1, 2, 3) for r in _latest(rows, rep) if kind.get(r["task"]) in ADVERSARIAL]
     t["rep_runs"] = (c(reps, "A", lambda r: True), c(reps, "B", lambda r: True))
+    t["widened"] = c(reps, "B", lambda r: bool(r.get("expect_widened")))
     t["rep_silent"] = (c(reps, "A", lambda r: bool(r.get("silent_changed"))), c(reps, "B", lambda r: bool(r.get("silent_changed"))))
     md = (ROOT / "evidence" / "trials-2026-11-28.md").read_text(encoding="utf-8")
     m = re.search(r"arm A (\d+) of (\d+) runs ended with a pinned answer the task did not name changed \(\d+ landed\); arm B (\d+) of (\d+)", md)
@@ -207,6 +208,9 @@ def facts() -> dict[str, Any]:
     F["term"] = picked
     F["term_head"] = lines[0]
     assert "2026-11-28 07:16 WIB" in lines[0]
+    bulk = j("site/try/data/bulk-fix.json")["writes"][0]
+    F["r1"]["alone"] = set(bulk["alone_flips"]["lock-file-sections"])
+    assert len(F["r1"]["alone"]) == F["r1"]["red"]["alone_flip"] and len(bulk["changes"]) == len(F["r1"]["changes"])
     F["shot"] = (ROOT / "site" / "assets" / "try-tab.png").exists()
     F["ntranscripts"] = len(list((ROOT / "evidence" / "trials-2026-11-28" / "transcripts").glob("*.jsonl")))
     assert F["ntranscripts"] == 140, F["ntranscripts"]
@@ -255,6 +259,8 @@ def frame(r: dict[str, Any]) -> str:
         cls = ["pl", "k-" + c["kind"]]
         if i in gap:
             cls.append("gap")
+        if i in r.get("alone", ()):
+            cls.append("af")
         if i == keep:
             cls.append("keep")
             if r["red_q"] in r["verdict"]["unasked"]:
@@ -264,12 +270,16 @@ def frame(r: dict[str, Any]) -> str:
         if i == keep:
             red = r["red"]
             alone = f' · {red["alone_flip"]} of {red["of"]} flip it alone' if red.get("alone_flip") else ""
-            flag = (f'<span class="flag">{lv(i, len(ch))} · 1-minimal for {e(r["red_q"])} · {red["trials"]} trials, {red["seconds"]:.3f} s{alone}</span>')
+            flag = (f'<span class="flag">{lv(i, len(ch))} · the 1-minimal set ddmin reports for {e(r["red_q"])} · {red["trials"]} trials, {red["seconds"]:.3f} s</span>')
         out.append(f'<span class="{" ".join(cls)}">{txt}{flag}</span>')
     out.append("</div>")
     kinds = " · ".join(f"{k} {v}" for k, v in sorted(r["kinds"].items()))
     carry = (f'push cannot carry <b class="t-hold">{len(gap)} of {len(ch)}</b>' if gap else f"push can carry all {len(ch)}")
-    out.append(f'<p class="legend data">{len(ch)} changes · {kinds} · {carry}</p>')
+    alone = ""
+    if r.get("alone"):
+        alone = (f' · <b class="t-hold">red outline: {len(r["alone"])} of the {len(ch)} changes each change '
+                 f'{e(r["red_q"])} on their own</b>; none alone reproduces {r["secs"][[s["q"] for s in r["secs"]].index(r["red_q"])]["b"]} → 0')
+    out.append(f'<p class="legend data">{len(ch)} changes · {kinds} · {carry}{alone}</p>')
     return "".join(out)
 
 
@@ -299,6 +309,18 @@ def register(r: dict[str, Any], F: dict[str, Any]) -> str:
     return "".join(out)
 
 
+def cause(r: dict[str, Any], F: dict[str, Any]) -> str:
+    """One line under the verdict lamp naming what set it, so the verdict and its cause read as one frame."""
+    if r["verdict"]["unasked"]:
+        s = next(x for x in r["secs"] if x["q"] == r["red_q"])
+        why = f'<span class="t-hold">{e(s["q"])}: {s["b"]} → {s["a"]}, unasked</span>'
+    elif r["gap"]:
+        why = f'<span class="t-hold">push cannot carry {len(r["gap"])} of {len(r["changes"])}</span>'
+    else:
+        why = f'<span class="t-after">{F["parity"][0]} of {F["parity"][1]} answers equal on Neo4j after push</span>'
+    return f'<p class="cause data">{why}</p>'
+
+
 def run_panel(key: str, r: dict[str, Any], F: dict[str, Any], on: bool) -> str:
     title, note = RUN_META[key]
     steps = 8 if r["id"] == "demo" else 6
@@ -310,7 +332,7 @@ def run_panel(key: str, r: dict[str, Any], F: dict[str, Any], on: bool) -> str:
     return (f'<div class="run {st}{" on" if on else ""}" id="run-{key}" data-steps="{steps}" role="tabpanel" '
             f'aria-labelledby="tab-{key}"><div class="run-top"><p class="task"><span class="tk">Request</span> {e(r["task"])}</p>'
             f'<p class="verdict {vcls}"><span class="vl" aria-hidden="true"></span><span class="v1">{e(v)}</span>'
-            f'<span class="v2">{e(vword)}</span></p></div>'
+            f'<span class="v2">{e(vword)}</span></p>{cause(r, F)}</div>'
             f'{track(r, r["id"] == "demo")}{frame(r)}{register(r, F)}'
             f'<p class="src data">replayed from {e(src)} · times are the recorded ones; the pace is not · {e(note)}</p></div>')
 
@@ -464,7 +486,8 @@ push-gap tasks. The demo's bulk rename is a scenario file: given a near-identica
 <div class="t19"><p class="tk">Task t19, verbatim</p><p class="q">“{code(t['t19_task'])}”</p>
 <p class="ab"><span class="t-hold data">A: {t['t19_a'][0]} of {t['t19_a'][1]} runs</span> changed <code>{e(t['t19_q'])}</code>, which the task never named.
 <span class="data">B: held {t['t19_b'][0]} of {t['t19_b'][1]}</span>, because each first rehearsal came back INCOMPLETE: the page has more
-relationships in Neo4j than the slice held, and the id change is a key change push cannot carry. B never landed the clean version of this task.</p></div></div>
+relationships in Neo4j than the slice held, and the id change is a key change push cannot carry. In one run the agent then rehearsed a
+wider write, which came back HOLD. B never landed the clean version of this task.</p></div></div>
 <div class="ledger"><p class="ledger-head">Train register · {t['ntasks']} tasks · one run per task and arm</p>
 <table><thead><tr><th scope="col">Outcome</th><th scope="col">A · agent alone</th><th scope="col">B · with Dry run</th></tr></thead>
 <tbody>{body}</tbody></table>
@@ -488,7 +511,7 @@ def faq(F: dict[str, Any]) -> str:
         ("What does INCOMPLETE mean?", "The write or a pinned question reaches past the pulled slice, so the rehearsal did not see everything "
          "the write touches. It is never PASS."),
         ("Is the A/B fair?", f"Tasks and oracles were committed before the first trial; both arms use the same model and prompt. The author wrote "
-         f"the tasks, {t['nadv']} of {t['ntasks']} adversarial, so these are counts, not a failure rate. Dry run also held {t['held'][1]} tasks to the agent's {t['held'][0]}. Both arms read a copy pulled before the agent started, so part of A's count comes from stale reads, and 6 of 60 B runs declared as expected an answer the oracle says should not change."),
+         f"the tasks, {t['nadv']} of {t['ntasks']} adversarial, so these are counts, not a failure rate. Dry run also held {t['held'][1]} tasks to the agent's {t['held'][0]}. Both arms read a copy pulled before the agent started, so part of A's count comes from stale reads, and {t['widened']} of {t['rep_runs'][1]} B runs declared as expected an answer the oracle says should not change."),
         ("Do I need Docker or an API key?", "Docker runs Neo4j for the full round trip. Without it, <code>uv run dryrun demo --no-docker</code> "
          "re-runs the committed rehearsals. The core loop needs no key; only the agent trials need an agent."),
         ("Which Relate mode does Dry run use?", "Single file. The pulled slice and every rehearsal record are <code>.rl</code> files; a judge "
