@@ -4,6 +4,12 @@
 @font-face { font-family: "Commissioner"; font-weight: 400; font-display: swap; src: url("fonts/commissioner-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Commissioner"; font-weight: 600; font-display: swap; src: url("fonts/commissioner-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Commit Mono"; font-weight: 400; font-display: swap; src: url("fonts/commit-mono-latin-400-normal.woff2") format("woff2"); }
+/* Metric-matched fallbacks for Saira Extra Condensed (widths measured against Saira at 100px: 400 → 69.7% of Arial Narrow,
+   57.2% of Arial; 700 → 70.7% / 58.0%). The header and headings keep their line breaks while the web font loads (no layout shift). */
+@font-face { font-family: "Saira FB Narrow"; font-weight: 400; src: local("Arial Narrow"), local("ArialNarrow"), local("Liberation Sans Narrow"); size-adjust: 69.7%; }
+@font-face { font-family: "Saira FB Narrow"; font-weight: 700; src: local("Arial Narrow Bold"), local("ArialNarrow-Bold"), local("Liberation Sans Narrow Bold"); size-adjust: 70.7%; }
+@font-face { font-family: "Saira FB"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica"); size-adjust: 57.2%; }
+@font-face { font-family: "Saira FB"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold"); size-adjust: 58%; }
 
 :root {
   --bg: #1F2620;  --panel: #2A332B;  --ink: #ECE5D0;  --muted: #8E978A;
@@ -11,7 +17,7 @@
   --after: #45CC85;   /* state: route proven — answers re-asked on Neo4j equal the rehearsal */
   --hold: #F0503A;    /* state: danger — a pinned answer changes unasked, or push cannot carry a change */
   --hold-text: #FF6A4D; --unlit: #4A544B; --rule: #39433A;
-  --font-display: "D-DIN Condensed", "Saira Extra Condensed", "Arial Narrow", sans-serif;
+  --font-display: "D-DIN Condensed", "Saira Extra Condensed", "Saira FB Narrow", "Saira FB", "Arial Narrow", sans-serif;
   --font-body: "Commissioner", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-data: "Commit Mono", "Reddit Mono", "SF Mono", Menlo, monospace; /* ONLY Cypher, keys, counts, verdict lines */
   --ease: cubic-bezier(.2, .7, .2, 1);

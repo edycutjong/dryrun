@@ -112,4 +112,6 @@ textarea:focus-visible { outline: 2px solid var(--before); outline-offset: 2px; 
 #tabs { min-height: 46px; }
 #presets { min-height: 42px; }
 #task { min-height: 3.4em; }
+#params { min-height: 1.55em; } /* filled after the data loads; reserve its line so the grid does not shift */
 @media (max-width: 640px) { #tabs { min-height: 96px; } #task { min-height: 7.2em; } }
+@media (max-width: 360px) { #task { min-height: 7.8em; } }

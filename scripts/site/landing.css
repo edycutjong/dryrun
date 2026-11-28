@@ -3,7 +3,7 @@
 :root {
   --bg: #1F2620; --panel: #2A332B; --ink: #ECE5D0; --muted: #8E978A;
   --before: #F2B33D; --after: #45CC85; --hold: #F0503A; --hold-text: #FF6A4D; --unlit: #4A544B; --rule: #39433A;
-  --font-display: "D-DIN Condensed", "Saira Extra Condensed", "Arial Narrow", sans-serif;
+  --font-display: "D-DIN Condensed", "Saira Extra Condensed", "Saira FB Narrow", "Saira FB", "Arial Narrow", sans-serif;
   --font-body: "Commissioner", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-data: "Commit Mono", "Reddit Mono", "SF Mono", Menlo, monospace;
   --pad: clamp(16px, 4vw, 56px);
