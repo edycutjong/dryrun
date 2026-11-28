@@ -12,6 +12,15 @@ MATCH path = (:Page)-[:PREREQUISITE_OF*1..3]->(:Page {id: 'guides/neo4j/push-to-
 MATCH (t:Term) RETURN t;
 MATCH (p:Page)-[r:USES_TERM]->(t:Term {id: 'store'}) RETURN p, r, t;
 MATCH (p:Page)-[r:DOCUMENTS]->(f:Flag) RETURN p, r, f;
-MATCH p = (a:`Command`)-[:`DOCUMENTS`|`HAS_FLAG`*0..1]-() RETURN p;
-MATCH p = (a:`Flag`)-[:`DOCUMENTS`|`HAS_FLAG`*0..1]-() RETURN p;
-MATCH p = (a:`Page`)-[:`DOCUMENTS`|`HAS_FLAG`*0..1]-() RETURN p
+MATCH (a:`Command`) RETURN a;
+MATCH (a:`Command`)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN a, r, b;
+MATCH (a:`Command`)-[:`DOCUMENTS`|`HAS_FLAG`*1..1]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b;
+MATCH (a:`Command`)-[:`DOCUMENTS`|`HAS_FLAG`*2..2]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b;
+MATCH (a:`Flag`) RETURN a;
+MATCH (a:`Flag`)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN a, r, b;
+MATCH (a:`Flag`)-[:`DOCUMENTS`|`HAS_FLAG`*1..1]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b;
+MATCH (a:`Flag`)-[:`DOCUMENTS`|`HAS_FLAG`*2..2]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b;
+MATCH (a:`Page`) RETURN a;
+MATCH (a:`Page`)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN a, r, b;
+MATCH (a:`Page`)-[:`DOCUMENTS`|`HAS_FLAG`*1..1]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b;
+MATCH (a:`Page`)-[:`DOCUMENTS`|`HAS_FLAG`*2..2]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b

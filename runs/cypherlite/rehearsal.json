@@ -521,7 +521,7 @@
     "relationships_deleted": 0
   },
   "coverage": {
-    "at": "2026-11-28T06:49:07+07:00",
+    "at": "2026-11-28T07:16:37+07:00",
     "checked": {
       "degree_nodes": 0,
       "keyed_anchors": 0,
@@ -545,6 +545,7 @@
         "label": "Section"
       }
     ],
+    "deleted_labels": [],
     "deletes": false,
     "labels": [
       "Section"
@@ -553,6 +554,7 @@
     "notes": [],
     "types": [],
     "unbounded": false,
+    "unplaced": [],
     "untyped": false
   },
   "kind_counts": {
@@ -594,21 +596,24 @@
     ]
   },
   "meta": {
-    "created_at": "2026-11-28T06:49:07+07:00",
+    "created_at": "2026-11-28T07:16:37+07:00",
     "id": "cypherlite",
     "machine": "Darwin arm64 Apple M1 Max",
     "neo4j_image": "neo4j:2026.10.2-community",
     "relate_cli_version": "Relate v1.4.0",
     "relate_version": "1.4.0"
   },
+  "order": "deterministic: changes sorted by kind, merge key, property; no shuffle, no seed",
   "params": {},
+  "params_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "post_canon_sha256": "de5de15bd0028b7f1d8ac3f8d84571f252c56af69d96433b08b4913dcdc88160",
   "pull": {
     "counts_match": true,
     "neo4j_same_statements": {
       "nodes": 2637,
       "rels": 3065
     },
-    "seconds": 0.582,
+    "seconds": 0.672,
     "slice": {
       "nodes": 2637,
       "rels": 3065
@@ -616,7 +621,7 @@
   },
   "push_gap": [],
   "push_summary": "push can apply all 11 changes",
-  "record_sha256": "23b02d9735eb045bde61eb8fc76c344f9c0f1dba68dba64e34564d52d07eefce",
+  "record_sha256": "715fd33b794f4c4f85ce6f8a00ae2e475f771c3fe3efa1925b5791aefd7f1b35",
   "reductions": {
     "lock-file-sections": {
       "alone_flip": 10,
@@ -633,7 +638,7 @@
       },
       "reproduces_full": false,
       "required_by": [],
-      "seconds": 0.0092,
+      "seconds": 0.009,
       "status": "1-minimal",
       "trials": 5
     }
@@ -644,12 +649,12 @@
   },
   "replay_ok": true,
   "rollback_restored": true,
-  "seconds": 0.528,
+  "seconds": 0.586,
   "slice_counts": {
     "nodes": 2637,
     "rels": 3065
   },
-  "slice_sha256": "bd82b366e910be77aa56fe90d2dc2a6207ed9fe40b7802cb90455775b67c98e1",
+  "slice_sha256": "eeb2c9d1690673373a20593fd99c14f2af6b6f74fc37bd70673cafa9f9dd6c81",
   "slice_unchanged": true,
   "statements": [
     "MATCH (s:Section) WHERE s.text CONTAINS '.cypherlite'\nSET s.text = replace(s.text, '.cypherlite', '.relate')"
@@ -669,6 +674,6 @@
     ],
     "verdict": "HOLD"
   },
-  "write_seconds": 0.0335,
+  "write_seconds": 0.0354,
   "write_sha256": "f2302d512ed27e9ddf1935fbb8f8bda761cc0f46b20f78d22606b6d4a83f6b55"
 }

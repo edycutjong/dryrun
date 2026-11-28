@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-28T06:49:08+07:00",
-  "bytes": 2351104,
+  "at": "2026-11-28T07:16:39+07:00",
+  "bytes": 4476928,
   "constraints_in_slice": 11,
   "counts_match": true,
   "footprint": {
@@ -18,19 +18,23 @@
         "label": "Page"
       }
     ],
+    "deleted_labels": [
+      "Flag"
+    ],
     "deletes": true,
     "labels": [
       "Command",
       "Flag",
       "Page"
     ],
-    "length": 1,
+    "length": 3,
     "notes": [],
     "types": [
       "DOCUMENTS",
       "HAS_FLAG"
     ],
     "unbounded": false,
+    "unplaced": [],
     "untyped": false
   },
   "neo4j_same_statements": {
@@ -38,7 +42,7 @@
     "rels": 3380
   },
   "notes": [],
-  "seconds": 0.446,
+  "seconds": 1.147,
   "slice": {
     "nodes": 951,
     "rels": 3380
@@ -58,10 +62,20 @@
     "MATCH (t:Term) RETURN t",
     "MATCH (p:Page)-[r:USES_TERM]->(t:Term {id: 'store'}) RETURN p, r, t",
     "MATCH (p:Page)-[r:DOCUMENTS]->(f:Flag) RETURN p, r, f",
-    "MATCH p = (a:`Command`)-[:`DOCUMENTS`|`HAS_FLAG`*0..1]-() RETURN p",
-    "MATCH p = (a:`Flag`)-[:`DOCUMENTS`|`HAS_FLAG`*0..1]-() RETURN p",
-    "MATCH p = (a:`Page`)-[:`DOCUMENTS`|`HAS_FLAG`*0..1]-() RETURN p"
+    "MATCH (a:`Command`) RETURN a",
+    "MATCH (a:`Command`)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN a, r, b",
+    "MATCH (a:`Command`)-[:`DOCUMENTS`|`HAS_FLAG`*1..1]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b",
+    "MATCH (a:`Command`)-[:`DOCUMENTS`|`HAS_FLAG`*2..2]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b",
+    "MATCH (a:`Flag`) RETURN a",
+    "MATCH (a:`Flag`)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN a, r, b",
+    "MATCH (a:`Flag`)-[:`DOCUMENTS`|`HAS_FLAG`*1..1]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b",
+    "MATCH (a:`Flag`)-[:`DOCUMENTS`|`HAS_FLAG`*2..2]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b",
+    "MATCH (a:`Flag`)-[r]-(b) RETURN a, r, b",
+    "MATCH (a:`Page`) RETURN a",
+    "MATCH (a:`Page`)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN a, r, b",
+    "MATCH (a:`Page`)-[:`DOCUMENTS`|`HAS_FLAG`*1..1]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b",
+    "MATCH (a:`Page`)-[:`DOCUMENTS`|`HAS_FLAG`*2..2]-(x)-[r:`DOCUMENTS`|`HAS_FLAG`]-(b) RETURN DISTINCT x, r, b"
   ],
-  "stdout": "pulled 951 new / 1301 reused nodes, 3380 new / 2395 reused rels (+ 11 constraints, 0 indexes; 0 schema skipped) to runs/demo-hold/slice.rl",
+  "stdout": "pulled 951 new / 4238 reused nodes, 3380 new / 13345 reused rels (+ 11 constraints, 0 indexes; 0 schema skipped) to runs/demo-hold/slice.rl",
   "too_large": false
 }

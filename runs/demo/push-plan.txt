@@ -5,7 +5,7 @@
 {
   "bytesSent": 0,
   "dryRun": true,
-  "elapsedMs": 3,
+  "elapsedMs": 4,
   "entities": [
     {
       "batches": 1,

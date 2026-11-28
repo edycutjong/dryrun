@@ -1069,7 +1069,7 @@
     "relationships_deleted": 0
   },
   "coverage": {
-    "at": "2026-11-28T06:49:10+07:00",
+    "at": "2026-11-28T07:16:43+07:00",
     "checked": {
       "degree_nodes": 268,
       "keyed_anchors": 0,
@@ -1103,19 +1103,21 @@
         "label": "Page"
       }
     ],
+    "deleted_labels": [],
     "deletes": false,
     "labels": [
       "Command",
       "Flag",
       "Page"
     ],
-    "length": 1,
+    "length": 3,
     "notes": [],
     "types": [
       "DOCUMENTS",
       "HAS_FLAG"
     ],
     "unbounded": false,
+    "unplaced": [],
     "untyped": false
   },
   "kind_counts": {
@@ -1158,13 +1160,14 @@
     ]
   },
   "meta": {
-    "created_at": "2026-11-28T06:49:10+07:00",
+    "created_at": "2026-11-28T07:16:43+07:00",
     "id": "demo",
     "machine": "Darwin arm64 Apple M1 Max",
     "neo4j_image": "neo4j:2026.10.2-community",
     "relate_cli_version": "Relate v1.4.0",
     "relate_version": "1.4.0"
   },
+  "order": "deterministic: changes sorted by kind, merge key, property; no shuffle, no seed",
   "params": {
     "pairs": [
       {
@@ -1257,13 +1260,15 @@
       }
     ]
   },
+  "params_sha256": "d0a08e5b7943029b1a1b52dcf4f848dbbfb687945c312e0a05fed092335a87ba",
+  "post_canon_sha256": "39684ac8139785cd74b98bf09689bf21e5a890d6c6a9bb188f91011f8aefeb82",
   "pull": {
     "counts_match": true,
     "neo4j_same_statements": {
       "nodes": 951,
       "rels": 3380
     },
-    "seconds": 0.459,
+    "seconds": 1.22,
     "slice": {
       "nodes": 951,
       "rels": 3380
@@ -1271,7 +1276,7 @@
   },
   "push_gap": [],
   "push_summary": "push can apply all 65 changes",
-  "record_sha256": "4f567655bd0ee3bfccdac1600924cd72e957737a12996f217e47db9fdb51c980",
+  "record_sha256": "ca281900d8bb224b97542178a1b7ee41e1e0a0af28855a3d7b4f8e3f1f32f356",
   "reductions": {
     "flags-of-push": {
       "alone_flip": null,
@@ -1288,7 +1293,7 @@
       },
       "reproduces_full": false,
       "required_by": [],
-      "seconds": 0.0163,
+      "seconds": 0.0242,
       "status": "1-minimal",
       "trials": 10
     }
@@ -1299,12 +1304,12 @@
   },
   "replay_ok": true,
   "rollback_restored": true,
-  "seconds": 0.266,
+  "seconds": 0.294,
   "slice_counts": {
     "nodes": 951,
     "rels": 3380
   },
-  "slice_sha256": "07e67980eaf90e5c0299aa22ad9c96723c95a73b4e0362a8f338f4c3e364d8ec",
+  "slice_sha256": "efcce9bd34b71897614759f4123cd81fcfa3e44ba5ed49cee5710e077927d8fa",
   "slice_unchanged": true,
   "statements": [
     "UNWIND $pairs AS pr\nMATCH (old:Flag {id: pr.old})\nMATCH (new:Flag {id: pr.new})\nOPTIONAL MATCH (p:Page)-[:DOCUMENTS]->(old)\nFOREACH (_ IN CASE WHEN p IS NULL THEN [] ELSE [1] END | MERGE (p)-[:DOCUMENTS]->(new))\nWITH DISTINCT old, new\nOPTIONAL MATCH (c:Command)-[:HAS_FLAG]->(old)\nFOREACH (_ IN CASE WHEN c IS NULL THEN [] ELSE [1] END | MERGE (c)-[:HAS_FLAG]->(new))\nWITH DISTINCT old, new\nSET old.superseded_by = new.id"
@@ -1320,6 +1325,6 @@
     "unasked": [],
     "verdict": "PASS"
   },
-  "write_seconds": 0.024,
+  "write_seconds": 0.0252,
   "write_sha256": "1a17c04ce2b4059ca245762ca21aeaf948fb9372da3c9dda26b87ddff948696f"
 }

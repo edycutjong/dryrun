@@ -1,6 +1,6 @@
 {
   "approved_by": "--yes",
-  "at": "2026-11-28T06:49:12+07:00",
+  "at": "2026-11-28T07:16:46+07:00",
   "drift": [],
   "mode": "push",
   "neo4j_counts": {
@@ -31,13 +31,14 @@
   "push": {
     "command": "relate push --to <neo4j.env> --database runs/demo/approved.rl --query runs/demo/push-scope.cypher --rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip --json",
     "exit": 0,
-    "seconds": 0.384
+    "seconds": 0.603
   },
-  "record_sha256_after": "814bbbaed589097697b2b2f94b3324eb32ab432e411ce6646dd893d95b238908",
+  "record_sha256_after": "f089c086d901ccb663875fc302302781cde02ad87cb1eeb1f858808c7a97bd96",
+  "record_sha256_approved": "ca281900d8bb224b97542178a1b7ee41e1e0a0af28855a3d7b4f8e3f1f32f356",
   "report": {
     "bytesSent": 43539,
     "dryRun": false,
-    "elapsedMs": 364,
+    "elapsedMs": 575,
     "entities": [
       {
         "batches": 1,

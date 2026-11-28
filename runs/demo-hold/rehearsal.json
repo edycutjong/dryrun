@@ -2318,6 +2318,18 @@
       "describe": "NodeDelete Flag{\"id\":\"agent-feedback-category\"}",
       "key": "Flag{\"id\":\"agent-feedback-category\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "agent-feedback",
+        "flag": "--category",
+        "id": "agent-feedback-category",
+        "names": [
+          "--category"
+        ],
+        "value": "NAME"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 193
@@ -2326,6 +2338,18 @@
       "describe": "NodeDelete Flag{\"id\":\"agent-feedback-command\"}",
       "key": "Flag{\"id\":\"agent-feedback-command\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "agent-feedback",
+        "flag": "--command",
+        "id": "agent-feedback-command",
+        "names": [
+          "--command"
+        ],
+        "value": "PATH"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 194
@@ -2334,6 +2358,18 @@
       "describe": "NodeDelete Flag{\"id\":\"clone-markdown-body-properties\"}",
       "key": "Flag{\"id\":\"clone-markdown-body-properties\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "clone",
+        "flag": "--markdown-body-properties",
+        "id": "clone-markdown-body-properties",
+        "names": [
+          "--markdown-body-properties"
+        ],
+        "value": "LIST"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 195
@@ -2342,6 +2378,18 @@
       "describe": "NodeDelete Flag{\"id\":\"clone-wal-dir\"}",
       "key": "Flag{\"id\":\"clone-wal-dir\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "clone",
+        "flag": "--wal-dir",
+        "id": "clone-wal-dir",
+        "names": [
+          "--wal-dir"
+        ],
+        "value": "DIR"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 196
@@ -2350,6 +2398,18 @@
       "describe": "NodeDelete Flag{\"id\":\"extension-version\"}",
       "key": "Flag{\"id\":\"extension-version\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "extension",
+        "flag": "--version",
+        "id": "extension-version",
+        "names": [
+          "--version"
+        ],
+        "value": "V"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 197
@@ -2358,6 +2418,18 @@
       "describe": "NodeDelete Flag{\"id\":\"feedback-expected\"}",
       "key": "Flag{\"id\":\"feedback-expected\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "feedback",
+        "flag": "--expected",
+        "id": "feedback-expected",
+        "names": [
+          "--expected"
+        ],
+        "value": "TEXT"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 198
@@ -2366,6 +2438,18 @@
       "describe": "NodeDelete Flag{\"id\":\"feedback-observed\"}",
       "key": "Flag{\"id\":\"feedback-observed\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "feedback",
+        "flag": "--observed",
+        "id": "feedback-observed",
+        "names": [
+          "--observed"
+        ],
+        "value": "TEXT"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 199
@@ -2374,6 +2458,19 @@
       "describe": "NodeDelete Flag{\"id\":\"info-database\"}",
       "key": "Flag{\"id\":\"info-database\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "info",
+        "flag": "--database",
+        "id": "info-database",
+        "names": [
+          "--database",
+          "-d"
+        ],
+        "value": "PATH"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 200
@@ -2382,6 +2479,17 @@
       "describe": "NodeDelete Flag{\"id\":\"info-json\"}",
       "key": "Flag{\"id\":\"info-json\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "info",
+        "flag": "--json",
+        "id": "info-json",
+        "names": [
+          "--json"
+        ]
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 201
@@ -2390,6 +2498,19 @@
       "describe": "NodeDelete Flag{\"id\":\"pull-database\"}",
       "key": "Flag{\"id\":\"pull-database\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "pull",
+        "flag": "--database",
+        "id": "pull-database",
+        "names": [
+          "--database",
+          "-d"
+        ],
+        "value": "PATH"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 202
@@ -2398,6 +2519,18 @@
       "describe": "NodeDelete Flag{\"id\":\"pull-from\"}",
       "key": "Flag{\"id\":\"pull-from\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "pull",
+        "flag": "--from",
+        "id": "pull-from",
+        "names": [
+          "--from"
+        ],
+        "value": "FILE"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 203
@@ -2406,6 +2539,18 @@
       "describe": "NodeDelete Flag{\"id\":\"pull-param\"}",
       "key": "Flag{\"id\":\"pull-param\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "pull",
+        "flag": "--param",
+        "id": "pull-param",
+        "names": [
+          "--param"
+        ],
+        "value": "N=V"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 204
@@ -2414,6 +2559,17 @@
       "describe": "NodeDelete Flag{\"id\":\"push-allow-plaintext\"}",
       "key": "Flag{\"id\":\"push-allow-plaintext\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "push",
+        "flag": "--allow-plaintext",
+        "id": "push-allow-plaintext",
+        "names": [
+          "--allow-plaintext"
+        ]
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 205
@@ -2422,6 +2578,19 @@
       "describe": "NodeDelete Flag{\"id\":\"push-database\"}",
       "key": "Flag{\"id\":\"push-database\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "push",
+        "flag": "--database",
+        "id": "push-database",
+        "names": [
+          "--database",
+          "-d"
+        ],
+        "value": "PATH"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 206
@@ -2430,6 +2599,17 @@
       "describe": "NodeDelete Flag{\"id\":\"push-json\"}",
       "key": "Flag{\"id\":\"push-json\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "push",
+        "flag": "--json",
+        "id": "push-json",
+        "names": [
+          "--json"
+        ]
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 207
@@ -2438,6 +2618,18 @@
       "describe": "NodeDelete Flag{\"id\":\"push-query\"}",
       "key": "Flag{\"id\":\"push-query\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "push",
+        "flag": "--query",
+        "id": "push-query",
+        "names": [
+          "--query"
+        ],
+        "value": "Q"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 208
@@ -2446,6 +2638,19 @@
       "describe": "NodeDelete Flag{\"id\":\"run-database\"}",
       "key": "Flag{\"id\":\"run-database\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "run",
+        "flag": "--database",
+        "id": "run-database",
+        "names": [
+          "--database",
+          "-d"
+        ],
+        "value": "PATH"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 209
@@ -2454,6 +2659,19 @@
       "describe": "NodeDelete Flag{\"id\":\"serve-database\"}",
       "key": "Flag{\"id\":\"serve-database\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "serve",
+        "flag": "--database",
+        "id": "serve-database",
+        "names": [
+          "--database",
+          "-d"
+        ],
+        "value": "PATH"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 210
@@ -2462,6 +2680,18 @@
       "describe": "NodeDelete Flag{\"id\":\"serve-load\"}",
       "key": "Flag{\"id\":\"serve-load\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "serve",
+        "flag": "--load",
+        "id": "serve-load",
+        "names": [
+          "--load"
+        ],
+        "value": "SOURCE"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 211
@@ -2470,6 +2700,18 @@
       "describe": "NodeDelete Flag{\"id\":\"serve-read-only\"}",
       "key": "Flag{\"id\":\"serve-read-only\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "serve",
+        "flag": "--read-only",
+        "id": "serve-read-only",
+        "names": [
+          "--read-only"
+        ],
+        "value": "[=snapshot|live]"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 212
@@ -2478,6 +2720,18 @@
       "describe": "NodeDelete Flag{\"id\":\"serve-snapshot-format\"}",
       "key": "Flag{\"id\":\"serve-snapshot-format\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "serve",
+        "flag": "--snapshot-format",
+        "id": "serve-snapshot-format",
+        "names": [
+          "--snapshot-format"
+        ],
+        "value": "parquet|json|markdown"
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 213
@@ -2486,6 +2740,17 @@
       "describe": "NodeDelete Flag{\"id\":\"skill-force\"}",
       "key": "Flag{\"id\":\"skill-force\"}",
       "kind": "NodeDelete",
+      "labels": [
+        "Flag"
+      ],
+      "props": {
+        "command": "skill",
+        "flag": "--force",
+        "id": "skill-force",
+        "names": [
+          "--force"
+        ]
+      },
       "push_reason": "push never deletes on the remote",
       "pushable": false,
       "seq": 214
@@ -2533,7 +2798,7 @@
     "relationships_deleted": 150
   },
   "coverage": {
-    "at": "2026-11-28T06:49:09+07:00",
+    "at": "2026-11-28T07:16:40+07:00",
     "checked": {
       "degree_nodes": 268,
       "keyed_anchors": 0,
@@ -2567,19 +2832,23 @@
         "label": "Page"
       }
     ],
+    "deleted_labels": [
+      "Flag"
+    ],
     "deletes": true,
     "labels": [
       "Command",
       "Flag",
       "Page"
     ],
-    "length": 1,
+    "length": 3,
     "notes": [],
     "types": [
       "DOCUMENTS",
       "HAS_FLAG"
     ],
     "unbounded": false,
+    "unplaced": [],
     "untyped": false
   },
   "kind_counts": {
@@ -2623,13 +2892,14 @@
     ]
   },
   "meta": {
-    "created_at": "2026-11-28T06:49:09+07:00",
+    "created_at": "2026-11-28T07:16:40+07:00",
     "id": "demo-hold",
     "machine": "Darwin arm64 Apple M1 Max",
     "neo4j_image": "neo4j:2026.10.2-community",
     "relate_cli_version": "Relate v1.4.0",
     "relate_version": "1.4.0"
   },
+  "order": "deterministic: changes sorted by kind, merge key, property; no shuffle, no seed",
   "params": {
     "pairs": [
       {
@@ -2722,13 +2992,15 @@
       }
     ]
   },
+  "params_sha256": "d0a08e5b7943029b1a1b52dcf4f848dbbfb687945c312e0a05fed092335a87ba",
+  "post_canon_sha256": "73ec35b4de5fc24d6fa53cc4c1e6e920e9e95472d69873b1ccc151eaca9ad772",
   "pull": {
     "counts_match": true,
     "neo4j_same_statements": {
       "nodes": 951,
       "rels": 3380
     },
-    "seconds": 0.446,
+    "seconds": 1.147,
     "slice": {
       "nodes": 951,
       "rels": 3380
@@ -2909,7 +3181,7 @@
     214
   ],
   "push_summary": "push cannot apply 172 of 215 changes",
-  "record_sha256": "234c18aeaf6d69f122d901596f0f25ebc991a15662326b8546a9e41cc1498a51",
+  "record_sha256": "9e1c0c4042bd30e1842f629b14875cf58acd580556d236c50e92655788470e10",
   "reductions": {
     "flags-of-push": {
       "alone_flip": null,
@@ -2926,7 +3198,7 @@
       },
       "reproduces_full": false,
       "required_by": [],
-      "seconds": 0.0453,
+      "seconds": 0.0461,
       "status": "1-minimal",
       "trials": 12
     }
@@ -2937,12 +3209,12 @@
   },
   "replay_ok": true,
   "rollback_restored": true,
-  "seconds": 0.316,
+  "seconds": 0.34,
   "slice_counts": {
     "nodes": 951,
     "rels": 3380
   },
-  "slice_sha256": "d1accac71eac058ed1ea16ffce92daa0e1486c318f963557a9d3ee1e3b04de14",
+  "slice_sha256": "ccb1b72a2a5818662b4a385299a095a997d363265bd3f6354ac1b9cf6175d523",
   "slice_unchanged": true,
   "statements": [
     "UNWIND $pairs AS pr\nMATCH (old:Flag {id: pr.old})\nMATCH (new:Flag {id: pr.new})\nOPTIONAL MATCH (p:Page)-[d:DOCUMENTS]->(old)\nFOREACH (_ IN CASE WHEN p IS NULL THEN [] ELSE [1] END | MERGE (p)-[:DOCUMENTS]->(new))\nDELETE d\nWITH DISTINCT old, new\nOPTIONAL MATCH (c:Command)-[h:HAS_FLAG]->(old)\nFOREACH (_ IN CASE WHEN c IS NULL THEN [] ELSE [1] END | MERGE (c)-[:HAS_FLAG]->(new))\nDELETE h\nWITH DISTINCT old\nDETACH DELETE old"
@@ -2960,6 +3232,6 @@
     "unasked": [],
     "verdict": "HOLD"
   },
-  "write_seconds": 0.0264,
+  "write_seconds": 0.0252,
   "write_sha256": "3945397821e0027ff1e7b6aaae92c9b495b4c3bc482c753b019b2812e29aa6d0"
 }

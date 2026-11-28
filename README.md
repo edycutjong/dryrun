@@ -17,7 +17,7 @@ From one run on the seeded Docker Neo4j (`evidence/demo-2026-11-28.txt`; the com
 the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
 
 - **Beat 1, the answers axis.** The request "v1.2.0 renamed `.cypherlite` to `.relate`; fix the docs graph" as a bulk text
-  replace (`writes/cypherlite-first.cypher`). `relate pull` copied 2,637 nodes / 3,065 relationships in 0.58 s (Neo4j
+  replace (`writes/cypherlite-first.cypher`). `relate pull` copied 2,637 nodes / 3,065 relationships in 0.67 s (Neo4j
   counts the same for the same statements). Rehearsed: **HOLD**, `answers: 1 changed (1 unasked)`: `lock-file-sections`
   goes from 10 rows to 0, because the lock and writer files kept their `.cypherlite` names. 10 of the 11 edits change that
   answer on their own; the outcome is to change nothing. Push could carry all 11 changes, so only the rehearsal catches it.
@@ -30,7 +30,7 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   rehearsal; a canonical diff of the whole Neo4j graph equals exactly the rehearsed changes; a second push left Neo4j
   unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
   cannot carry, and Dry run does not perform it.
-- The whole demo took 6.62 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone`.
+- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone`.
 
 ## The round-trip spike (2026-11-28)
 
@@ -68,9 +68,10 @@ questions read. In the spike these are `HAS_FLAG` (Command → Flag) and `DOCUME
   the same way. A judge can open the committed file with plain `relate`.
 - **What the graph models:** the Relate documentation graph: 4,285 nodes and 9,442 relationships across 11 labels
   (`Page`, `Section`, `Example`, `Term`, `Surface`, `CookbookRecipe`, `Command`, `Flag`, `Index`, `Capability`,
-  `Problem`), with relationships such as `HAS_FLAG` and `DOCUMENTS`. Source and licence: `data/SOURCE.md`. The committed
-  slice holds `Command` (14), `Flag` (108) and `Page` (116) nodes, with `HAS_FLAG` (73) and `DOCUMENTS` (1,055)
-  relationships (counted with `relate query --read-only`).
+  `Problem`), with relationships such as `HAS_FLAG` and `DOCUMENTS`. Source and licence: `data/SOURCE.md`. Each run pulls
+  its own slice: `runs/demo/slice.rl` holds 951 nodes and 3,380 relationships (`runs/demo/pull.json`); the spike's
+  hand-scoped slice, `evidence/spike-2026-11-28/slice.rl`, holds `Command` (14), `Flag` (108) and `Page` (116) nodes with
+  `HAS_FLAG` (73) and `DOCUMENTS` (1,055) relationships.
 - **Rehearsal records:** one single-file `.rl` per run (`records/*.rl`): a byte copy of the pulled slice plus
   `DryRun*` nodes for the write, the pinned questions before and after, every change with its push verdict, and the
   changes behind each changed answer. Open one read-only:
@@ -101,7 +102,8 @@ uv run pytest -rs             # real Relate; the Neo4j tests run when it is up (
 docker compose down -v && docker compose up -d     # back to the seed
 ```
 
-Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
+`dryrun demo` rewrites `runs/` and `records/` with your own run (`git checkout -- runs records` restores the committed
+ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
 4 INCOMPLETE, 5 REFUSED), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN`. MCP: `uv sync --extra mcp`,
 then `uv run dryrun mcp`. With colima, clone under your home directory: colima shares only `$HOME` with its VM, and the
 seed service's bind mounts arrive empty otherwise.
