@@ -254,9 +254,9 @@ def write_deck(F: dict[str, Any], social: str, chip: str) -> None:
 {social}<link rel="preload" href="../assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>{css}</style></head><body class="deck">
 <div class="sl-viewport" id="viewport"><main class="sl-stage" id="stage" aria-live="polite">{slides}</main></div>
-<div class="sl-ui" aria-label="Deck controls"><span class="sl-stamp">{chip}</span>
+<nav class="sl-ui" aria-label="Deck controls"><span class="sl-stamp">{chip}</span>
 <button type="button" class="sl-btn" id="prev" aria-label="Previous slide">←</button><span class="sl-count data" id="count">01 / 10</span>
-<button type="button" class="sl-btn" id="next" aria-label="Next slide">→</button></div>
+<button type="button" class="sl-btn" id="next" aria-label="Next slide">→</button></nav>
 <div class="sl-progress" aria-hidden="true"><span id="bar"></span></div>
 <div class="sl-notes" id="notes" aria-live="polite"></div>
 <script>{js}</script></body></html>

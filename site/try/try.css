@@ -108,3 +108,7 @@ textarea:focus-visible { outline: 2px solid var(--before); outline-offset: 2px; 
 /* Embedded in the landing (?embed=1): the landing already has the site header. */
 .embed .top { display: none; }
 .embed body { padding-top: 0; }
+/* Reserve the space the scenario tabs and the request fill in after the data loads (no layout shift). */
+#tabs { min-height: 46px; }
+#task { min-height: 3.4em; }
+@media (max-width: 640px) { #tabs { min-height: 96px; } #task { min-height: 7.2em; } }

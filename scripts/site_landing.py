@@ -494,10 +494,11 @@ def build(F: dict[str, Any], social: str, chip: str) -> str:
     css = (PARTS / "landing.css").read_text(encoding="utf-8")
     js = (PARTS / "landing.js").read_text(encoding="utf-8")
     title = "Dry run — rehearse an agent's Neo4j write in Relate before it lands"
-    desc = ("Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a rolled-back transaction, "
-            "and shows which pinned questions would change before anything reaches Neo4j.")
+    desc = ("Dry run rehearses an agent's Neo4j write in Relate first: which pinned answers would change, and what relate push "
+            "cannot carry, before anything lands.")
+    assert 50 <= len(desc) <= 160, len(desc)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="theme-color" content="#1F2620">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="author" content="edycutjong"><meta name="theme-color" content="#1F2620">
 {social}<link rel="preload" href="assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/commit-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><style>{css}</style></head><body class="landing">

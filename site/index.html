@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dry run — rehearse an agent&#x27;s Neo4j write in Relate before it lands</title><meta name="description" content="Dry run pulls the slice an agent&#x27;s Cypher write can touch into Relate, rehearses the write in a rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j."><meta name="theme-color" content="#1F2620">
-<link rel="icon" href="icon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Dry run"><meta property="og:title" content="Dry run — rehearse an agent's Neo4j write in Relate before it lands"><meta property="og:description" content="Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j."><meta property="og:image" content="https://dryrun-phi.vercel.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after an agent's bulk fix; HOLD, nothing pushed"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dryrun-phi.vercel.app/og-image.png">
+<title>Dry run — rehearse an agent&#x27;s Neo4j write in Relate before it lands</title><meta name="description" content="Dry run rehearses an agent&#x27;s Neo4j write in Relate first: which pinned answers would change, and what relate push cannot carry, before anything lands."><meta name="author" content="edycutjong"><meta name="theme-color" content="#1F2620">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Dry run"><meta property="og:title" content="Dry run — rehearse an agent's Neo4j write in Relate before it lands"><meta property="og:description" content="Rehearse an agent's Neo4j write in Relate first: which pinned answers change, and what push cannot carry."><meta property="og:url" content="https://dryrun-phi.vercel.app/"><meta property="og:image" content="https://dryrun-phi.vercel.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after an agent's bulk fix; HOLD, nothing pushed"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dryrun-phi.vercel.app/og-image.png">
 <link rel="preload" href="assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/commit-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><style>/* Dry run landing. Direction: a signal-box mimic panel. Lamp colours carry one meaning each:
@@ -13,6 +13,7 @@
   --font-data: "Commit Mono", "Reddit Mono", "SF Mono", Menlo, monospace;
   --pad: clamp(16px, 4vw, 56px);
   --w: 1320px;
+  --plate: color-mix(in srgb, var(--panel) 55%, var(--bg)); /* muted text 4.7:1 on it; muted on --panel is 4.3:1 */
 }
 html { overflow-x: clip; scroll-behavior: smooth; }
 body.landing {
@@ -67,7 +68,7 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
     radial-gradient(circle at calc(100% - 12px) 12px, #8E978A 0 2.4px, transparent 3px),
     radial-gradient(circle at 12px calc(100% - 12px), #8E978A 0 2.4px, transparent 3px),
     radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #8E978A 0 2.4px, transparent 3px),
-    linear-gradient(180deg, rgba(236, 229, 208, .045), rgba(236, 229, 208, 0) 40%), var(--panel);
+    linear-gradient(180deg, rgba(236, 229, 208, .045), rgba(236, 229, 208, 0) 40%), var(--plate);
   box-shadow: inset 0 1px 0 rgba(236, 229, 208, .07), 0 40px 80px -40px rgba(0, 0, 0, .7); }
 .mimic-head { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 0 10px 14px; border-bottom: 1px solid var(--rule); }
 .plate { font: 400 14px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -118,7 +119,7 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
 .pty .bar::after { display: none; }
 .lab { font: 400 13px/1.1 var(--font-display); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
 .tag { justify-self: start; font: 700 11px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; padding: 4px 6px 3px; border-radius: 2px; opacity: 0; transition: opacity .3s var(--ease); }
-.s-hold .tag { background: var(--hold); color: var(--bg); }
+.s-hold .tag { border: 1px solid var(--hold-text); color: var(--hold-text); }
 .s-exp .tag { border: 1px solid var(--before); color: var(--before); }
 .run.st1 .bar { background: rgba(236, 229, 208, .28); }
 .run.st2 .sec .bar { background: var(--before); box-shadow: 0 0 12px rgba(242, 179, 61, .45); }
@@ -194,7 +195,7 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
 /* ------------------------------------------------------------------ demo pair */
 .pair-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .term, .tab { margin: 0; border: 1px solid var(--rule); border-radius: 6px; background: rgba(0, 0, 0, .28); overflow: hidden; }
-.term-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--panel);
+.term-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--plate);
   font: 400 14px/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .term-bar .data { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); }
 .badge { flex: none; font: 700 12px/1 var(--font-display); letter-spacing: .14em; padding: 5px 7px 4px; border-radius: 2px; }
@@ -255,7 +256,7 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
 .ledger a:hover { color: #000; }
 
 /* ------------------------------------------------------------------ honest band */
-.honest { background: var(--panel); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.honest { background: var(--plate); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .hq-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .hq { padding-left: 16px; border-left: 1px solid var(--muted); }
 .hq-l { margin: 0 0 8px; font: 700 14px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -278,7 +279,7 @@ h3 { font: 700 22px/1.05 var(--font-display); text-transform: uppercase; letter-
 .close { border-top: 1px solid var(--rule); background: radial-gradient(70% 90% at 20% 100%, rgba(69, 204, 133, .06), transparent 70%); }
 .close-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center; }
 .cmd { border: 1px solid var(--rule); border-radius: 6px; background: rgba(0, 0, 0, .28); overflow: hidden; }
-.cmd-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--rule); background: var(--panel); font-size: 12px; color: var(--muted); }
+.cmd-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--rule); background: var(--plate); font-size: 12px; color: var(--muted); }
 .copy { min-height: 36px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); color: var(--ink); font: 700 14px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
   transition: border-color var(--t) var(--ease), color var(--t) var(--ease); }
 .copy:hover { border-color: var(--before); color: var(--before); }

@@ -28,12 +28,14 @@ def version_chip() -> str:
     return (f'<a class="chip" href="https://github.com/edycutjong/dryrun/releases/tag/v{v}">v{v}</a>')
 
 
-def social(title: str, desc: str, icon: str) -> str:
-    """Favicon + Open Graph / Twitter card (the card image is docs/assets' og-image at 1200x630)."""
+def social(title: str, desc: str, icon: str, path: str = "") -> str:
+    """Favicon + Open Graph / Twitter card (the card image is docs/assets' og-image at 1200x630). og:description <= 125 chars."""
+    assert len(desc) <= 125, (len(desc), desc)
     alt = "Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after an agent's bulk fix; HOLD, nothing pushed"
     return (f'<link rel="icon" href="{icon}" type="image/svg+xml">'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="Dry run">'
             f'<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">'
+            f'<meta property="og:url" content="{SITE_URL}/{path}">'
             f'<meta property="og:image" content="{SITE_URL}/og-image.png"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE_URL}/og-image.png">\n')
@@ -132,7 +134,7 @@ def main() -> int:
     H: list[str] = []
     H.append("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dry run — evidence</title><meta name="description" content="Every number Dry run claims, read from the committed run files, with the command that re-runs it.">
-""" + social("Dry run — evidence", "Every number Dry run claims, read from the committed run files, with the command that re-runs it.", "../icon.svg") + """<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="judge.css"></head><body>
+""" + social("Dry run — evidence", "Every number Dry run claims, read from the committed run files, with the command that re-runs it.", "../icon.svg", "judge/") + """<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="judge.css"></head><body>
 <header class="top"><a class="brand" href="../"><span class="lamp" aria-hidden="true"></span>Dry run</a>
 <nav class="nav" aria-label="Site"><a href="../">Home</a><a href="../try/">Try it</a><a href="./" aria-current="page">Evidence</a></nav></header><main>""")
     H.append(f"""<h1>Evidence</h1><p class="lede">Every number below is read from a committed file by <code>scripts/build_site.py</code>;
@@ -176,12 +178,11 @@ in a file is not on this page. """ + version_chip() + """</p></footer></body></h
     print(f"{out.relative_to(ROOT)}: {len(calls)} call rows, {len(tasks)} tasks")
     import site_landing  # noqa: E402  (scripts/ is on sys.path when run as a script)
     facts = site_landing.write_landing(social("Dry run — rehearse an agent's Neo4j write in Relate before it lands",
-                                      "Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a "
-                                      "rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j.",
+                                      "Rehearse an agent's Neo4j write in Relate first: which pinned answers change, and what push cannot carry.",
                                       "icon.svg"), version_chip())
     import site_deck  # noqa: E402
     site_deck.write_deck(facts, social("Dry run — deck", "Ten slides on Dry run: the route strip, what relate push cannot carry, parity "
-                                       "on Neo4j and the agent trials, every number from the committed runs.", "../icon.svg"), version_chip())
+                                       "on Neo4j and the agent trials.", "../icon.svg", "deck/"), version_chip())
     return 0
 
 
