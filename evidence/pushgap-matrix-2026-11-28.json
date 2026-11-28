@@ -1,0 +1,120 @@
+{
+  "at": "2026-11-28T07:12:03+07:00",
+  "relate_db": "1.4.0",
+  "relate_cli": "Relate v1.4.0",
+  "neo4j_image": "neo4j:2026.10.2-community",
+  "pull": "pulled 83 new / 0 reused nodes, 17 new / 0 reused rels (+ 11 constraints, 0 indexes; 0 schema skipped) to /tmp/dryrun-pushgap-matrix/slice.rl",
+  "flags": "--rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip",
+  "rows": [
+    {
+      "row": "NodeCreate-keyed",
+      "write": "CREATE (:Term {id: 'dryrun-probe-term', term: 'probe'})",
+      "scope": "MATCH (n:Term) WHERE n.id IN ['dryrun-probe-term'] RETURN n",
+      "neo4j_before": 0,
+      "neo4j_after": 1,
+      "carried": true,
+      "push_exit": 0,
+      "totals": {
+        "created": 1,
+        "updated": 0,
+        "skipped": 0
+      },
+      "stderr": ""
+    },
+    {
+      "row": "LabelAdd-keyed",
+      "write": "MATCH (f:Flag {id: 'push-batch-size'}) SET f:DryRunProbeLabel",
+      "scope": "MATCH (n:Flag) WHERE n.id IN ['push-batch-size'] RETURN n",
+      "neo4j_before": false,
+      "neo4j_after": true,
+      "carried": true,
+      "push_exit": 0,
+      "totals": {
+        "created": 0,
+        "updated": 1,
+        "skipped": 0
+      },
+      "stderr": ""
+    },
+    {
+      "row": "RelPropSet-single",
+      "write": "MATCH (:Command {id: 'push'})-[r:HAS_FLAG]->(:Flag {id: 'push-batch-size'}) SET r.dryrun_probe = 1",
+      "scope": "UNWIND [['push', 'push-batch-size']] AS k MATCH (a:Command {id: k[0]})-[r:HAS_FLAG]->(b:Flag {id: k[1]}) RETURN a, r, b",
+      "neo4j_before": null,
+      "neo4j_after": 1,
+      "carried": true,
+      "push_exit": 0,
+      "totals": {
+        "created": 0,
+        "updated": 3,
+        "skipped": 0
+      },
+      "stderr": ""
+    },
+    {
+      "row": "PropRemove-keyed",
+      "write": "MATCH (t:Term {id: 'store'}) REMOVE t.short",
+      "scope": "MATCH (n:Term) WHERE n.id IN ['store'] RETURN n",
+      "neo4j_before": false,
+      "neo4j_after": false,
+      "carried": false,
+      "push_exit": 0,
+      "totals": {
+        "created": 0,
+        "updated": 1,
+        "skipped": 0
+      },
+      "stderr": ""
+    },
+    {
+      "row": "KeyChange",
+      "write": "MATCH (t:Term {id: 'safe-mode'}) SET t.id = 'safe-mode-dryrun-probe'",
+      "scope": "MATCH (n:Term) WHERE n.id IN ['safe-mode-dryrun-probe'] RETURN n",
+      "neo4j_before": [
+        "safe-mode"
+      ],
+      "neo4j_after": [
+        "safe-mode",
+        "safe-mode-dryrun-probe"
+      ],
+      "carried": false,
+      "push_exit": 0,
+      "totals": {
+        "created": 1,
+        "updated": 0,
+        "skipped": 0
+      },
+      "stderr": ""
+    },
+    {
+      "row": "NodeCreate-missing-key",
+      "write": "CREATE (:Term {term: 'dryrun-probe-nokey'})",
+      "scope": "MATCH (n:Term) WHERE n.id IS NULL RETURN n",
+      "neo4j_before": 0,
+      "neo4j_after": 0,
+      "carried": false,
+      "push_exit": 1,
+      "totals": {
+        "created": 0,
+        "updated": 0,
+        "skipped": 0
+      },
+      "stderr": "Error: push failed: merge-key property \"id\" is missing on a Term entity in the local scope\nhint: agents can report Relate friction to its developers \u2014 draft it, ask the person, then run 'relate agent-feedback'"
+    },
+    {
+      "row": "RelDelete",
+      "write": "MATCH (:Page {id: 'reference/cli/push'})-[r:DOCUMENTS]->(:Flag {id: 'push-batch-size'}) DELETE r",
+      "scope": "MATCH (n:Flag) WHERE n.id IN ['push-batch-size'] RETURN n",
+      "neo4j_before": 1,
+      "neo4j_after": 1,
+      "carried": false,
+      "push_exit": 0,
+      "totals": {
+        "created": 0,
+        "updated": 1,
+        "skipped": 0
+      },
+      "stderr": ""
+    }
+  ]
+}

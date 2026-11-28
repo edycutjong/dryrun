@@ -2,8 +2,11 @@
 
 Rules follow the push reference (docs/reference/cli/push, relate 1.4.0) under the flags Dry run uses:
 `--query <scope> --rel-mode keyed --nodes-update add --rels-update add --unkeyed-labels skip`. Measured live against
-Neo4j by bench/spike.py (evidence/spike-2026-11-28.md): keyed PropSet, unkeyed-type RelCreate, NodeDelete/RelDelete
-(not propagated) and parallel collapse. The other rows follow the push reference and are not yet measured.
+Neo4j: keyed PropSet, unkeyed-type RelCreate, NodeDelete/RelDelete (not propagated) and parallel collapse by
+bench/spike.py (evidence/spike-2026-11-28.md); keyed NodeCreate, LabelAdd and RelPropSet (carried), PropRemove (not
+carried), KeyChange (a second node, the old one stays), a create missing its merge-key value (the push aborts, exit 1)
+and RelDelete by bench/pushgap_matrix.py (evidence/pushgap-matrix-2026-11-28.json). Not measured, and so never treated as
+carried: LabelRemove, RelPropRemove, relationship-key types, unkeyed labels (the data has none).
 """
 
 from __future__ import annotations
@@ -40,11 +43,15 @@ def classify(changes: Sequence[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer
         k = c.kind
         if k == "NodeCreate":
             ok = keyed(c.eid)
-            out.append(Verdict(c, ok, "MERGE on the label's merge key" if ok else "label has no merge key: skipped"))
+            rec = s1.nodes.get(c.eid)
+            keyed_label = rec is not None and any(lb in keyer.keys for lb in rec.labels)
+            out.append(Verdict(c, ok, "MERGE on the label's merge key" if ok else
+                               ("lacks a value for its label's merge key: the push aborts mid-batch" if keyed_label
+                                else "label has no merge key: skipped")))
         elif k in ("NodeDelete", "RelDelete"):
             out.append(Verdict(c, False, "push never deletes on the remote"))
         elif k == "KeyChange":
-            out.append(Verdict(c, False, "merge-key property changed: push would MERGE a second node"))
+            out.append(Verdict(c, False, "merge-key property changed: push MERGEs a second node and the old one stays"))
         elif k in ("PropSet", "LabelAdd"):
             ok = keyed(c.eid)
             out.append(Verdict(c, ok, "SET n += props on the keyed node" if ok else "node has no merge key: skipped"))
