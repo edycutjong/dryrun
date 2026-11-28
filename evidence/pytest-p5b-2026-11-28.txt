@@ -1,2 +1,4 @@
-# pytest at c12684a + the P5b doc/site/lint fixes (committed next), 2026-11-28 15:36 WIB, relate-db 1.4.0, neo4j:2026.10.2-community, uv sync --extra mcp, node present
-69 passed in 23.76s
+# pytest at 49b6031 + working tree (expect-widened rule, pull time budget), 2026-11-28 16:07 WIB; relate-db 1.4.0, neo4j:2026.10.2-community (Docker, colima), Darwin arm64
+........................................................................ [ 94%]
+....                                                                     [100%]
+76 passed in 24.24s

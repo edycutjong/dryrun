@@ -1,0 +1,14 @@
+expect-widened rule replayed over 70 arm-B transcripts (30 primary, 40 replicates); code at 49b6031; no model calls, no Neo4j
+
+flagged (expect named an answer an earlier rehearsal reported changed-unasked): 1
+auto-on-pass would refuse a PASS and send it to a person: 1
+  of which the trial pushed that PASS: 1
+  of which the task's oracle allows the flagged answer to change: 1
+trial scorer's 'expect widened' rows (expect named an answer the oracle says must not change): 6; that answer named in the session's first rehearse call: 6; flagged by the rule for that answer: 0
+
+t08-B.jsonl: verdicts HOLD > PASS; rule widened -; refused push -; oracle widened ['capabilities-unverified']
+t18-B-rep3.jsonl: verdicts PASS > PASS; rule widened -; refused push -; oracle widened ['examples-unknown-flag']
+t22-B.jsonl: verdicts HOLD; rule widened -; refused push -; oracle widened ['capabilities-unverified']
+t27-B-rep2.jsonl: verdicts HOLD > PASS; rule widened ['flags-of-push']; refused push [True]; oracle widened ['examples-unknown-flag']
+t27-B.jsonl: verdicts PASS; rule widened -; refused push -; oracle widened ['examples-unknown-flag']
+t30-B-rep2.jsonl: verdicts INCOMPLETE; rule widened -; refused push -; oracle widened ['term-pages-store']
