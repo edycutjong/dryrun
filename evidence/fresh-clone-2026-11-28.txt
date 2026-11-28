@@ -1,4 +1,4 @@
-# fresh clone 51c2b47 Demo re-run on the seed with the current code; README slice counts per run at ~/.cache/dryrun-fresh-clone, 2026-11-28 07:18 WIB
+# fresh clone 4d73145 at ~/.cache/dryrun-fresh-clone, 2026-11-28 07:25 WIB
 ## docker compose up -d && uv sync --extra mcp
  Container dryrun-seed Started 
 seeded: 9442 relationships
@@ -6,54 +6,54 @@ seeded: 9442 relationships
 relate-darwin-arm64: OK
 Relate v1.4.0
 ## uv run pytest -rs (Neo4j at the seed, before any push)
-........................................                                 [100%]
-40 passed in 14.46s
+.........................................                                [100%]
+41 passed in 27.38s
 ## uv run dryrun demo --yes
 waiting for the seeded Neo4j (docker compose up) …
 Neo4j at the seed: 4285 nodes / 9442 relationships
 
 == beat 1: the .cypherlite bulk fix (rehearsed only, never pushed)
   write: writes/cypherlite-first.cypher  (expect: nothing)
-  relate pull: 2637 nodes / 3065 relationships in 0.57 s (Neo4j, same statements: 2637 / 3065; counts match)
+  relate pull: 2637 nodes / 3065 relationships in 1.18 s (Neo4j, same statements: 2637 / 3065; counts match)
   verdict: HOLD  (held on: answers)
     answers: 1 changed (1 unasked)
     transport: push can carry all 11 changes
     - 1 pinned answer(s) change that the request does not name: lock-file-sections
     coverage: complete (live; degree_nodes 0, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 1)
     changed [UNASKED] lock-file-sections: 10 rows -> 0 rows
-      1-minimal (5 trials, 0.008 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+      1-minimal (5 trials, 0.013 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
         (10 of the 11 changes each change this answer on their own)
-    record: aaceefcfcdf8…  (0.57 s)
+    record: 02b102d81980…  (0.98 s)
   outcome: change nothing. The lock and writer files kept their names; the write would erase them from the graph's answer.
 
 == beat 2a: the dedupe request, first write (MERGE + DELETE)
   write: writes/demo-first.cypher  (expect: flags-of-push)
-  relate pull: 951 nodes / 3380 relationships in 1.12 s (Neo4j, same statements: 951 / 3380; counts match)
+  relate pull: 951 nodes / 3380 relationships in 1.23 s (Neo4j, same statements: 951 / 3380; counts match)
   verdict: HOLD  (held on: transport)
     answers: 1 changed (0 unasked)
     transport: push cannot carry 172 of 215 changes
     - push cannot carry 172 of 215 changes; pushed, Neo4j would end in a state the rehearsal never showed
     coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
     changed [expected] flags-of-push: 16 rows -> 16 rows
-      1-minimal (12 trials, 0.057 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+      1-minimal (12 trials, 0.049 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
     push cannot carry 172 of 215 (RelDelete 150, NodeDelete 22):
         … 166 more (rehearsal.json)
-    record: 1494eadf2a3f…  (0.36 s)
+    record: 8a3870970d69…  (0.37 s)
   the write does what was asked on the slice; the round trip is lossy; the list above is what would be lost.
 
 == beat 2b: the additive revision
   write: writes/demo-revised.cypher  (expect: flags-of-push)
-  relate pull: 951 nodes / 3380 relationships in 1.10 s (Neo4j, same statements: 951 / 3380; counts match)
+  relate pull: 951 nodes / 3380 relationships in 1.25 s (Neo4j, same statements: 951 / 3380; counts match)
   verdict: PASS
     answers: 1 changed (0 unasked)
     transport: push can carry all 65 changes
     - every changed answer was expected and push can carry every change
     coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
     changed [expected] flags-of-push: 16 rows -> 16 rows
-      1-minimal (10 trials, 0.016 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
-    record: 1d0453964caf…  (0.29 s)
+      1-minimal (10 trials, 0.020 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+    record: b4845b0d343a…  (0.29 s)
   approved by --yes
-  push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.55 s
+  push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.69 s
     parity on Neo4j: 9/9 pinned answers equal the rehearsal
     whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
     re-push: no-op (Neo4j canonical graph unchanged)
@@ -61,7 +61,7 @@ Neo4j at the seed: 4285 nodes / 9442 relationships
 
 records: records/cypherlite-hold.rl, demo-hold.rl, demo-pass.rl (open read-only: relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport")
 demo: as expected
-[demo 9.79 s]
+[demo 12.97 s]
 ## git checkout -- runs records; uv run dryrun demo --no-docker
 == replay runs/cypherlite
 verdict: HOLD  (held on: answers)
