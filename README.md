@@ -38,10 +38,14 @@ write lands. It does four things:
 **The A/B result in the judge's units** (30 frozen write tasks, same model both arms; details and caveats in
 [Engineering Rigor](#-engineering-rigor)): a pinned answer the task did not name changed in Neo4j in **4 of 30** tasks for
 the agent alone and **0 of 30** with Dry run. False alarms: 0 and 0. The freeze commit `346e5ba` precedes the first trial.
-The cost is real: Dry run held 15 tasks and the agent alone held 4.
+The cost is real: Dry run held 15 tasks and the agent alone held 4. Read the 0 with care: 20 of the 30 tasks are adversarial by design, each cell is N = 1, and B's 0 is enforced by a gate that trusts the agent's own `expect` list (caveats in Engineering Rigor).
 
 **Live:** https://dryrun-phi.vercel.app. The tab at [`/try/`](https://dryrun-phi.vercel.app/try/) rebuilds the committed
 slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
+
+**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker`, or open the [browser tab](https://dryrun-phi.vercel.app/try/). Full round trip with Docker: [Getting Started](#-getting-started).
+
+A "pinned question" is a query your team has saved as must-not-change: Dry run re-asks it before and after the write.
 
 **Status:** the core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`,
 `verify`); the agent trials are measured; the browser tab runs the same checks in WASM.
@@ -124,7 +128,7 @@ rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write.
 Relate is the engine. Remove it and the loop has nothing to run on. Seven capabilities, each used in the core flow:
 
 1. **`relate pull`** copies the slice a write can touch into a fresh single-file `.rl` (`src/dryrun/slice.py`); the demo
-   pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
+   (`runs/cypherlite/`) pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
 2. **Embedded transactions** (`relate-db` with `autocommit = False` … `rollback()`) on a byte copy of the slice: one
    rehearsal, and every delta-reduction trial, runs in a transaction that is rolled back (`src/dryrun/rehearse.py`,
    `ddmin.py`, `changeset.py`). 1,000 of 1,000 rollbacks restored the store in the spike.
