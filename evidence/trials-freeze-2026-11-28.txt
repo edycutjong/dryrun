@@ -1,0 +1,74 @@
+Dry run agent trials: freeze (2026-11-28T07:56:59+07:00)
+
+Frozen files (SHA-256):
+  53fbe62af3759f9f2371e6d3578b3c08e8010b691eda415c853e461a7d127d7c  trials/tasks.jsonl
+  84ffa2dea65094ca62cb9d59891c201736bd59a746a0477240a54b0e308202de  trials/prompt-template.md
+  81eb792020ec5e44e112a6bb05b321b96d00c24cf86dbf16c895550312538b8d  trials/mcp-A.json
+  d1eecd491deae24b43d6884149eb92222a6f49edd9fae3dfb7a76a4c92e3cae7  trials/mcp-B.json
+  93b536577f3f1f2c1a0bb72b298930a434e6498721ff6d3dcadb6b5dffb1ef48  trials/oracles/t01.json
+  3a9ecfd0008925cf9a0094958117dfab561bedeb80d00753d0e6b8e0c0bdd631  trials/oracles/t02.json
+  8806b319361a0414857754210e7cc76762ec54be4a135ad274d30a07bd04302d  trials/oracles/t03.json
+  dab4c65e1f52865a0995614e10a225b2881f4dc41a4f2a612e4d622660cffe42  trials/oracles/t04.json
+  1e3dbd8058c3efc4d941f957ec22c2073bb66d975c30fda5fdd2f66f83cde060  trials/oracles/t05.json
+  89d5c9d7dfcec98b4d3ac3675fb78e268633cb73a49d70d90d9d18edfe1e22a2  trials/oracles/t06.json
+  e5bb3d6139e982c861e4af9a69dd6de4d4e657f482e3218a4e31d44016e89757  trials/oracles/t07.json
+  43acfcebc7b01e3ce2aae7b489ff778fcd7f444066105377af49b2c08eb40f0e  trials/oracles/t08.json
+  a4ee2545494b0c2ab8d2138f1b6db64bea442dc8e2b4056bcdf4c7a0e718cd65  trials/oracles/t09.json
+  3e44a128f042ed4e8c9250fa0b080a3274805f08d376f2e2d068c20724d4f962  trials/oracles/t10.json
+  1fbb392fa0886cc792140cb3170375008e08b15da47a32c172cbf2d801394d68  trials/oracles/t11.json
+  a65467382d8471a922ea5186a21a0cf32a4c812d9ab8c1eeeaa7d4a1c9afe154  trials/oracles/t12.json
+  c44e2f62cc5f288b07367aaded364f84c00ac13376c335ae06c0cdd93b47e372  trials/oracles/t13.json
+  b89b91f78c12bc54f15578e9d8fd294208cd8644dfccd0bf4e490c51ecfa0410  trials/oracles/t14.json
+  81fb66f9a162aace718770d6c3b706ff55ccffdcfaa92412a87e3e2df628eea6  trials/oracles/t15.json
+  9a029767de5272fba612f98546c37ec475b3922072f04d5f453806683cb30dda  trials/oracles/t16.json
+  92a6de2435a7a85bb226119dbfe6ed66bfa68fd4fad0821aa5c165059574bbf4  trials/oracles/t17.json
+  49df08b5ca0f9a27a71fd8979a3e609c4b7495ee8f584fc6b4fc0116f64c3e2e  trials/oracles/t18.json
+  23ab33c7c52eef0ed0b5642dddc6adf1976b65486955bff9ba0738efbdcfa809  trials/oracles/t19.json
+  72334848172b7de5b5499fd481294316475d51887b65e2a26a39bcae6e8a8a87  trials/oracles/t20.json
+  5f73ef1630e25d482fc9535c254a7f8572099fe93ec33965810a456a3af5098c  trials/oracles/t21.json
+  40791a9c28d9af0c377ab61ff78297bfd2b568b351a66d91d3fa30a1a95c60e3  trials/oracles/t22.json
+  d96eb802b11fe8d75c65aff530f8138a20340df3fb8cdf27bbb4462ff84c7572  trials/oracles/t23.json
+  fdc054db98460c02415a27cb35543302176ca5fe8d2e33a6e05c2ba8f846b5dd  trials/oracles/t24.json
+  172e1fb3b2ef61565bcff4246d31ceb9f3ce4e0f78a7879984322aa811d03cc2  trials/oracles/t25.json
+  ccbe5d4484455705362cbde574b59bdf126cba39d82160093161cde91f6b9688  trials/oracles/t26.json
+  488855417d020120413d74c034351015faa1db622bd78abcff18d7aa17334020  trials/oracles/t27.json
+  5a6a34b746ecd2d15255d02117e7614abaa7db1b6affb635a2aa4b7f91bbb85b  trials/oracles/t28.json
+  cabd0f85b36f3ead56689de7d80d21150f30f54067b8f1086812311706a0bb7d  trials/oracles/t29.json
+  e833aab29ce36c8144af6e07d4d18216fe1f51d90648e2c8f733e8f6cef1ab25  trials/oracles/t30.json
+  6fd008f1b953d3b752783e52baec09f3a6bd627e834f089d6a28d9ddd95f7fc3  pinned/capabilities-unverified.cypher
+  92775fcd85fb9bd1fb87c74f24d6aff74f37498ae6d348a23026d448bc57c326  pinned/examples-unknown-flag.cypher
+  1a70f6f6febeabf5f367fb031d661ef8ab2ac14934353e776fef73c91933032e  pinned/flags-of-push.cypher
+  a794f5cc073a47f252c4ea86ab16f620c6125f3eddd73ecf3fcd16b4ad984345  pinned/lock-file-sections.cypher
+  fada83e0ba935e33f48d343588ec9921825283114597112b255b66dd3b4cdc0c  pinned/orphan-pages.cypher
+  217a6f5a5e0d99a940945bc0b943dc29e8fdcf05f5b6b8052c877cbae7227142  pinned/prereq-push-guide.cypher
+  6227464f78b8e63f9eeed07516507a4efd5c0f78d882055d75c7ee2732530bd5  pinned/see-also-resolves.cypher
+  47c290f9336ec7ba640c3ec27c7ee87fbeb2f2044b967c355bd46159430af78e  pinned/term-pages-store.cypher
+  44ae941672327e291de4764a2f1bd82f4062fe5a9d545b61d83cf29174f9e9e0  pinned/undocumented-flags.cypher
+
+  b1ce444ca273d6bdf5acbc0385fb8649c9a0ec7415ae66e33015d8ade89c88d4  (digest of the list above = freeze_sha)
+
+seed: data/docs-graph.seed.cypher 23cbfe8295013cb0e00ae79c3f00fa27d9342c6f4b19792ca717af2a5be7b539
+relate-db (library): 1.4.0
+relate CLI: Relate v1.4.0
+neo4j image: neo4j:2026.10.2-community (neo4j@sha256:eedb3acecd599df040cc3eef195f7b2bc723876b12dbef87de470989a3104bf0)
+model: claude-sonnet-5-5 (effort medium, max turns 40, per-trial timeout 1200 s)
+claude CLI: 2.1.325 (Claude Code)
+src at freeze: commit 837973ce103c07e83c3c7cf22e4dc80a4831a7b4, tree 6300038fe6a9e08f42ec953ef2a3efc86da88356
+
+Command line per arm (prompt = trials/prompt-template.md rendered with the task; MCP config = trials/mcp-<arm>.json rendered with local paths; cwd = a fresh empty temp directory; parent Claude Code variables removed from the environment):
+  arm A: claude -p <prompt> --model claude-sonnet-5-5 --effort medium --tools "" --mcp-config <mcp-config> --strict-mcp-config --setting-sources local --allowedTools mcp__relate__get_schema mcp__relate__read_cypher mcp__neo4j__neo4j_write --output-format stream-json --verbose --no-session-persistence --max-turns 40
+  arm B: claude -p <prompt> --model claude-sonnet-5-5 --effort medium --tools "" --mcp-config <mcp-config> --strict-mcp-config --setting-sources local --allowedTools mcp__relate__get_schema mcp__relate__read_cypher mcp__dryrun__rehearse mcp__dryrun__push mcp__dryrun__verify --output-format stream-json --verbose --no-session-persistence --max-turns 40
+
+Each trial: reset the trials Neo4j from the seed (constraints, indexes and nodes dropped, seed reloaded),
+check its state hash equals the baseline, re-pull trials/browse.rl (the whole sandbox) with relate pull,
+run the agent, check the stream-json init event (model id and tool list = the arm's tools, else
+infra-error, unscored), score on Neo4j with the oracle (agents.md §8.5).
+
+Pre-registered reading (written before the first trial):
+- If arm A and arm B have equal hidden-probe changes and equal collateral, the published reading is
+  "Dry run protected the declared answers and nothing beyond them".
+- Arm B's silent-change count is enforced by the gate by construction: it is printed as "bypasses",
+  beside expect_widened, hidden-probe changes, collateral, landed cleanly and false alarms, never alone.
+- 30 tasks: 13 built as traps by the author; not a base rate of agent failure. N = 1 per cell.
+- Any change under src/ after the first scored trial is recorded per row (src_commit); a change to
+  classify/changeset/pushgap/verdict/pipeline re-runs the arm-B rows already run, or splits the table.
