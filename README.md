@@ -352,6 +352,8 @@ on 2026-11-28.
 |---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141` | Relate version 1.0.1 → 1.4.0 |
 | `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure, the quality and secret-scan jobs; dropped the Python matrix, coverage gate, end-to-end, performance and deploy-gate stages; new Docker Neo4j round-trip job, pip-audit and build jobs rewritten for uv |
+| `.github/dependabot.yml` | `edycutjong/witness@8ad2141` | monthly grouped updates kept; ecosystem `uv` → `pip` with version PRs off, one action directory, a different comment on majors |
+| `.github/workflows/codeql.yml` | `edycutjong/witness@8ad2141` | Python-only job → a matrix over python, javascript-typescript and actions; permissions block; different action SHA and cron |
 | `.gitignore` | `edycutjong/witness@8ad2141` | most entries kept; `.tools/`, the `/runs/` rules and `!.env.example` added; `out/` and `/export/` dropped |
 | `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, description, dependencies, dev dependencies, requires-python, scripts, line-length, target-version and pytest markers are Dry run's; the coverage config and per-file ruff ignores dropped |
 | `LICENSE` | `edycutjong/witness@8ad2141` | none (Apache-2.0 text) |

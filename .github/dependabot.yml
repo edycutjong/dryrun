@@ -1,3 +1,4 @@
+# Adapted from edycutjong/witness@8ad2141:.github/dependabot.yml (Apache-2.0, same author)
 version: 2
 updates:
   - package-ecosystem: "pip"

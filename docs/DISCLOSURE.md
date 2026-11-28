@@ -12,11 +12,13 @@ No Dry run or Witness code predates the contest (it opened 2026-11-11); Witness'
 |---|---|---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141:.github/actions/setup-relate/action.yml` | 2026-11-24..27 | Apache-2.0 | default Relate version 1.0.1 → 1.4.0 |
 | `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141:.github/workflows/ci.yml` | 2026-11-15..27 | Apache-2.0 | kept: structure, pinned action SHAs, the ruff/mypy steps and the gitleaks job (verbatim); dropped: the Python matrix, coverage gate, pip-audit, build, end-to-end, performance and deploy-gate stages; new: the `roundtrip` job (Docker Neo4j) |
+| `.github/dependabot.yml` | `edycutjong/witness@8ad2141:.github/dependabot.yml` | 2026-11-24 | Apache-2.0 | monthly grouped updates kept; ecosystem `uv` → `pip` with version PRs off, one action directory, a different comment on majors |
+| `.github/workflows/codeql.yml` | `edycutjong/witness@8ad2141:.github/workflows/codeql.yml` | 2026-11-24..27 | Apache-2.0 | Python-only job → a matrix over python, javascript-typescript and actions; permissions block; different action SHA and cron |
 | `.gitignore` | `edycutjong/witness@8ad2141:.gitignore` | 2026-11-15..24 | Apache-2.0 | most entries kept; `.tools/`, `/runs/` and `!.env.example` added; `out/` and `/export/` dropped |
 | `pyproject.toml` | `edycutjong/witness@8ad2141:pyproject.toml` | 2026-11-15..27 | Apache-2.0 | kept: the skeleton (hatch, pytest and ruff blocks); name, description, dependencies (`relate-db==1.4.0`, `httpx`), scripts, `line-length` and `target-version`, requires-python, dev dependencies and pytest markers are Dry run's; the ruff `select` list is kept; the coverage config, per-file ruff ignores and `extend-exclude` dropped |
 | `LICENSE` | `edycutjong/witness@8ad2141:LICENSE` | 2026-11-15 | Apache-2.0 | none: the verbatim Apache License 2.0 text |
 
-`.gitignore`, `pyproject.toml` and the two `.github/` files name their origin in their first comment line. `LICENSE` is
+`.gitignore`, `pyproject.toml` and the four `.github/` files name their origin in their first comment line. `LICENSE` is
 the standard licence text and carries no comment.
 
 ## Techniques reused, code not copied

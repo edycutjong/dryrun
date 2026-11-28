@@ -1,3 +1,4 @@
+# Adapted from edycutjong/witness@8ad2141:.github/workflows/codeql.yml (Apache-2.0, same author)
 name: CodeQL
 
 on:
