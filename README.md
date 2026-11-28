@@ -449,6 +449,8 @@ locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). 
   the browser tab run without any model or key. The agent trials (`dryrun trials run`) drive an agent: Claude Code
   headless with `claude-sonnet-5-5` (provider Anthropic), signed in through the Claude Code CLI's own login; no API key is
   read from this repo, and `.env.example` holds only the local Neo4j settings.
+- **Demo video:** narration voiced by ElevenLabs text-to-speech (AI); music and sound effects synthesized in code (no
+  samples, no AI music); the terminal is a recorded `dryrun demo --yes` run, committed in `evidence/video-run-2026-11-28/`.
 - **Third-party:** Relate (`relate-db`, the Relate CLI and `@relate/relate-wasm`, 1.4.0, Apache-2.0); Neo4j Community
   (`neo4j:2026.10.2-community`, a separate container); the Relate documentation graph as data; fonts Saira Extra
   Condensed, Commissioner, Commit Mono (OFL-1.1). Full list: `NOTICE` and `docs/DISCLOSURE.md`.
