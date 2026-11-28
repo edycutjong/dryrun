@@ -10,8 +10,9 @@ import html
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 PARTS = Path(__file__).resolve().parent / "site"
@@ -188,7 +189,7 @@ def facts() -> dict[str, Any]:
                  "rules": sum(len(r["checks"]) for r in wasm["results"] if r["write"] == "edited-writes"),
                  "node": wasm["node"], "machine": wasm["machine"]}
     assert len(F["wasm"]["rebuilds"]) == 1 and F["wasm"]["rules"] == 6, F["wasm"]
-    for frag in ("One false alarm (t04, arm B)", "part of A's count comes from that", "across all 60 B runs of those tasks that is 6"):
+    for frag in ("One false alarm (t04, arm B)", "part of A's count comes from that", "in none of those 6 runs did the declared answer change in Neo4j"):
         assert frag in norm((ROOT / "README.md").read_text(encoding="utf-8")), frag
     F["t"] = trial_facts()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -339,9 +340,10 @@ def run_panel(key: str, r: dict[str, Any], F: dict[str, Any], on: bool) -> str:
 
 def hero(F: dict[str, Any]) -> str:
     lk = F["lock"]
+    NOT_SELECTED = ' tabindex="-1"'
     tabs = "".join(
         f'<button type="button" role="tab" id="tab-{k}" data-run="{k}" aria-controls="run-{k}" aria-selected="{"true" if k == "r1" else "false"}"'
-        f'{"" if k == "r1" else " tabindex=\"-1\""}><span class="lno">{i}</span><span class="lt">{e(RUN_META[k][0])}</span></button>'
+        f'{"" if k == "r1" else NOT_SELECTED}><span class="lno">{i}</span><span class="lt">{e(RUN_META[k][0])}</span></button>'
         for i, k in enumerate(("r1", "r2", "r3"), 1))
     panels = "".join(run_panel(k, F[k], F, k == "r1") for k in ("r1", "r2", "r3"))
     t = F["t"]
@@ -366,7 +368,7 @@ def receipts(F: dict[str, Any]) -> str:
     lk, r2, t = F["lock"], F["r2"], F["t"]
     cells = [
         (f'<span data-count="{lk["b"]}">{lk["b"]}</span> → <span class="t-hold" data-count-to="{lk["a"]}" data-from="{lk["b"]}">{lk["a"]}</span>',
-         f"rows of <code>lock-file-sections</code> after the bulk rename, rehearsed. HOLD; nothing pushed", "runs/cypherlite/rehearsal.json", ""),
+         "rows of <code>lock-file-sections</code> after the bulk rename, rehearsed. HOLD; nothing pushed", "runs/cypherlite/rehearsal.json", ""),
         (f'<span class="t-hold" data-count="{len(r2["gap"])}">{len(r2["gap"])}</span> <span class="of">of</span> {len(r2["changes"])}',
          "changes in the MERGE + DELETE dedupe that <code>relate push</code> cannot carry, because push never deletes", "runs/demo-hold/rehearsal.json", ""),
         (f'<span class="t-after" data-count="{F["parity"][0]}">{F["parity"][0]}</span>/{F["parity"][1]}',
@@ -436,7 +438,7 @@ ICON = {  # small engraved diagrams, one per card (no shared icon set)
 
 
 def bento(F: dict[str, Any]) -> str:
-    r1, sp, t = F["r1"], F["spike"], F["t"]
+    r1, sp = F["r1"], F["spike"]
     p = r1["pull"]
     cards = [
         ("pull", "w5", "Pull the slice", f"The write's pattern and the nine pinned questions decide which part of the graph to copy. Bulk rename: "
@@ -491,7 +493,7 @@ wider write, which came back HOLD. B never landed the clean version of this task
 <div class="ledger"><p class="ledger-head">Train register · {t['ntasks']} tasks · one run per task and arm</p>
 <table><thead><tr><th scope="col">Outcome</th><th scope="col">A · agent alone</th><th scope="col">B · with Dry run</th></tr></thead>
 <tbody>{body}</tbody></table>
-<p class="ledger-foot">B's zero is enforced by its gate. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix. Primary rows: <a href="judge/">the evidence page</a>. Every failure and replicate: <code>evidence/trials-2026-11-28.md</code>; the {F['ntranscripts']} transcripts: <code>evidence/trials-2026-11-28/transcripts/</code>.</p></div>
+<p class="ledger-foot">B's zero is the oracle's count on Neo4j, behind a gate that trusts the agent's own <code>expect</code> list. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix. Primary rows: <a href="judge/">the evidence page</a>. Every failure and replicate: <code>evidence/trials-2026-11-28.md</code>; the {F['ntranscripts']} transcripts: <code>evidence/trials-2026-11-28/transcripts/</code>.</p></div>
 </section>"""
 
 
@@ -516,8 +518,8 @@ def faq(F: dict[str, Any]) -> str:
          "re-runs the committed rehearsals. The core loop needs no key; only the agent trials need an agent."),
         ("Which Relate mode does Dry run use?", "Single file. The pulled slice and every rehearsal record are <code>.rl</code> files; a judge "
          "opens them with plain <code>relate</code>."),
-        ("What was reused from Witness?", f"Dry run and Witness are separate entries by the same author. {F['reused']} plumbing files were copied "
-         "from a fixed Witness commit and are listed with what changed; the ddmin reduction and the rollback trial loop are techniques first built in "
+        ("What was reused from Witness?", f"Dry run and Witness are separate entries by the same author. {F['reused']} files (build and CI configuration, and the licence text) were copied "
+         "from a fixed Witness commit and are listed with what changed; none of them decides a verdict, runs a rehearsal or scores a trial. The ddmin reduction and the rollback trial loop are techniques first built in "
          "Witness, re-implemented here as new code. Full table: <code>docs/DISCLOSURE.md</code>."),
     ]
     items = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qa)
