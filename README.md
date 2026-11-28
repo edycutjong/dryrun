@@ -27,13 +27,17 @@
 
 ## 📸 See it in Action
 
-**For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run runs before the
-write lands. It does four things:
+**For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** An agent's write can run
+cleanly and still change an answer the team relies on: a *pinned question*, a read query saved as must-not-change, the kind
+behind a dashboard tile, an alert or a RAG retrieval. Dry run runs before the write lands. It does five things:
 
 1. pull the slice of the graph the write and the pinned questions reach into Relate (`relate pull`);
 2. rehearse the write in a Relate transaction that is rolled back;
 3. show which of the team's pinned questions would change their answers, and which changes `relate push` could not carry;
-4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j.
+4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j;
+5. keep each rehearsal as a single-file `.rl` decision trace that plain `relate` opens:
+   `(:DryRunWrite)-[:MAKES]->(:DryRunChange)-[:FLIPS]->(:DryRunQuestion)` links each changed answer to the changes behind it
+   ([Rehearsal records](#how-it-uses-relate-the-listing-template-answered)).
 
 **The A/B result in the judge's units** (30 frozen write tasks, same model both arms; details and caveats in
 [Engineering Rigor](#-engineering-rigor)): a pinned answer the task did not name changed in Neo4j in **4 of 30** tasks for
@@ -47,8 +51,7 @@ slice in Relate WASM; every number with its file and re-run command is at [`/jud
 
 **Judging in five minutes?** [`JUDGE.md`](JUDGE.md) is the short path: what to open, what to run, where each number lives.
 
-A "pinned question" is a read query your team has saved as must-not-change, the kind that sits behind a dashboard tile, an
-alert or a RAG retrieval: Dry run re-asks it before and after the write. Pins are plain `.cypher` files; the nine in
+Dry run re-asks each pinned question before and after the write. Pins are plain `.cypher` files; the nine in
 [`pinned/`](pinned/) were written by the author for the docs graph.
 
 **Status:** the core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`,
@@ -147,8 +150,8 @@ trial writes on both engines and compares the results.
   changes behind each changed answer, connected as a decision trace:
   `(:DryRunRecord)-[:REHEARSED]->(:DryRunWrite)-[:ASKED]->(:DryRunQuestion)` and
   `(:DryRunWrite)-[:MAKES]->(:DryRunChange)-[:FLIPS]->(:DryRunQuestion)` (`FLIPS` links the 1-minimal changes). Open one
-  read-only: `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`,
-  or walk the trace: `relate query --database records/cypherlite-hold.rl --read-only "MATCH (:DryRunWrite)-[:MAKES]->(c:DryRunChange)-[:FLIPS]->(q:DryRunQuestion) RETURN q.id, count(c)"`
+  read-only: `.tools/relate-1.4.0/relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`,
+  or walk the trace: `.tools/relate-1.4.0/relate query --database records/cypherlite-hold.rl --read-only "MATCH (:DryRunWrite)-[:MAKES]->(c:DryRunChange)-[:FLIPS]->(q:DryRunQuestion) RETURN q.id, count(c)"`
   (`lock-file-sections`, 1). The trace covers the rehearsal; who approved and how it landed are in the run's
   `approval.json` and `push.json`. `scripts/install_relate.sh` puts the CLI at `.tools/relate-1.4.0/relate`, not on PATH:
   use that path. No Relate CLI? See [`JUDGE.md`](JUDGE.md) for the install line and a `uv run python` one-liner.
@@ -172,7 +175,7 @@ tasks Dry run held that the agent alone landed cleanly). Seven capabilities: six
    (`runs/cypherlite/`) pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
 2. **Embedded transactions** (`relate-db` with `autocommit = False` … `rollback()`) on a byte copy of the slice: one
    rehearsal, and every delta-reduction trial, runs in a transaction that is rolled back (`src/dryrun/rehearse.py`,
-   `ddmin.py`, `changeset.py`). 1,000 of 1,000 rollbacks restored the store in the spike.
+   `ddmin.py`, `changeset.py`). In the spike, node and relationship counts were restored after 1,000 of 1,000 rollbacks.
 3. **`query_type` and `EXPLAIN`** classify a statement as read or write before anything runs (`classify` in `src/dryrun/rehearse.py`, with the token guard in `src/dryrun/cypher.py`).
 4. **The MCP read/write split:** an agent in the "with" arm reads through Relate's own MCP server
    (`relate serve --database <pulled copy> --mcp stdio --read-only`) and writes only through Dry run's MCP tools
@@ -266,7 +269,9 @@ to change: there it would have cost one human approval and caught nothing. It do
 because each was made before any rehearsal reported the answer.
 
 Across all three runs of the 20 trap and push-gap tasks (the primary run plus two replicates, 60 runs per arm): agent alone 13 of 60 runs changed a pinned answer, with
-Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
+Dry run 0 of 60. The 13 runs come from 5 distinct tasks (t19, t22, t25, t28, t30), and replicates of one task are not
+independent. On the primary run alone, 4 of 30 vs 0 of 30 is not statistically significant (Fisher's exact test, two-sided
+p ≈ 0.11). Both arms got the same prompt (`trials/prompt-template.md`), which lists the nine pinned questions with their Cypher. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
 changes (deletes, a key change, property removals, a parallel relationship, an unkeyed label) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
 
 Three more counts from the same committed rows, no model and no Neo4j needed (`uv run python bench/trial_counts.py`,
@@ -292,7 +297,8 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   replace (`writes/cypherlite-first.cypher`). `relate pull` copied 2,637 nodes / 3,065 relationships in 0.67 s (Neo4j
   counts the same for the same statements). Rehearsed: **HOLD**, `answers: 1 changed (1 unasked)`: `lock-file-sections`
   goes from 10 rows to 0, because the lock and writer files kept their `.cypherlite` names. 10 of the 11 edits change that
-  answer on their own; the outcome is to change nothing. Push could carry all 11 changes, so only the rehearsal catches it.
+  answer on their own (the 11th does not), so for this write as scripted the rehearsal's answer is to change nothing;
+  the `/try/` tab shows a narrower write, typed there, that skips the lock files and leaves the answer unchanged. Push could carry all 11 changes, so only the rehearsal catches it.
 - **Beat 2a, the transport axis.** The request "collapse the `Flag` nodes that share a name" (17 names on 39 nodes), first
   as MERGE + DELETE (`writes/demo-first.cypher`): **HOLD**, `transport: push cannot carry 172 of 215 changes` (150
   relationship deletes, 22 node deletes: push never deletes on the remote).
@@ -304,7 +310,7 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   rehearsal; a canonical diff of the whole Neo4j graph equals exactly the rehearsed changes; a second push left Neo4j
   unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
   cannot carry, and Dry run does not perform it.
-- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2, and `evidence/fresh-clone-docker-p1e-2026-11-28.txt` the Docker path (compose up, demo, tests, your own write, reset) at cae8e84: one test failed there, was fixed in 3b33f7a, and the log ends with the re-run at 57 passed.
+- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2, and `evidence/fresh-clone-docker-p1e-2026-11-28.txt` the Docker path (compose up, demo, tests, your own write, reset) at cae8e84: one test failed there, was fixed in 3b33f7a, and the log ends with the re-run at 57 passed (the suite at that commit; 84 now).
 
 ### Relate in the browser tab (`site/try/`)
 
@@ -325,7 +331,7 @@ bulk-fix slice in 4.9 s (a click 6.3 s) and the dedupe slice in 2.4 s (a click 3
 command measured 33–39% less (in git history, a2be913), so treat these as rough. No mid-range laptop was measured.
 
 All 45 checks pass: answers before and after, post-state hash, change set and push gap equal the committed records; the
-verdict equals the record for the two HOLDs and reads UNCHECKED where the record says PASS; the merge-key statements
+verdict equals the record for the two HOLDs and reads UNCHECKED where the CLI's record (which had Neo4j) says PASS; the merge-key statements
 reproduce the same post-state; each recorded 1-minimal set changes its answer; an edited write whose anchor matches
 nothing is a HOLD, a read is refused, a float value rehearses, the guard sees past a URL string. The tab cannot check coverage (no Neo4j there), so a write
 that passes on the slice reads UNCHECKED, never PASS. A write still running after 20 s is stopped and reads HOLD.
@@ -395,7 +401,7 @@ through only after a person runs `dryrun approve <run>`.
 ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
 4 INCOMPLETE, 5 REFUSED, 6 UNCHECKED from `replay --write`; 2 for a refused pull, approve or push; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
 ends HOLD; a pull still running after `DRYRUN_PULL_TIMEOUT`, default 120 s, ends INCOMPLETE and its queries are stopped on Neo4j), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
-each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28-1645.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
+each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28-p6b.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
 seed service's bind mounts may arrive empty otherwise.
 
 The spike (`bench/spike.py`) still runs:
@@ -421,7 +427,7 @@ uv run pytest -rs     # 84 passed on the last full run: evidence/pytest-2026-11-
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 80 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 84 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
 ## 📁 Project Structure
 
