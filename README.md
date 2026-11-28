@@ -9,7 +9,27 @@ the write lands. It:
 4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j.
 
 **Status: in development.** The core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`:
-`rehearse`, `push`, `verify`). The agent trials, the browser tab and the site are not built yet.
+`rehearse`, `push`, `verify`), and the agent trials below are measured. The browser tab (`site/try/`) rebuilds the
+committed slice in Relate WASM.
+
+## The agent trials, measured (2026-11-28)
+
+30 write tasks on the docs graph, frozen before the first trial ran (`evidence/trials-freeze-2026-11-28.txt`; the freeze
+commit precedes the first trial in git history). **13 of the 30 were built as traps by the author, so the counts are not a
+base rate of agent failure.** Same model in both arms (claude-sonnet-5-5 via Claude Code headless, effort medium), each
+task once per arm (N = 1 per cell):
+
+| per arm, 30 tasks | agent alone | agent with Dry run |
+|---|---|---|
+| a pinned answer the task did not name changed in Neo4j | **4** | **0** (enforced by the gate) |
+| hidden-probe answer changed (the gate never sees these) | 2 | 0 |
+| intended change landed, cleanly | 20 | 13 |
+| held, Neo4j unchanged | 4 | 15 |
+| false alarms | 0 | 0 |
+
+Replicates (the 20 trap and push-gap tasks, twice more per arm): agent alone 13 of 60 runs changed a pinned answer, with
+Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
+changes (deletes, key changes, property removals) `relate push` cannot carry. Every row, failure and transcript: `evidence/trials-2026-11-28.md`.
 
 ## The core flow, measured: `dryrun demo` (2026-11-28)
 

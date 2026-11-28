@@ -97,7 +97,9 @@ def do_pull(run: Path, db: Neo4j, env_file: Path, scope_add: list[str] | None = 
             pinned.declare(q, ro)
     finally:
         ro.close()
-    P = {**res.to_json(), "footprint": fp.to_json(), "constraints_in_slice": len(res_keys), "at": now()}
+    P = {**res.to_json(), "footprint": fp.to_json(), "constraints_in_slice": len(res_keys), "at": now(),
+         "source": {"endpoint": db.base.split("/db/")[0], "database": db.base.split("/db/")[1].split("/")[0]},
+         "meta": meta(run.name)}
     save(run / "pull.json", P)
     return P
 
