@@ -18,6 +18,21 @@ sys.path.insert(0, str(ROOT / "src"))
 from dryrun.trials_report import _cell, _latest  # noqa: E402
 
 
+
+SITE_URL = "https://dryrun-phi.vercel.app"
+
+
+def social(title: str, desc: str, icon: str) -> str:
+    """Favicon + Open Graph / Twitter card (the card image is docs/assets' og-image at 1200x630)."""
+    alt = "Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after an agent's bulk fix; HOLD, nothing pushed"
+    return (f'<link rel="icon" href="{icon}" type="image/svg+xml">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="Dry run">'
+            f'<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">'
+            f'<meta property="og:image" content="{SITE_URL}/og-image.png"><meta property="og:image:width" content="1200">'
+            f'<meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE_URL}/og-image.png">\n')
+
+
 def j(p: str) -> Any:
     return json.loads((ROOT / p).read_text(encoding="utf-8"))
 
@@ -111,7 +126,7 @@ def main() -> int:
     H: list[str] = []
     H.append("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dry run — evidence</title><meta name="description" content="Every number Dry run claims, read from the committed run files, with the command that re-runs it.">
-<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="judge.css"></head><body>
+""" + social("Dry run — evidence", "Every number Dry run claims, read from the committed run files, with the command that re-runs it.", "../icon.svg") + """<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="judge.css"></head><body>
 <header class="top"><a class="brand" href="../"><span class="lamp" aria-hidden="true"></span>Dry run</a>
 <nav class="nav" aria-label="Site"><a href="../">Home</a><a href="../try/">Try it</a><a href="./" aria-current="page">Evidence</a></nav></header><main>""")
     H.append(f"""<h1>Evidence</h1><p class="lede">Every number below is read from a committed file by <code>scripts/build_site.py</code>;
@@ -164,10 +179,13 @@ def home(cl: dict[str, Any], dh: dict[str, Any], push: dict[str, Any], count: An
     b = count("B", lambda r: bool(r.get("silent_changed")))
     gap_n, gap_of = len(dh["push_gap"]), len(dh["changes"])
     par = push["parity"]
+    soc = social("Dry run — rehearse an agent's Neo4j write in Relate before it lands",
+                 "Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a rolled-back "
+                 "transaction, and shows which pinned questions would change before anything reaches Neo4j.", "icon.svg")
     H = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dry run — rehearse an agent's Neo4j write in Relate before it lands</title>
 <meta name="description" content="Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j.">
-<link rel="preload" href="assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+{soc}<link rel="preload" href="assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/home.css"></head><body>
 <header class="top"><a class="brand" href="./"><span class="lamp" aria-hidden="true"></span>Dry run</a>
 <nav class="nav" aria-label="Site"><a href="./" aria-current="page">Home</a><a href="try/">Try it</a><a href="judge/">Evidence</a></nav></header>
