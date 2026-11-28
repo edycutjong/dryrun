@@ -228,7 +228,7 @@ writes changed a pinned answer the task did not name (HOLD 4, INCOMPLETE 6, REFU
 agent alone landed cleanly (18 of them on push-gap tasks), and it passes 5 of the 7 runs whose writes changed rows outside
 every pinned question (t08, t18, t27): the gate sees the pinned questions, not every row. Re-rehearsing all 79 arm-B
 `rehearse` calls gives the recorded verdict for 78. The 79th (t19 rep 2, the 2 → 4-hop write above) made `relate pull` run
-for over 9 minutes, and killing the client left the query running on Neo4j. A pull now runs under a time budget
+for more than 9 minutes, and killing the client left the query running on Neo4j (`evidence/pull-hang-2026-11-28.txt`). A pull now runs under a time budget
 (`DRYRUN_PULL_TIMEOUT`, default 120 s): past it the verdict is INCOMPLETE, the pull's queries are terminated on Neo4j and
 nothing is written. Replayed at a 60 s budget, that call is INCOMPLETE where it was HOLD; neither lets the write land.
 
@@ -393,7 +393,7 @@ uv run pytest -rs     # 76 passed on the last full run: evidence/pytest-p5b-2026
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 76 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
 ## 📁 Project Structure
 

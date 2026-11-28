@@ -1,0 +1,24 @@
+Observation log, 2026-11-28 (Relate 1.4.0, neo4j:2026.10.2-community, macOS arm64, Docker via colima).
+Not a re-run: the outputs below were copied from the terminal session that found the problem. Nothing else was edited.
+
+What: `bench/counterfactual_replay.py --arm B` at 49b6031 re-rehearsing t19 B rep 2, rehearse call 2 (a CALL-subquery
+copy of a Page with its relationships; its slice pattern length is 4 hops at the current reader, 2 at the trial's,
+evidence/reclassify-trial-writes-2026-11-28.txt). The scope file written for the pull begins:
+  MATCH (c:Capability) RETURN c;
+  ...
+  MATCH (a:`Page`)-[:`APPLIES_TO`|`CITES`|...|`USES_TERM`*2..2]-(x)-[r:...]-(b) RETURN DISTINCT x, r, b;
+  (and a *3..3 line: 2-3 hops from every Page node)
+
+1. Process listing while the replay was stuck (`ps -o pid,etime,command`):
+  86176   09:08 .../build/.tools/relate-1.4.0/relate pull --from /Users/<user>/.config/dryrun/neo4j-trials.env --query .../runs/20261128-155047-cfcee541/slice.scope.cypher ...
+
+2. After the client processes were killed (`kill` on the replay and on relate pull), Neo4j still ran the query
+   (`SHOW TRANSACTIONS YIELD transactionId, elapsedTime, currentQuery`):
+  ['neo4j-transaction-53830', 'PT9M45.752S', 'MATCH (a:`Page`)-[:`APPLIES_TO`|`CITES`|`DOCUMENTS`|`HAS_EXAMPLE`|`HAS_SECTION`|']
+
+3. Stopped by hand (`TERMINATE TRANSACTIONS $ids` with ids = ['neo4j-transaction-53830']):
+  ['neo4j-transaction-53830', 'neo4j', 'Transaction terminated.']
+
+Fix: src/dryrun/slice.py (PULL_TIMEOUT, terminate_scope_queries, PullTimeout) in da1e5b1; test against the Docker Neo4j:
+tests/test_pull_timeout.py::test_pull_timeout_stops_the_query_on_neo4j. Re-run of the same call at DRYRUN_PULL_TIMEOUT=60:
+evidence/counterfactual-2026-11-28-B.jsonl (t19-B-rep2 call 2: INCOMPLETE, 60.15 s).

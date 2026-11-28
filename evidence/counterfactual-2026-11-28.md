@@ -1,6 +1,6 @@
 # Counterfactual replay of the recorded trial writes
 
-Code: 49b6031 plus the two changes committed just before this file (the expect-widened rule, which only touches MCP replies and approval, and, from B's row 42 on, the pull time budget, run at DRYRUN_PULL_TIMEOUT=60); the rehearsal, verdict and slice code is 49b6031's. Relate 1.4.0, neo4j:2026.10.2-community, trials Neo4j reset to the seed once; graph unchanged after the run: A True, B True. No model calls: the writes are the ones recorded in evidence/trials-2026-11-28/transcripts/. Raw rows: the two .jsonl files beside this one.
+Code: 49b6031 plus the working-tree changes later committed as da1e5b1 (the expect-widened rule, which only touches MCP replies and approval, and, from B's row 42 on, the pull time budget, run at DRYRUN_PULL_TIMEOUT=60); the rehearsal, verdict and slice code is 49b6031's. Relate 1.4.0, neo4j:2026.10.2-community, trials Neo4j reset to the seed once; graph unchanged after the run: A True, B True. No model calls: the writes are the ones recorded in evidence/trials-2026-11-28/transcripts/. Raw rows: the two .jsonl files beside this one.
 
 ## A: what Dry run says about arm A's writes
 

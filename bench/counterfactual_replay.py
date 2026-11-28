@@ -100,7 +100,7 @@ def report(prefix: str) -> str:
         return ", ".join(f"{k} {v}" for k, v in sorted(c.items()))
 
     L = ["# Counterfactual replay of the recorded trial writes", "",
-         f"Code: {ma['code_at']} plus the two changes committed just before this file (the expect-widened rule, which "
+         f"Code: {ma['code_at']} plus the working-tree changes later committed as da1e5b1 (the expect-widened rule, which "
          "only touches MCP replies and approval, and, from B's row 42 on, the pull time budget, run at "
          f"DRYRUN_PULL_TIMEOUT=60); the rehearsal, verdict and slice code is {ma['code_at']}'s."
          f" Relate {ma['relate']}, {ma['neo4j_image']}, trials Neo4j reset to the seed once; graph unchanged "
