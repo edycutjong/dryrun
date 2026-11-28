@@ -60,7 +60,7 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   rehearsal; a canonical diff of the whole Neo4j graph equals exactly the rehearsed changes; a second push left Neo4j
   unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
   cannot carry, and Dry run does not perform it.
-- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2.
+- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2, and `evidence/fresh-clone-docker-p1e-2026-11-28.txt` the Docker path (compose up, demo, tests, your own write, reset) at cae8e84.
 
 ## Relate in the browser tab (`site/try/`)
 

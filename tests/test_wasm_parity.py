@@ -22,6 +22,10 @@ def test_wasm_tab_matches_committed_records() -> None:
 
 def test_tab_export_is_current(tmp_path: Path) -> None:
     """site/try/data/ is byte-for-byte what scripts/export_try.py writes from the committed runs (no hand edits)."""
+    st = subprocess.run(["git", "status", "--porcelain", "runs"], cwd=ROOT, capture_output=True, text=True)
+    if st.returncode != 0 or st.stdout.strip():
+        pytest.skip("runs/ holds a local run (dryrun demo rewrites it); the tab data is exported from the committed runs: "
+                    "git checkout -- runs records")
     r = subprocess.run([sys.executable, "scripts/export_try.py", "--out", str(tmp_path)], cwd=ROOT, capture_output=True,
                        text=True, timeout=300, env={**os.environ, "DO_NOT_TRACK": "1"})
     assert r.returncode == 0, r.stdout + r.stderr

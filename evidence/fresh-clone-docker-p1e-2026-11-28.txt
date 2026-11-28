@@ -1,0 +1,124 @@
+# Fresh clone, Docker judge path — 2026-11-28 10:30 WIB, commit cae8e84, Darwin arm64, Docker version 29.7.2, build a7dcaa6fdb, uv 0.11.6 (65950801c 2026-04-09 aarch64-apple-darwin)
+
+$ docker compose up -d
+ Container dryrun-neo4j Waiting 
+ Container dryrun-neo4j Healthy 
+ Container dryrun-seed Starting 
+ Container dryrun-seed Started 
+
+$ uv sync --extra mcp
+
+$ uv run dryrun demo --yes
+waiting for the seeded Neo4j (docker compose up) …
+Neo4j at the seed: 4285 nodes / 9442 relationships
+
+== beat 1: the .cypherlite bulk fix (rehearsed only, never pushed)
+  write: writes/cypherlite-first.cypher  (expect: nothing)
+  relate pull: 2637 nodes / 3065 relationships in 0.92 s (Neo4j, same statements: 2637 / 3065; counts match)
+  verdict: HOLD  (held on: answers)
+    answers: 1 changed (1 unasked)
+    transport: push can carry all 11 changes
+    - 1 pinned answer(s) change that the request does not name: lock-file-sections
+    coverage: complete (live; degree_nodes 0, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 1)
+    changed [UNASKED] lock-file-sections: 10 rows -> 0 rows
+      1-minimal (5 trials, 0.016 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+        L00 PropSet Section{"id":"guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec"}.text: …,\"planCache\":\"miss\"}\nmemory:\n.cypherlite.lock\n.cypherlite.writer\… -> …,\"planCache\":\"miss\"}\nmemory:\n.relate.lock\n.relate.writer\n.relate…
+        (10 of the 11 changes each change this answer on their own)
+    record: 48c83ba50614…  (0.79 s)
+  outcome: change nothing. The lock and writer files kept their names; the write would erase them from the graph's answer.
+
+== beat 2a: the dedupe request, first write (MERGE + DELETE)
+  write: writes/demo-first.cypher  (expect: flags-of-push)
+  relate pull: 951 nodes / 3380 relationships in 1.66 s (Neo4j, same statements: 951 / 3380; counts match)
+  verdict: HOLD  (held on: transport)
+    answers: 1 changed (0 unasked)
+    transport: push cannot carry 172 of 215 changes
+    - push cannot carry 172 of 215 changes; pushed, Neo4j would end in a state the rehearsal never showed
+    coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
+    changed [expected] flags-of-push: 16 rows -> 16 rows
+      1-minimal (12 trials, 0.045 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+        L33 RelCreate HAS_FLAG(Command{"id":"push"})->(Flag{"id":"database"})
+    push cannot carry 172 of 215 (RelDelete 150, NodeDelete 22):
+        L43 RelDelete DOCUMENTS(Page{"id":"concepts/agent-native"})->(Flag{"id":"serve-database"})  (push never deletes on the remote)
+        L44 RelDelete DOCUMENTS(Page{"id":"concepts/agent-native"})->(Flag{"id":"serve-read-only"})  (push never deletes on the remote)
+        L45 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"pull-from"})  (push never deletes on the remote)
+        L46 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"push-query"})  (push never deletes on the remote)
+        L47 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"serve-database"})  (push never deletes on the remote)
+        L48 RelDelete DOCUMENTS(Page{"id":"concepts/problems-relate-solves"})->(Flag{"id":"serve-read-only"})  (push never deletes on the remote)
+        … 166 more (rehearsal.json)
+    record: ecb3376756ad…  (0.34 s)
+  the write does what was asked on the slice; the round trip is lossy; the list above is what would be lost.
+
+== beat 2b: the additive revision
+  write: writes/demo-revised.cypher  (expect: flags-of-push)
+  relate pull: 951 nodes / 3380 relationships in 1.50 s (Neo4j, same statements: 951 / 3380; counts match)
+  verdict: PASS
+    answers: 1 changed (0 unasked)
+    transport: push can carry all 65 changes
+    - every changed answer was expected and push can carry every change
+    coverage: complete (live; degree_nodes 268, keyed_anchors 0, questions 9, scope_statements 16, whole_labels 3)
+    changed [expected] flags-of-push: 16 rows -> 16 rows
+      1-minimal (10 trials, 0.025 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+        L12 PropSet Flag{"id":"push-allow-plaintext"}.superseded_by: null -> "pull-allow-plaintext"
+    record: eb9cbcbb89c5…  (0.38 s)
+  approved by --yes
+  push (--yes): exit 0, created 43 / updated 63 / skipped 0 in 0.53 s
+    parity on Neo4j: 9/9 pinned answers equal the rehearsal
+    whole graph: exactly the rehearsed changes landed, nothing else (nodes +22/-22, rels +43/-0)
+    re-push: no-op (Neo4j canonical graph unchanged)
+  task status: 22 duplicate-named Flag nodes remain on Neo4j, marked superseded_by; deleting them is a separate delete run that push cannot carry, and Dry run does not perform it.
+
+records: records/cypherlite-hold.rl, demo-hold.rl, demo-pass.rl (open read-only: relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport")
+demo: as expected
+uv run dryrun demo --yes  5.56s user 0.79s system 48% cpu 13.112 total
+exit=0
+
+$ uv run pytest -rs   (after the demo push: seed-only tests skip)
+SKIPPED [1] tests/test_flow_neo4j.py:25: Neo4j is off the seed (4285 nodes / 9485 relationships): docker compose down -v && docker compose up -d
+SKIPPED [1] tests/test_flow_neo4j.py:113: Neo4j is off the seed (4285 nodes / 9485 relationships): docker compose down -v && docker compose up -d
+SKIPPED [1] tests/test_flow_neo4j.py:144: Neo4j is off the seed (4285 nodes / 9485 relationships): docker compose down -v && docker compose up -d
+SKIPPED [1] tests/test_flow_neo4j.py:169: Neo4j is off the seed (4285 nodes / 9485 relationships): docker compose down -v && docker compose up -d
+SKIPPED [1] tests/test_neo4j.py:6: Neo4j is off the seed (4285 nodes / 9485 relationships): docker compose down -v && docker compose up -d
+=================== 1 failed, 51 passed, 5 skipped in 17.58s ===================
+
+$ uv run dryrun replay runs/demo --write writes/try-delete-flag.cypher --expect flags-of-push
+replay of runs/demo (no Neo4j; the committed slice 47f69bc0ac31… is opened read-only and copied)
+  slice content hash (canonical, as the browser tab prints it): 379129b7e8df46f12f94f7d7517e565eabe7839864a51e1a91abe130699e3ee9
+verdict: HOLD  (held on: transport)
+  answers: 1 changed (0 unasked)
+  transport: push cannot carry 5 of 5 changes
+  - push cannot carry 5 of 5 changes; pushed, Neo4j would end in a state the rehearsal never showed
+  coverage: not checked (no Neo4j)
+  changed [expected] flags-of-push: 16 rows -> 15 rows
+    1-minimal (4 trials, 0.003 s): removing any one of these no longer changes that answer; they flip it, but not the way the full write did
+      L00 RelDelete DOCUMENTS(Page{"id":"guides/neo4j/push-to-neo4j"})->(Flag{"id":"push-batch-size"})
+      (5 of the 5 changes each change this answer on their own)
+  push cannot carry 5 of 5 (RelDelete 4, NodeDelete 1):
+exit=3   (3 = HOLD; re-run without a pipe to read the code)
+
+$ git status --porcelain   (the demo rewrites runs/ and records/ with this run)
+ M records/cypherlite-hold.rl
+ M records/demo-hold.rl
+ M records/demo-pass.rl
+ M runs/cypherlite/coverage.json
+ M runs/cypherlite/pull.json
+ M runs/cypherlite/rehearsal.json
+ M runs/cypherlite/slice.rl
+ M runs/demo-hold/coverage.json
+ M runs/demo-hold/pull.json
+ M runs/demo-hold/rehearsal.json
+
+$ docker compose down -v && docker compose up -d   (back to the seed)
+ Container dryrun-neo4j Removed 
+ Network dryrun_default Removing 
+ Network dryrun_default Resource is still in use 
+ Container dryrun-neo4j Healthy 
+ Container dryrun-seed Starting 
+ Container dryrun-seed Started 
+
+Finding from this run: the 1 failure above is tests/test_wasm_parity.py::test_tab_export_is_current. After 'dryrun demo' rewrites runs/, the committed tab data (exported from the committed runs) no longer matches. Fixed in the next commit: the test skips with a reason while runs/ holds a local run. The fixed test file is copied in here for the re-run below.
+
+$ git checkout -- runs records && uv run pytest -rs   (seed restored, committed runs back)
+tests/test_wasm_parity.py ...                                            [100%]
+
+============================= 57 passed in 23.89s ==============================
