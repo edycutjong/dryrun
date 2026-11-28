@@ -28,8 +28,8 @@ from dryrun.changeset import (
     diff,
     kind_counts,
     merge_keys,
-    rel_merge_keys,
     qname,
+    rel_merge_keys,
     snapshot,
 )
 from dryrun.ddmin import Budget, Inconclusive, ddmin
