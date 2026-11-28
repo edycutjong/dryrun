@@ -413,3 +413,9 @@ def test_with_distinct_and_subquery_imports_keep_their_variables():
     fp2 = cypher.footprint("MATCH (old:Page {id: 'a'}) CREATE (n:Page {id: 'b'}) WITH old, n "
                            "CALL { WITH old, n MATCH (old)-[r:L]->(o) CREATE (n)-[x:L]->(o) } RETURN n", {}, keys)
     assert not fp2.unplaced
+
+
+def test_block_comment_keeps_words_apart_and_use_is_anchored():
+    assert cypher.guard("LOAD/**/CSV FROM 'x' AS row CREATE (:A)")[0]
+    assert cypher.guard("USE other MATCH (n) SET n.x = 1")[0]
+    assert cypher.guard("MATCH (p:Page {id: 'x'}) SET p.use = 1 RETURN p.use AS u")[0] == []

@@ -160,7 +160,7 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 docker compose up -d
 uv sync
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
-uv run pytest -rs             # 68 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
+uv run pytest -rs             # 69 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
 docker compose down -v && docker compose up -d     # back to the seed
 ```
 

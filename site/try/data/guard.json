@@ -10,7 +10,7 @@
   "im"
  ],
  [
-  "^\\s*USE\\b|\\bUSE\\s+\\w",
+  "\\A\\s*USE\\b|\\{\\s*USE\\b",
   "USE (the write must target the store being rehearsed)",
   "im"
  ],

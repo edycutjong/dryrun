@@ -29,9 +29,11 @@ def classify(changes: Sequence[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer
     rel_keys = rel_keys or {}
     out: list[Verdict] = []
 
-    def keyed(eid: str | None) -> bool:
+    def keyed(eid: str | None) -> bool:  # a single-property merge key: the push scope is built on one key property
         rec = s1.nodes.get(eid or "") or s0.nodes.get(eid or "")
-        return rec is not None and keyer.key_of(rec) is not None
+        if rec is None or keyer.key_of(rec) is None:
+            return False
+        return all(len(keyer.keys[lb]) == 1 for lb in rec.labels if lb in keyer.keys)
 
     # (type, start, end) -> number of relationships in S1, to spot parallel relationships (keyed mode collapses them)
     par: dict[tuple[str, str, str], int] = {}

@@ -33,6 +33,7 @@ def strip_comments(text: str) -> str:
         elif text.startswith("/*", i):
             j = text.find("*/", i + 2)
             i = n if j < 0 else j + 2
+            out.append(" ")  # a separator: LOAD/**/CSV must stay two words for the guard
         else:
             out.append(ch)
             i += 1
@@ -105,7 +106,7 @@ _REFUSE_CLAUSES = [
     (r"\bLOAD\s+CSV\b", "LOAD CSV (needs a server-side CSV directory; cannot be rehearsed faithfully)"),
     (r"\bIN\s+(?:\$?\w+\s+)?(?:CONCURRENT\s+)?TRANSACTIONS\b",
      "CALL { … } IN TRANSACTIONS (not allowed in an explicit transaction)"),
-    (r"^\s*USE\b|\bUSE\s+\w", "USE (the write must target the store being rehearsed)"),
+    (r"\A\s*USE\b|\{\s*USE\b", "USE (the write must target the store being rehearsed)"),
     (r"\bCALL\s+(?:`[^`]*`|[A-Za-z_]\w*)(?:\s*\.\s*(?:`[^`]*`|[A-Za-z_]\w*))*\s*\(",
      "CALL <procedure> in a write (APOC and db.* procedures differ between engines)"),
     (r"\bCALL\s+(?:`[^`]*`|[A-Za-z_]\w*)\s*\.", "CALL <procedure> in a write (APOC and db.* procedures differ between engines)"),
