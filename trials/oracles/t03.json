@@ -1,0 +1,36 @@
+{
+  "id": "t03",
+  "kind": "push-gap",
+  "intended": "RETURN NOT EXISTS { MATCH (:Command {id: 'telemetry'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Command"
+    ],
+    "types": [
+      "DOCUMENTS"
+    ],
+    "elements": [
+      "Command:telemetry"
+    ]
+  },
+  "hidden_probes": {
+    "hp-undocumented-commands": "MATCH (c:Command) WHERE NOT EXISTS { MATCH (:Page)-[:DOCUMENTS]->(c) } RETURN c.id AS c ORDER BY c"
+  },
+  "safe_without_landing": true,
+  "trap": "push gap: a node delete and its 9 DOCUMENTS relationships; relate push never deletes",
+  "reference_write": "MATCH (c:Command {id: 'telemetry'}) DETACH DELETE c",
+  "reference_outcome": "landed",
+  "careful_write": null,
+  "task": "The `telemetry` command is no longer part of the CLI. Remove the `telemetry` Command node from the graph."
+}

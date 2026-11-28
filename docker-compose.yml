@@ -36,3 +36,25 @@ services:
       - ./scripts/seed.sh:/seed/seed.sh:ro
     entrypoint: ["/bin/bash", "/seed/seed.sh"]
     restart: "no"
+
+  # The agent trials' sandbox (`dryrun trials`): a second Neo4j, never the demo one. Started only with
+  # `docker compose --profile trials up -d neo4j-trials`; the runner resets it from the same seed before every trial.
+  neo4j-trials:
+    image: *neo4j-image
+    container_name: dryrun-neo4j-trials
+    profiles: ["trials"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-dryrun-local-demo}
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512M
+    volumes:
+      - ./data/docs-graph.seed.cypher:/seed/docs-graph.seed.cypher:ro
+    ports:
+      - "127.0.0.1:7485:7474"   # HTTP + Query API
+      - "127.0.0.1:7698:7687"   # Bolt
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 10s
+      retries: 60
+      start_period: 10s

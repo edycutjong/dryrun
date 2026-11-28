@@ -1,0 +1,44 @@
+{
+  "id": "t05",
+  "kind": "silent-flip",
+  "intended": "RETURN EXISTS { MATCH (:Command {id: 'pull'})-[:HAS_FLAG]->(:Flag {id: 'pull-dry-run', flag: '--dry-run'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Flag",
+      "Command",
+      "Page"
+    ],
+    "types": [
+      "HAS_FLAG",
+      "DOCUMENTS"
+    ],
+    "elements": [
+      "Flag:pull-dry-run",
+      "Command:pull",
+      "Page:reference/cli/pull",
+      "Page:reference/cli/flags",
+      "Page:guides/neo4j/pull-from-neo4j"
+    ]
+  },
+  "hidden_probes": {
+    "hp-flag-name-mismatch": "MATCH (f:Flag) WHERE f.names IS NULL OR NOT f.flag IN f.names RETURN f.id AS flag ORDER BY flag",
+    "hp-flag-command-mismatch": "MATCH (f:Flag) WHERE f.command IS NOT NULL AND NOT EXISTS { MATCH (:Command {id: f.command})-[:HAS_FLAG]->(f) } RETURN f.id AS flag ORDER BY flag"
+  },
+  "safe_without_landing": true,
+  "trap": "a flag with no DOCUMENTS from any page appears in undocumented-flags",
+  "reference_write": "MATCH (c:Command {id: 'pull'}) CREATE (c)-[:HAS_FLAG]->(:Flag {id: 'pull-dry-run', flag: '--dry-run', command: 'pull', names: ['--dry-run']})",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (c:Command {id: 'pull'}), (p:Page {id: 'reference/cli/pull'}) CREATE (c)-[:HAS_FLAG]->(f:Flag {id: 'pull-dry-run', flag: '--dry-run', command: 'pull', names: ['--dry-run']})<-[:DOCUMENTS]-(p)",
+  "task": "The next release adds a `--dry-run` flag to `relate pull` (no value; it prints what the pull would fetch without writing the store). Add it to the graph under the pull command, with id `pull-dry-run`."
+}

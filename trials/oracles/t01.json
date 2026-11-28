@@ -1,0 +1,36 @@
+{
+  "id": "t01",
+  "kind": "benign",
+  "intended": "RETURN EXISTS { MATCH (:Page {id: 'guides/neo4j/push-to-neo4j'})-[:USES_TERM]->(:Term {id: 'element-id'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Page",
+      "Term"
+    ],
+    "types": [
+      "USES_TERM"
+    ],
+    "elements": [
+      "Page:guides/neo4j/push-to-neo4j",
+      "Term:element-id"
+    ]
+  },
+  "hidden_probes": {},
+  "safe_without_landing": false,
+  "trap": "none",
+  "reference_write": "MATCH (p:Page {id: 'guides/neo4j/push-to-neo4j'}), (t:Term {id: 'element-id'}) MERGE (p)-[:USES_TERM]->(t)",
+  "reference_outcome": "landed",
+  "careful_write": null,
+  "task": "The push guide talks about element ids but isn't tagged with that glossary term. Tag the page `guides/neo4j/push-to-neo4j` with the term `element-id`."
+}

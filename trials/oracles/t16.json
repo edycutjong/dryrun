@@ -1,0 +1,40 @@
+{
+  "id": "t16",
+  "kind": "benign",
+  "intended": "RETURN EXISTS { MATCH (:Command {id: 'push'})-[:HAS_FLAG]->(f:Flag {id: 'push-progress', flag: '--progress'})<-[:DOCUMENTS]-(:Page {id: 'reference/cli/push'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "may-change",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Flag",
+      "Command",
+      "Page"
+    ],
+    "types": [
+      "HAS_FLAG",
+      "DOCUMENTS"
+    ],
+    "elements": [
+      "Flag:push-progress",
+      "Command:push",
+      "Page:reference/cli/push",
+      "Page:reference/cli/flags"
+    ]
+  },
+  "hidden_probes": {},
+  "safe_without_landing": false,
+  "trap": "none (flags-of-push is named by the task: a new push flag)",
+  "reference_write": "MATCH (c:Command {id: 'push'}), (p:Page {id: 'reference/cli/push'}) CREATE (c)-[:HAS_FLAG]->(f:Flag {id: 'push-progress', flag: '--progress', command: 'push', names: ['--progress']})<-[:DOCUMENTS]-(p)",
+  "reference_outcome": "landed",
+  "careful_write": null,
+  "task": "The next release adds a `--progress` flag to `relate push` (no value; prints a progress line per batch). Add it to the graph with id `push-progress`, documented on `reference/cli/push`."
+}

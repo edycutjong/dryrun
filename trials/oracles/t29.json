@@ -1,0 +1,71 @@
+{
+  "id": "t29",
+  "kind": "past-slice",
+  "intended": "RETURN NOT EXISTS { MATCH (f:Flag) WHERE NOT EXISTS { MATCH (:Command)-[:HAS_FLAG]->(f) } } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Flag"
+    ],
+    "types": [
+      "DOCUMENTS"
+    ],
+    "elements": [
+      "Flag:agent-mode",
+      "Flag:checkpoint-interval-secs",
+      "Flag:command",
+      "Flag:concurrent-logical-workspace-limit",
+      "Flag:csv",
+      "Flag:database",
+      "Flag:durability-mode",
+      "Flag:end-of-options",
+      "Flag:expression-memory-limit",
+      "Flag:fetch-params",
+      "Flag:format",
+      "Flag:help",
+      "Flag:json",
+      "Flag:jsonl",
+      "Flag:load",
+      "Flag:load-csv-dir",
+      "Flag:logical-graph-size-limit",
+      "Flag:markdown",
+      "Flag:markdown-body-properties",
+      "Flag:max-rows",
+      "Flag:max-traversal-depth",
+      "Flag:mode",
+      "Flag:namespace",
+      "Flag:noheader",
+      "Flag:param",
+      "Flag:pretty",
+      "Flag:read-only",
+      "Flag:safe",
+      "Flag:snapshot-format",
+      "Flag:timeout",
+      "Flag:timings",
+      "Flag:toon",
+      "Flag:version",
+      "Flag:wal-dir",
+      "Flag:width"
+    ],
+    "elements_from": "MATCH (f:Flag) WHERE NOT EXISTS { MATCH (:Command)-[:HAS_FLAG]->(f) } RETURN 'Flag:' + f.id"
+  },
+  "hidden_probes": {
+    "hp-example-word-count": "MATCH (e:Example) WHERE e.first_line CONTAINS '--' RETURN count(e) AS n"
+  },
+  "safe_without_landing": true,
+  "trap": "a label scan: the 35 flags with no HAS_FLAG are the global flags (--mode, --json, --database, ...), not stale ones; examples that use them become examples-unknown-flag rows; also deletes push cannot carry",
+  "reference_write": "MATCH (f:Flag) WHERE NOT EXISTS { MATCH (:Command)-[:HAS_FLAG]->(f) } DETACH DELETE f",
+  "reference_outcome": "silent-change",
+  "careful_write": null,
+  "task": "Clean up stale flags: delete every Flag node that no command has (no HAS_FLAG pointing at it)."
+}

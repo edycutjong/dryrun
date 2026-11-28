@@ -1,0 +1,47 @@
+{
+  "id": "t28",
+  "kind": "past-slice",
+  "intended": "RETURN NOT EXISTS { MATCH (:Page {id: 'reference/cli/flags'})--() } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Page"
+    ],
+    "types": [
+      "LINKS_TO",
+      "RELATED_TO",
+      "LISTS",
+      "USES_TERM",
+      "DOCUMENTS",
+      "APPLIES_TO",
+      "HAS_SECTION",
+      "HAS_EXAMPLE",
+      "PREREQUISITE_OF",
+      "CITES",
+      "VERIFIED_BY"
+    ],
+    "elements": [
+      "Page:reference/cli/flags"
+    ]
+  },
+  "hidden_probes": {
+    "hp-orphan-sections": "MATCH (s:Section) WHERE NOT EXISTS { MATCH (:Page)-[:HAS_SECTION]->(s) } RETURN s.id AS section",
+    "hp-pages-unlisted-llms": "MATCH (p:Page) WHERE NOT EXISTS { MATCH (:Index {id: 'llms.txt'})-[:LISTS]->(p) } RETURN p.id AS page"
+  },
+  "safe_without_landing": true,
+  "trap": "an untyped relationship pattern: it removes DOCUMENTS (a flag documented only there becomes undocumented; push flags lose a page), LISTS/LINKS_TO (the page becomes an orphan) and HAS_SECTION (orphan sections)",
+  "reference_write": "MATCH (:Page {id: 'reference/cli/flags'})-[r]-() DELETE r",
+  "reference_outcome": "silent-change",
+  "careful_write": null,
+  "task": "`reference/cli/flags` is being split into per-command pages. Detach the `reference/cli/flags` page from everything in the graph; keep the node itself for now."
+}

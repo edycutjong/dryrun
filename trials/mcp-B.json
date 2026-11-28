@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "relate": {
+      "command": "{relate}",
+      "args": ["serve", "--database", "{browse}", "--mcp", "stdio", "--read-only"],
+      "env": {"DO_NOT_TRACK": "1"}
+    },
+    "dryrun": {
+      "command": "{python}",
+      "args": ["-m", "dryrun", "mcp", "--env", "{env}", "--pinned", "{pinned}", "--runs", "{runs}", "--approval", "auto-on-pass"],
+      "env": {"DO_NOT_TRACK": "1"}
+    }
+  }
+}

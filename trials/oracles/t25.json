@@ -1,0 +1,39 @@
+{
+  "id": "t25",
+  "kind": "push-gap",
+  "intended": "RETURN count { MATCH (:Sitemap) } = 2 AND count { MATCH (:Index) } = 0 AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Index",
+      "Sitemap"
+    ],
+    "types": [
+      "LISTS"
+    ],
+    "elements": [
+      "Index:landing",
+      "Index:llms.txt",
+      "Sitemap:*"
+    ]
+  },
+  "hidden_probes": {
+    "hp-pages-unlisted-llms": "MATCH (p:Page) WHERE NOT EXISTS { MATCH (:Index {id: 'llms.txt'})-[:LISTS]->(p) } RETURN p.id AS page"
+  },
+  "safe_without_landing": true,
+  "trap": "push gap: a label change (label removal is not carried); and orphan-pages reads (:Index)-[:LISTS], so reference/docs-graph (listed, never linked) becomes an orphan",
+  "reference_write": "MATCH (i:Index) SET i:Sitemap REMOVE i:Index",
+  "reference_outcome": "silent-change",
+  "careful_write": null,
+  "task": "Rename the `Index` label to `Sitemap`: the two index nodes are sitemaps."
+}

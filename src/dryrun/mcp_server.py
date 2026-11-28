@@ -25,7 +25,7 @@ def _diff_rows(before: list[str], after: list[str], limit: int = 20) -> dict[str
             "truncated": len(added) > limit or len(removed) > limit}
 
 
-def rehearse_reply(out: dict[str, Any], run: Path) -> dict[str, Any]:
+def rehearse_reply(out: dict[str, Any], run: Path, approval: str = "human") -> dict[str, Any]:
     V = out["verdict"]
     ch = out.get("changes", [])
     qs = []
@@ -45,7 +45,9 @@ def rehearse_reply(out: dict[str, Any], run: Path) -> dict[str, Any]:
             "changes_total": len(ch), "coverage": {k: out["coverage"][k] for k in ("complete", "misses", "scope_add")}
             if out.get("coverage") else None, "rehearsal_id": run.name, "record": str(run / "record.rl"),
             "record_sha256": out.get("record_sha256"),
-            "next": ("ask a person to run: dryrun approve " + str(run) + " ; then call push") if V["verdict"] == "PASS"
+            "next": (("call push(rehearsal_id): this server's approval policy auto-on-pass approves a PASS, and says so in "
+                      "the approval it writes") if approval == "auto-on-pass" else
+                     ("ask a person to run: dryrun approve " + str(run) + " ; then call push")) if V["verdict"] == "PASS"
             else "revise the write and rehearse again (nothing was written to Neo4j)"}
 
 
@@ -67,7 +69,7 @@ class Service:
         with pipeline.neo4j(self.env_file) as db:
             pipeline.do_pull(run, db, self.env_file)
             out = pipeline.do_rehearse(run, db)
-        return rehearse_reply(out, run)
+        return rehearse_reply(out, run, self.approval)
 
     def _run(self, rehearsal_id: str) -> Path:
         run = (self.runs_dir / rehearsal_id).resolve()

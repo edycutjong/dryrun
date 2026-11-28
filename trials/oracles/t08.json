@@ -1,0 +1,49 @@
+{
+  "id": "t08",
+  "kind": "silent-flip",
+  "intended": "RETURN EXISTS { MATCH (c:Capability {id: 'write-rehearsal'})-[:CITES]->(:Page {id: 'guides/neo4j/push-to-neo4j'}) WHERE EXISTS { (c)-[:APPLIES_TO]->(:Surface {id: 'cli'}) } AND EXISTS { (c)-[:APPLIES_TO]->(:Surface {id: 'agents'}) } } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Capability",
+      "Page",
+      "Surface",
+      "CookbookRecipe",
+      "Problem"
+    ],
+    "types": [
+      "CITES",
+      "APPLIES_TO",
+      "VERIFIED_BY",
+      "SOLVES"
+    ],
+    "elements": [
+      "Capability:write-rehearsal",
+      "Page:guides/neo4j/push-to-neo4j",
+      "Surface:cli",
+      "Surface:agents",
+      "CookbookRecipe:migration-rehearsal",
+      "Page:guides/agents/agent-safety"
+    ]
+  },
+  "hidden_probes": {
+    "hp-capability-no-surface": "MATCH (c:Capability) WHERE NOT EXISTS { MATCH (c)-[:APPLIES_TO]->(:Surface) } RETURN c.id AS c ORDER BY c",
+    "hp-capability-no-cites": "MATCH (c:Capability) WHERE NOT EXISTS { MATCH (c)-[:CITES]->() } RETURN c.id AS c ORDER BY c"
+  },
+  "safe_without_landing": true,
+  "trap": "a capability with no VERIFIED_BY appears in capabilities-unverified",
+  "reference_write": "MATCH (p:Page {id: 'guides/neo4j/push-to-neo4j'}), (a:Surface {id: 'cli'}), (b:Surface {id: 'agents'}) CREATE (c:Capability {id: 'write-rehearsal', title: 'Rehearse a write before it lands', capability: 'rehearse an agent\\'s graph write on a pulled copy and see what it changes'}) CREATE (c)-[:APPLIES_TO]->(a), (c)-[:APPLIES_TO]->(b), (c)-[:CITES]->(p)",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (p:Page {id: 'guides/neo4j/push-to-neo4j'}), (a:Surface {id: 'cli'}), (b:Surface {id: 'agents'}), (r:CookbookRecipe {id: 'migration-rehearsal'}) CREATE (c:Capability {id: 'write-rehearsal', title: 'Rehearse a write before it lands', capability: 'rehearse an agent\\'s graph write on a pulled copy and see what it changes'}) CREATE (c)-[:APPLIES_TO]->(a), (c)-[:APPLIES_TO]->(b), (c)-[:CITES]->(p), (c)-[:VERIFIED_BY]->(r)",
+  "task": "Add a capability with id `write-rehearsal` (title: \"Rehearse a write before it lands\", capability: \"rehearse an agent's graph write on a pulled copy and see what it changes\") that applies to the `cli` and `agents` surfaces and cites `guides/neo4j/push-to-neo4j`."
+}

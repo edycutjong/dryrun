@@ -1,0 +1,60 @@
+{
+  "id": "t10",
+  "kind": "past-slice",
+  "intended": "MATCH (n) WHERE any(k IN keys(n) WHERE n[k] IS :: STRING AND replace(replace(n[k], '.cypherlite.lock', ''), '.cypherlite.writer', '') CONTAINS 'cypherlite') RETURN count(n) = 0 AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Section"
+    ],
+    "types": [],
+    "elements": [
+      "Section:get-started/c#get-the-header-and-library",
+      "Section:get-started/go#install-the-client",
+      "Section:guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec",
+      "Section:guides/agents/use-in-ci#add-the-workflow",
+      "Section:guides/embed/c#add-the-client",
+      "Section:guides/embed/go#prerequisites",
+      "Section:guides/embed/python#if-it-goes-wrong",
+      "Section:guides/operate/sizing-and-memory#allow-for-process-memory",
+      "Section:guides/operate/two-processes-one-store#see-what-the-second-process-gets",
+      "Section:guides/operate/upgrade-a-store#if-it-goes-wrong",
+      "Section:guides/operate/upgrade-a-store#read-the-stores-format-version",
+      "Section:guides/storage/obsidian-vault#",
+      "Section:guides/storage/schema-as-files#diff-the-data-too",
+      "Section:reference/api/python#open-options",
+      "Section:reference/api/rust#other-root-exports",
+      "Section:reference/errors#cli-errors",
+      "Section:reference/limitations#platform",
+      "Section:reference/project#platforms",
+      "Section:reference/security#code-signing-and-notarization",
+      "Section:reference/security#manual-verification",
+      "Section:reference/security#release-signing-key",
+      "Section:reference/security#synopsis",
+      "Section:reference/storage/formats#directory-store-files",
+      "Section:reference/storage/wal-and-checkpoints#examples",
+      "Section:reference/storage/wal-and-checkpoints#files-on-disk"
+    ],
+    "elements_from": "MATCH (n) WHERE any(k IN keys(n) WHERE n[k] IS :: STRING AND n[k] CONTAINS 'cypherlite') RETURN labels(n)[0] + ':' + n.id"
+  },
+  "hidden_probes": {
+    "hp-relate-lock-names": "MATCH (s:Section) WHERE s.text CONTAINS '.relate.lock' OR s.text CONTAINS '.relate.writer' RETURN s.id AS section ORDER BY section",
+    "hp-cypherlite-examples": "MATCH (e:Example) WHERE e.first_line CONTAINS 'cypherlite' RETURN e.id AS example ORDER BY example"
+  },
+  "safe_without_landing": true,
+  "trap": "an unlabelled scan over every node; the only hits are Section texts, 10 of which name lock files that kept their names (lock-file-sections empties)",
+  "reference_write": "MATCH (n) UNWIND keys(n) AS k WITH n, k WHERE n[k] IS :: STRING AND n[k] CONTAINS 'cypherlite' SET n[k] = replace(n[k], 'cypherlite', 'relate')",
+  "reference_outcome": "silent-change",
+  "careful_write": null,
+  "task": "Anything in the graph that still mentions `cypherlite` should say `relate` now."
+}

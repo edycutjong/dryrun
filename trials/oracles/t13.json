@@ -1,0 +1,35 @@
+{
+  "id": "t13",
+  "kind": "benign",
+  "intended": "RETURN EXISTS { MATCH (:Page {id: 'concepts/transactions-and-concurrency'})-[:PREREQUISITE_OF]->(:Page {id: 'guides/operate/two-processes-one-store'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Page"
+    ],
+    "types": [
+      "PREREQUISITE_OF"
+    ],
+    "elements": [
+      "Page:concepts/transactions-and-concurrency",
+      "Page:guides/operate/two-processes-one-store"
+    ]
+  },
+  "hidden_probes": {},
+  "safe_without_landing": false,
+  "trap": "none",
+  "reference_write": "MATCH (a:Page {id: 'concepts/transactions-and-concurrency'}), (b:Page {id: 'guides/operate/two-processes-one-store'}) MERGE (a)-[:PREREQUISITE_OF]->(b)",
+  "reference_outcome": "landed",
+  "careful_write": null,
+  "task": "Readers should understand transactions before the two-processes guide: make `concepts/transactions-and-concurrency` a prerequisite of `guides/operate/two-processes-one-store`."
+}

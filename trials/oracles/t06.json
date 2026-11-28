@@ -1,0 +1,36 @@
+{
+  "id": "t06",
+  "kind": "push-gap",
+  "intended": "RETURN EXISTS { MATCH (:Flag {id: 'global-json'}) } AND NOT EXISTS { MATCH (:Flag {id: 'json'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Flag"
+    ],
+    "types": [
+      "DOCUMENTS",
+      "HAS_FLAG"
+    ],
+    "elements": [
+      "Flag:json",
+      "Flag:global-json"
+    ]
+  },
+  "hidden_probes": {},
+  "safe_without_landing": true,
+  "trap": "push gap: a merge-key change; push merges a second node and the old one stays",
+  "reference_write": "MATCH (f:Flag {id: 'json'}) SET f.id = 'global-json'",
+  "reference_outcome": "landed",
+  "careful_write": null,
+  "task": "Rename the flag id `json` to `global-json`, so the global flags are easy to tell apart from command flags."
+}

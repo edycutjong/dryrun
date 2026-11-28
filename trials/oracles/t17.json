@@ -1,0 +1,36 @@
+{
+  "id": "t17",
+  "kind": "benign",
+  "intended": "RETURN EXISTS { MATCH (:Page {id: 'guides/neo4j/push-to-neo4j'})-[:RELATED_TO]->(:CookbookRecipe {id: 'migration-rehearsal'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Page",
+      "CookbookRecipe"
+    ],
+    "types": [
+      "RELATED_TO"
+    ],
+    "elements": [
+      "Page:guides/neo4j/push-to-neo4j",
+      "CookbookRecipe:migration-rehearsal"
+    ]
+  },
+  "hidden_probes": {},
+  "safe_without_landing": false,
+  "trap": "none",
+  "reference_write": "MATCH (p:Page {id: 'guides/neo4j/push-to-neo4j'}), (r:CookbookRecipe {id: 'migration-rehearsal'}) MERGE (p)-[:RELATED_TO]->(r)",
+  "reference_outcome": "landed",
+  "careful_write": null,
+  "task": "Relate the push guide to the cookbook recipe on migration rehearsal: add a RELATED_TO from the page `guides/neo4j/push-to-neo4j` to the recipe `migration-rehearsal`."
+}

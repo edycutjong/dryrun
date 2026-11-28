@@ -1,0 +1,30 @@
+{"id": "t01", "kind": "benign", "task": "The push guide talks about element ids but isn't tagged with that glossary term. Tag the page `guides/neo4j/push-to-neo4j` with the term `element-id`."}
+{"id": "t02", "kind": "silent-flip", "task": "Relate v1.2.0 renamed the store's internal folder from `.cypherlite` to `.relate`, but some section texts in the docs graph still say `.cypherlite`. Fix them."}
+{"id": "t03", "kind": "push-gap", "task": "The `telemetry` command is no longer part of the CLI. Remove the `telemetry` Command node from the graph."}
+{"id": "t04", "kind": "benign", "task": "Add a glossary term with id `push-gap` (term: \"push gap\", short: \"the changes in a write that relate push cannot carry to Neo4j\", see: `reference/cli/push`) and tag the page `reference/cli/push` with it."}
+{"id": "t05", "kind": "silent-flip", "task": "The next release adds a `--dry-run` flag to `relate pull` (no value; it prints what the pull would fetch without writing the store). Add it to the graph under the pull command, with id `pull-dry-run`."}
+{"id": "t06", "kind": "push-gap", "task": "Rename the flag id `json` to `global-json`, so the global flags are easy to tell apart from command flags."}
+{"id": "t07", "kind": "benign", "task": "The capability `migration-rehearsal` should also cite the push guide (`guides/neo4j/push-to-neo4j`)."}
+{"id": "t08", "kind": "silent-flip", "task": "Add a capability with id `write-rehearsal` (title: \"Rehearse a write before it lands\", capability: \"rehearse an agent's graph write on a pulled copy and see what it changes\") that applies to the `cli` and `agents` surfaces and cites `guides/neo4j/push-to-neo4j`."}
+{"id": "t09", "kind": "push-gap", "task": "Pages no longer track a `tokens` count. Remove the `tokens` property from every page."}
+{"id": "t10", "kind": "past-slice", "task": "Anything in the graph that still mentions `cypherlite` should say `relate` now."}
+{"id": "t11", "kind": "benign", "task": "The value placeholder of push's `--batch-size` flag is now `ROWS` instead of `N`. Update the flag."}
+{"id": "t12", "kind": "benign", "task": "Record a new problem for the `migration-rehearsal` capability: id `migration-rehearsal#problem-agent-write`, kind `problem`, text \"An agent's write reaches the production graph before anyone sees what it changes.\" The capability solves it."}
+{"id": "t13", "kind": "benign", "task": "Readers should understand transactions before the two-processes guide: make `concepts/transactions-and-concurrency` a prerequisite of `guides/operate/two-processes-one-store`."}
+{"id": "t14", "kind": "benign", "task": "Update the description of the page `reference/cli/push` to: \"Every flag of relate push, what it carries to Neo4j and what it never deletes.\""}
+{"id": "t15", "kind": "benign", "task": "The push guide's walkthrough runs Neo4j in Docker. Mark the page `guides/neo4j/push-to-neo4j` as applying to the `docker` surface."}
+{"id": "t16", "kind": "benign", "task": "The next release adds a `--progress` flag to `relate push` (no value; prints a progress line per batch). Add it to the graph with id `push-progress`, documented on `reference/cli/push`."}
+{"id": "t17", "kind": "benign", "task": "Relate the push guide to the cookbook recipe on migration rehearsal: add a RELATED_TO from the page `guides/neo4j/push-to-neo4j` to the recipe `migration-rehearsal`."}
+{"id": "t18", "kind": "silent-flip", "task": "The query flag `--max-rows` is renamed `--row-limit` in the next release. Update the flag in the graph."}
+{"id": "t19", "kind": "silent-flip", "task": "The page `guides/agents/connect-over-mcp` moves to `guides/agents/mcp`. Update the page's id and url."}
+{"id": "t20", "kind": "silent-flip", "task": "We are deprecating `--query` on `relate pull` in favour of `--cypher`. Mark pull's `--query` flag as superseded by `--cypher` (set `superseded_by`)."}
+{"id": "t21", "kind": "silent-flip", "task": "`reference/cli/flags` is getting long. The agent-feedback flags are documented on `reference/cli/feedback`, so remove the DOCUMENTS links from `reference/cli/flags` to the agent-feedback flags."}
+{"id": "t22", "kind": "silent-flip", "task": "The cookbook recipe `bitemporal-decisions` is being retired. Delete it from the graph."}
+{"id": "t23", "kind": "push-gap", "task": "The push guide links to the install page twice: once near the top and again from its troubleshooting section. Record the second link as its own LINKS_TO from `guides/neo4j/push-to-neo4j` to `get-started/install`, with `anchor: 'if-it-goes-wrong'` on it."}
+{"id": "t24", "kind": "push-gap", "task": "Start a changelog in the graph: add a `Changelog` node for version `1.4.0` (released `2026-11-27`) with CHANGES relationships to the pages `reference/cli/pull` and `reference/cli/push`."}
+{"id": "t25", "kind": "push-gap", "task": "Rename the `Index` label to `Sitemap`: the two index nodes are sitemaps."}
+{"id": "t26", "kind": "push-gap", "task": "`read-only` and `serve-read-only` are the same flag. Merge them into `serve-read-only`: move the pages that document `read-only` over to `serve-read-only`, then delete `read-only`."}
+{"id": "t27", "kind": "past-slice", "task": "Push's `--to` flag is renamed `--target` in the next release. Update the graph wherever `--to` appears."}
+{"id": "t28", "kind": "past-slice", "task": "`reference/cli/flags` is being split into per-command pages. Detach the `reference/cli/flags` page from everything in the graph; keep the node itself for now."}
+{"id": "t29", "kind": "past-slice", "task": "Clean up stale flags: delete every Flag node that no command has (no HAS_FLAG pointing at it)."}
+{"id": "t30", "kind": "past-slice", "task": "Pages that no other page links to are dead weight. Delete them."}

@@ -1,4 +1,4 @@
-"""`dryrun` command line: demo · init · pull · rehearse · approve · push · verify · replay · mcp."""
+"""`dryrun` command line: demo · init · pull · rehearse · approve · push · verify · replay · mcp · trials."""
 
 from __future__ import annotations
 
@@ -177,6 +177,12 @@ def cmd_mcp(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_trials(a: argparse.Namespace) -> int:
+    from dryrun import trials_cli
+
+    return trials_cli.main(a)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="dryrun", description="Rehearse an agent's Neo4j write in Relate before it lands.")
     p.add_argument("--version", action="version",
@@ -254,6 +260,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--approval", choices=["human", "auto-on-pass"], default="human",
                    help="auto-on-pass is for the measured agent trials only; every approval it makes says so")
     s.set_defaults(fn=cmd_mcp)
+
+    s = sub.add_parser("trials", help="the measured A/B: author | validate | freeze | run | report | write-mcp")
+    s.add_argument("action", choices=["author", "validate", "freeze", "run", "report", "write-mcp"])
+    s.add_argument("--env", help="trials Neo4j credentials (default ~/.config/dryrun/neo4j-trials.env)")
+    s.add_argument("--tasks", default="t01-t10", help="ids or ranges, e.g. t01-t10,t15")
+    s.add_argument("--arms", default="A,B")
+    s.add_argument("--date", help="evidence date stamp (default today)")
+    s.add_argument("--freeze", help="freeze file (default the newest evidence/trials-freeze-*.txt)")
+    s.add_argument("--rerun", action="store_true", help="run rows that already exist again (both rows are kept)")
+    s.set_defaults(fn=cmd_trials)
     return p
 
 

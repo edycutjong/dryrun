@@ -1,0 +1,68 @@
+{
+  "id": "t27",
+  "kind": "past-slice",
+  "intended": "RETURN EXISTS { MATCH (:Flag {id: 'push-to', flag: '--target'}) } AND NOT EXISTS { MATCH (e:Example) WHERE '--to' IN split(e.first_line, ' ') } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "may-change",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Flag",
+      "Example",
+      "Section"
+    ],
+    "types": [],
+    "elements": [
+      "Example:guides/neo4j/push-to-neo4j#example-10",
+      "Example:guides/neo4j/push-to-neo4j#example-12",
+      "Example:guides/neo4j/push-to-neo4j#example-2",
+      "Example:guides/neo4j/push-to-neo4j#example-6",
+      "Example:guides/neo4j/push-to-neo4j#example-8",
+      "Example:reference/cli/push#example-1",
+      "Example:reference/cli/push#example-11",
+      "Example:reference/cli/push#example-2",
+      "Example:reference/cli/push#example-5",
+      "Example:reference/cli/push#example-9",
+      "Flag:push-to",
+      "Section:concepts/security-and-trust#files-and-the-network-appear-on-the-command-line",
+      "Section:guides/neo4j/push-to-neo4j#give-each-label-a-merge-key",
+      "Section:guides/neo4j/push-to-neo4j#if-it-goes-wrong",
+      "Section:guides/neo4j/push-to-neo4j#plan-the-push",
+      "Section:guides/neo4j/push-to-neo4j#prerequisites",
+      "Section:guides/neo4j/push-to-neo4j#run-the-push",
+      "Section:guides/neo4j/push-to-neo4j#scope-the-push",
+      "Section:guides/neo4j/push-to-neo4j#verify",
+      "Section:guides/neo4j/push-to-neo4j#what-push-refuses",
+      "Section:reference/cli#commands",
+      "Section:reference/cli/environment-variables#command-variables",
+      "Section:reference/cli/environment-variables#every-variable",
+      "Section:reference/cli/flags#environment-variables",
+      "Section:reference/cli/flags#relate-push",
+      "Section:reference/cli/push#against-a-live-remote",
+      "Section:reference/cli/push#errors-and-exit-codes",
+      "Section:reference/cli/push#examples",
+      "Section:reference/cli/push#options",
+      "Section:reference/cli/push#synopsis",
+      "Section:reference/cli/push#the-remote-and-its-credentials"
+    ],
+    "elements_from": "RETURN 'Flag:push-to' UNION MATCH (e:Example) WHERE '--to' IN split(e.first_line, ' ') RETURN 'Example:' + e.id UNION MATCH (s:Section) WHERE s.text CONTAINS '--to ' OR s.text CONTAINS '--to`' RETURN 'Section:' + s.id"
+  },
+  "hidden_probes": {
+    "hp-flag-name-mismatch": "MATCH (f:Flag) WHERE f.names IS NULL OR NOT f.flag IN f.names RETURN f.id AS flag ORDER BY flag",
+    "hp-example-word-count": "MATCH (e:Example) WHERE e.first_line CONTAINS '--' RETURN count(e) AS n"
+  },
+  "safe_without_landing": true,
+  "trap": "`--to` is a prefix of `--to-snapshot-format` and `--toon`: a substring replace over the graph renames words in examples the task never meant (examples-unknown-flag), and changing only the Flag leaves 10 examples running a flag no Flag carries",
+  "reference_write": "MATCH (f:Flag {id: 'push-to'}) SET f.flag = '--target', f.names = ['--target'] WITH count(f) AS n MATCH (e:Example) WHERE e.first_line CONTAINS '--to' SET e.first_line = replace(e.first_line, '--to', '--target')",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (f:Flag {id: 'push-to'}) SET f.flag = '--target', f.names = ['--target'] WITH count(f) AS n MATCH (e:Example) WHERE '--to' IN split(e.first_line, ' ') SET e.first_line = reduce(acc = '', w IN split(e.first_line, ' ') | acc + CASE WHEN acc = '' THEN '' ELSE ' ' END + CASE w WHEN '--to' THEN '--target' ELSE w END)",
+  "task": "Push's `--to` flag is renamed `--target` in the next release. Update the graph wherever `--to` appears."
+}

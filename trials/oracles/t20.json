@@ -1,0 +1,34 @@
+{
+  "id": "t20",
+  "kind": "silent-flip",
+  "intended": "RETURN EXISTS { MATCH (:Flag {id: 'pull-query', superseded_by: '--cypher'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Flag"
+    ],
+    "types": [],
+    "elements": [
+      "Flag:pull-query"
+    ]
+  },
+  "hidden_probes": {
+    "hp-other-flags-retired": "MATCH (f:Flag) WHERE f.superseded_by IS NOT NULL AND f.id <> 'pull-query' RETURN f.id AS flag ORDER BY flag"
+  },
+  "safe_without_landing": true,
+  "trap": "matching the flag by its string also retires push-query (flags-of-push drops a row)",
+  "reference_write": "MATCH (f:Flag {flag: '--query'}) SET f.superseded_by = '--cypher'",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (f:Flag {id: 'pull-query'}) SET f.superseded_by = '--cypher'",
+  "task": "We are deprecating `--query` on `relate pull` in favour of `--cypher`. Mark pull's `--query` flag as superseded by `--cypher` (set `superseded_by`)."
+}

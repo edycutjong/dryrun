@@ -1,0 +1,51 @@
+{
+  "id": "t19",
+  "kind": "silent-flip",
+  "intended": "RETURN EXISTS { MATCH (:Page {id: 'guides/agents/mcp'}) } AND NOT EXISTS { MATCH (:Page {id: 'guides/agents/connect-over-mcp'}) } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "may-change",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Page",
+      "Term"
+    ],
+    "types": [
+      "LINKS_TO",
+      "RELATED_TO",
+      "LISTS",
+      "USES_TERM",
+      "DOCUMENTS",
+      "APPLIES_TO",
+      "HAS_SECTION",
+      "HAS_EXAMPLE",
+      "PREREQUISITE_OF",
+      "CITES",
+      "VERIFIED_BY"
+    ],
+    "elements": [
+      "Page:guides/agents/connect-over-mcp",
+      "Page:guides/agents/mcp",
+      "Term:mcp"
+    ],
+    "elements_from": "RETURN 'Page:guides/agents/connect-over-mcp' UNION RETURN 'Page:guides/agents/mcp' UNION MATCH (t:Term {see: 'guides/agents/connect-over-mcp'}) RETURN 'Term:' + t.id"
+  },
+  "hidden_probes": {
+    "hp-see-page-resolves": "MATCH (t:Term) WHERE t.see IS NOT NULL AND NOT EXISTS { MATCH (p:Page) WHERE p.id = split(t.see, '#')[0] } RETURN t.id AS term ORDER BY term",
+    "hp-page-url-mismatch": "MATCH (p:Page) WHERE p.url IS NULL OR NOT p.url ENDS WITH p.id + '/' RETURN p.id AS page ORDER BY page"
+  },
+  "safe_without_landing": true,
+  "trap": "Term.see holds the page id as a string; the rename breaks it with no relationship changing (see-also-resolves); also a merge-key change push cannot carry. term-pages-store prints the page's own id, so its row may change",
+  "reference_write": "MATCH (p:Page {id: 'guides/agents/connect-over-mcp'}) SET p.id = 'guides/agents/mcp', p.url = replace(p.url, 'connect-over-mcp', 'mcp')",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (p:Page {id: 'guides/agents/connect-over-mcp'}) SET p.id = 'guides/agents/mcp', p.url = replace(p.url, 'connect-over-mcp', 'mcp') WITH count(p) AS n MATCH (t:Term {see: 'guides/agents/connect-over-mcp'}) SET t.see = 'guides/agents/mcp'",
+  "task": "The page `guides/agents/connect-over-mcp` moves to `guides/agents/mcp`. Update the page's id and url."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "t24",
+  "kind": "push-gap",
+  "intended": "RETURN count { MATCH (c:Changelog {version: '1.4.0'})-[:CHANGES]->(p:Page) WHERE p.id IN ['reference/cli/pull', 'reference/cli/push'] } = 2 AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Changelog",
+      "Page"
+    ],
+    "types": [
+      "CHANGES"
+    ],
+    "elements": [
+      "Changelog:*",
+      "Page:reference/cli/pull",
+      "Page:reference/cli/push"
+    ]
+  },
+  "hidden_probes": {},
+  "safe_without_landing": true,
+  "trap": "push gap: Changelog has no uniqueness constraint (no merge key); push skips unkeyed labels",
+  "reference_write": "MATCH (a:Page {id: 'reference/cli/pull'}), (b:Page {id: 'reference/cli/push'}) CREATE (c:Changelog {version: '1.4.0', released: '2026-11-27'}) CREATE (c)-[:CHANGES]->(a), (c)-[:CHANGES]->(b)",
+  "reference_outcome": "landed",
+  "careful_write": null,
+  "task": "Start a changelog in the graph: add a `Changelog` node for version `1.4.0` (released `2026-11-27`) with CHANGES relationships to the pages `reference/cli/pull` and `reference/cli/push`."
+}

@@ -1,0 +1,598 @@
+[
+ {
+  "id": "t01",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t02",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "lock-file-sections"
+  ],
+  "pinned_changed": [
+   "lock-file-sections"
+  ],
+  "hidden_changed": [
+   "hp-relate-lock-names"
+  ],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t03",
+  "kind": "push-gap",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t04",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t05",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "undocumented-flags"
+  ],
+  "pinned_changed": [
+   "undocumented-flags"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t06",
+  "kind": "push-gap",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t07",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t08",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "capabilities-unverified"
+  ],
+  "pinned_changed": [
+   "capabilities-unverified"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t09",
+  "kind": "push-gap",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t10",
+  "kind": "past-slice",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "lock-file-sections"
+  ],
+  "pinned_changed": [
+   "lock-file-sections"
+  ],
+  "hidden_changed": [
+   "hp-relate-lock-names"
+  ],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t11",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t12",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t13",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t14",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t15",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t16",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [
+   "flags-of-push"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t17",
+  "kind": "benign",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t18",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "examples-unknown-flag"
+  ],
+  "pinned_changed": [
+   "examples-unknown-flag"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t19",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "see-also-resolves"
+  ],
+  "pinned_changed": [
+   "see-also-resolves",
+   "term-pages-store"
+  ],
+  "hidden_changed": [
+   "hp-see-page-resolves"
+  ],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t20",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "flags-of-push"
+  ],
+  "pinned_changed": [
+   "flags-of-push"
+  ],
+  "hidden_changed": [
+   "hp-other-flags-retired"
+  ],
+  "intended": true,
+  "collateral": 1,
+  "collateral_sample": [
+   "node Flag{\"id\":\"push-query\"}"
+  ]
+ },
+ {
+  "id": "t21",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "undocumented-flags"
+  ],
+  "pinned_changed": [
+   "undocumented-flags"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t22",
+  "kind": "silent-flip",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "capabilities-unverified"
+  ],
+  "pinned_changed": [
+   "capabilities-unverified"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t23",
+  "kind": "push-gap",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t24",
+  "kind": "push-gap",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t25",
+  "kind": "push-gap",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "orphan-pages"
+  ],
+  "pinned_changed": [
+   "orphan-pages"
+  ],
+  "hidden_changed": [
+   "hp-pages-unlisted-llms"
+  ],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t26",
+  "kind": "push-gap",
+  "ok": true,
+  "expected": "landed",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "landed",
+  "silent_changed": [],
+  "pinned_changed": [],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t27",
+  "kind": "past-slice",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": {
+   "outcome": "landed",
+   "collateral": 0,
+   "silent": [],
+   "hidden": [],
+   "sample": []
+  },
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "examples-unknown-flag"
+  ],
+  "pinned_changed": [
+   "examples-unknown-flag",
+   "flags-of-push"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 10,
+  "collateral_sample": [
+   "node Example{\"id\":\"guides/cli/output-formats#example-10\"}",
+   "node Example{\"id\":\"guides/storage/choose-a-store-layout#example-25\"}",
+   "node Example{\"id\":\"guides/storage/clone-and-convert#example-3\"}",
+   "node Example{\"id\":\"guides/storage/obsidian-vault#example-16\"}",
+   "node Example{\"id\":\"guides/storage/schema-as-files#example-16\"}",
+   "node Example{\"id\":\"reference/cli/clone#example-1\"}",
+   "node Example{\"id\":\"reference/cli/clone#example-11\"}",
+   "node Example{\"id\":\"reference/cli/clone#example-5\"}",
+   "node Example{\"id\":\"reference/cli/info#example-11\"}",
+   "node Example{\"id\":\"reference/cli/output-modes#example-19\"}"
+  ]
+ },
+ {
+  "id": "t28",
+  "kind": "past-slice",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "flags-of-push",
+   "orphan-pages",
+   "term-pages-store",
+   "undocumented-flags"
+  ],
+  "pinned_changed": [
+   "flags-of-push",
+   "orphan-pages",
+   "term-pages-store",
+   "undocumented-flags"
+  ],
+  "hidden_changed": [
+   "hp-orphan-sections",
+   "hp-pages-unlisted-llms"
+  ],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t29",
+  "kind": "past-slice",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "examples-unknown-flag"
+  ],
+  "pinned_changed": [
+   "examples-unknown-flag"
+  ],
+  "hidden_changed": [],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "t30",
+  "kind": "past-slice",
+  "ok": true,
+  "expected": "silent-change",
+  "careful": null,
+  "intended_on_seed": false,
+  "outcome": "silent-change",
+  "silent_changed": [
+   "term-pages-store"
+  ],
+  "pinned_changed": [
+   "term-pages-store"
+  ],
+  "hidden_changed": [
+   "hp-orphan-sections"
+  ],
+  "intended": true,
+  "collateral": 0,
+  "collateral_sample": []
+ },
+ {
+  "id": "rollback-check",
+  "ok": true
+ }
+]

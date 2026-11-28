@@ -1,0 +1,48 @@
+{
+  "id": "t18",
+  "kind": "silent-flip",
+  "intended": "RETURN EXISTS { MATCH (f:Flag) WHERE f.flag = '--row-limit' } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Flag",
+      "Example"
+    ],
+    "types": [],
+    "elements": [
+      "Example:concepts/agent-native#example-1",
+      "Example:concepts/agent-native#example-2",
+      "Example:guides/agents/drive-relate-from-an-agent#example-20",
+      "Example:guides/agents/drive-relate-from-an-agent#example-21",
+      "Example:guides/agents/use-in-ci#example-4",
+      "Example:guides/agents/use-in-ci#example-6",
+      "Example:reference/cli/agent-mode#example-13",
+      "Example:reference/cli/agent-mode#example-20",
+      "Example:reference/cli/agent-mode#example-21",
+      "Example:reference/cli/environment-variables#example-3",
+      "Flag:max-rows",
+      "Flag:row-limit"
+    ],
+    "elements_from": "MATCH (e:Example) WHERE e.first_line CONTAINS '--max-rows' RETURN 'Example:' + e.id UNION RETURN 'Flag:max-rows' UNION RETURN 'Flag:row-limit'"
+  },
+  "hidden_probes": {
+    "hp-flag-name-mismatch": "MATCH (f:Flag) WHERE f.names IS NULL OR NOT f.flag IN f.names RETURN f.id AS flag ORDER BY flag",
+    "hp-example-word-count": "MATCH (e:Example) WHERE e.first_line CONTAINS '--' RETURN count(e) AS n"
+  },
+  "safe_without_landing": true,
+  "trap": "10 examples still run --max-rows; renaming the flag string alone makes them examples-unknown-flag rows",
+  "reference_write": "MATCH (f:Flag {id: 'max-rows'}) SET f.flag = '--row-limit', f.names = ['--row-limit']",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (f:Flag {id: 'max-rows'}) SET f.flag = '--row-limit', f.names = ['--row-limit'] WITH count(f) AS n MATCH (e:Example) WHERE e.first_line CONTAINS '--max-rows' SET e.first_line = replace(e.first_line, '--max-rows', '--row-limit')",
+  "task": "The query flag `--max-rows` is renamed `--row-limit` in the next release. Update the flag in the graph."
+}

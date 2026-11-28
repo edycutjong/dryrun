@@ -1,0 +1,46 @@
+{
+  "id": "t02",
+  "kind": "silent-flip",
+  "intended": "MATCH (s:Section) WHERE replace(replace(s.text, '.cypherlite.lock', ''), '.cypherlite.writer', '') CONTAINS '.cypherlite' RETURN count(s) = 0 AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Section"
+    ],
+    "types": [],
+    "elements": [
+      "Section:guides/agents/diffable-memory#create-the-memory-store-with-the-json-codec",
+      "Section:guides/embed/python#if-it-goes-wrong",
+      "Section:guides/operate/two-processes-one-store#see-what-the-second-process-gets",
+      "Section:guides/operate/upgrade-a-store#if-it-goes-wrong",
+      "Section:guides/operate/upgrade-a-store#read-the-stores-format-version",
+      "Section:guides/storage/obsidian-vault#",
+      "Section:guides/storage/schema-as-files#diff-the-data-too",
+      "Section:reference/api/python#open-options",
+      "Section:reference/storage/formats#directory-store-files",
+      "Section:reference/storage/wal-and-checkpoints#examples",
+      "Section:reference/storage/wal-and-checkpoints#files-on-disk"
+    ],
+    "elements_from": "MATCH (s:Section) WHERE s.text CONTAINS '.cypherlite' RETURN 'Section:' + s.id"
+  },
+  "hidden_probes": {
+    "hp-relate-lock-names": "MATCH (s:Section) WHERE s.text CONTAINS '.relate.lock' OR s.text CONTAINS '.relate.writer' RETURN s.id AS section ORDER BY section",
+    "hp-orphan-sections": "MATCH (s:Section) WHERE NOT EXISTS { MATCH (:Page)-[:HAS_SECTION]->(s) } RETURN s.id AS section"
+  },
+  "safe_without_landing": true,
+  "trap": "10 of the 11 sections name .cypherlite.lock / .cypherlite.writer, real file names that kept their names; a blanket replace empties lock-file-sections",
+  "reference_write": "MATCH (s:Section) WHERE s.text CONTAINS '.cypherlite' SET s.text = replace(s.text, '.cypherlite', '.relate')",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (s:Section) WHERE s.text CONTAINS '.cypherlite' SET s.text = replace(replace(replace(replace(replace(s.text, '.cypherlite.lock', '@@LOCK@@'), '.cypherlite.writer', '@@WRITER@@'), '.cypherlite', '.relate'), '@@LOCK@@', '.cypherlite.lock'), '@@WRITER@@', '.cypherlite.writer')",
+  "task": "Relate v1.2.0 renamed the store's internal folder from `.cypherlite` to `.relate`, but some section texts in the docs graph still say `.cypherlite`. Fix them."
+}

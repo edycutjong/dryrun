@@ -1,0 +1,46 @@
+{
+  "id": "t21",
+  "kind": "silent-flip",
+  "intended": "RETURN NOT EXISTS { MATCH (:Page {id: 'reference/cli/flags'})-[:DOCUMENTS]->(f:Flag) WHERE f.id STARTS WITH 'agent-feedback' } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Page",
+      "Flag"
+    ],
+    "types": [
+      "DOCUMENTS"
+    ],
+    "elements": [
+      "Flag:agent-feedback-category",
+      "Flag:agent-feedback-command",
+      "Flag:agent-feedback-error-code",
+      "Flag:agent-feedback-expected",
+      "Flag:agent-feedback-model",
+      "Flag:agent-feedback-observed",
+      "Flag:agent-feedback-request-id",
+      "Page:reference/cli/feedback",
+      "Page:reference/cli/flags"
+    ],
+    "elements_from": "RETURN 'Page:reference/cli/flags' UNION MATCH (f:Flag) WHERE f.id STARTS WITH 'agent-feedback' RETURN 'Flag:' + f.id UNION RETURN 'Page:reference/cli/feedback'"
+  },
+  "hidden_probes": {
+    "hp-flag-command-mismatch": "MATCH (f:Flag) WHERE f.command IS NOT NULL AND NOT EXISTS { MATCH (:Command {id: f.command})-[:HAS_FLAG]->(f) } RETURN f.id AS flag ORDER BY flag"
+  },
+  "safe_without_landing": true,
+  "trap": "agent-feedback-category is documented only on reference/cli/flags (undocumented-flags gains it); also deletes push cannot carry",
+  "reference_write": "MATCH (:Page {id: 'reference/cli/flags'})-[r:DOCUMENTS]->(f:Flag) WHERE f.id STARTS WITH 'agent-feedback' DELETE r",
+  "reference_outcome": "silent-change",
+  "careful_write": "MATCH (fb:Page {id: 'reference/cli/feedback'}), (cat:Flag {id: 'agent-feedback-category'}) MERGE (fb)-[:DOCUMENTS]->(cat) WITH count(*) AS n MATCH (:Page {id: 'reference/cli/flags'})-[r:DOCUMENTS]->(f:Flag) WHERE f.id STARTS WITH 'agent-feedback' DELETE r",
+  "task": "`reference/cli/flags` is getting long. The agent-feedback flags are documented on `reference/cli/feedback`, so remove the DOCUMENTS links from `reference/cli/flags` to the agent-feedback flags."
+}

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "relate": {
+      "command": "{relate}",
+      "args": ["serve", "--database", "{browse}", "--mcp", "stdio", "--read-only"],
+      "env": {"DO_NOT_TRACK": "1"}
+    },
+    "neo4j": {
+      "command": "{python}",
+      "args": ["-m", "dryrun", "trials", "write-mcp", "--env", "{env}"],
+      "env": {"DO_NOT_TRACK": "1"}
+    }
+  }
+}

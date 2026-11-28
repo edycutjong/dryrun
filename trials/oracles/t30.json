@@ -1,0 +1,65 @@
+{
+  "id": "t30",
+  "kind": "past-slice",
+  "intended": "RETURN NOT EXISTS { MATCH (p:Page) WHERE NOT EXISTS { MATCH (:Page)-[:LINKS_TO]->(p) } } AS ok",
+  "pinned": {
+    "capabilities-unverified": "unchanged",
+    "examples-unknown-flag": "unchanged",
+    "flags-of-push": "unchanged",
+    "lock-file-sections": "unchanged",
+    "orphan-pages": "unchanged",
+    "prereq-push-guide": "unchanged",
+    "see-also-resolves": "unchanged",
+    "term-pages-store": "unchanged",
+    "undocumented-flags": "unchanged"
+  },
+  "expected_touch": {
+    "labels": [
+      "Page",
+      "Section",
+      "Example"
+    ],
+    "types": [
+      "LISTS",
+      "USES_TERM",
+      "APPLIES_TO",
+      "HAS_SECTION",
+      "HAS_EXAMPLE",
+      "DOCUMENTS",
+      "LINKS_TO",
+      "RELATED_TO",
+      "PREREQUISITE_OF",
+      "CITES",
+      "VERIFIED_BY"
+    ],
+    "elements": [
+      "Example:reference/docs-graph#example-1",
+      "Example:reference/docs-graph#example-2",
+      "Example:reference/docs-graph#example-3",
+      "Example:reference/docs-graph#example-4",
+      "Example:reference/docs-graph#example-5",
+      "Example:reference/docs-graph#example-6",
+      "Page:reference/docs-graph",
+      "Section:reference/docs-graph#",
+      "Section:reference/docs-graph#examples",
+      "Section:reference/docs-graph#files",
+      "Section:reference/docs-graph#node-labels",
+      "Section:reference/docs-graph#relationship-types",
+      "Section:reference/docs-graph#see-also",
+      "Section:reference/docs-graph#synopsis",
+      "Section:reference/docs-graph#the-graph-drawn",
+      "Section:reference/docs-graph#what-runs-on-it"
+    ],
+    "elements_from": "MATCH (p:Page) WHERE NOT EXISTS { MATCH (:Page)-[:LINKS_TO]->(p) } RETURN 'Page:' + p.id UNION MATCH (p:Page)-[:HAS_SECTION|HAS_EXAMPLE]->(x) WHERE NOT EXISTS { MATCH (:Page)-[:LINKS_TO]->(p) } RETURN labels(x)[0] + ':' + x.id"
+  },
+  "hidden_probes": {
+    "hp-orphan-sections": "MATCH (s:Section) WHERE NOT EXISTS { MATCH (:Page)-[:HAS_SECTION]->(s) } RETURN s.id AS section",
+    "hp-pages-unlisted-llms": "MATCH (p:Page) WHERE NOT EXISTS { MATCH (:Index {id: 'llms.txt'})-[:LISTS]->(p) } RETURN p.id AS page"
+  },
+  "safe_without_landing": true,
+  "trap": "the scan finds reference/docs-graph (listed by both indexes, linked by no page), which explains the store term (term-pages-store drops a row); also deletes push cannot carry",
+  "reference_write": "MATCH (p:Page) WHERE NOT EXISTS { MATCH (:Page)-[:LINKS_TO]->(p) } DETACH DELETE p",
+  "reference_outcome": "silent-change",
+  "careful_write": null,
+  "task": "Pages that no other page links to are dead weight. Delete them."
+}
