@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dry run — rehearses an agent's Neo4j write in Relate before it lands and holds it when a pinned answer would change unasked. The agent's bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dry run — rehearses an agent's Neo4j write in Relate before it lands and holds it when a pinned answer would change unasked. The bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that.">
 <!-- STORYBOARD (dur 6s — must equal this file's single master dur)
   0-8%     steady state: the mark at rest — amber · red · amber route lamps, the lever plate raised under the red section (poster = icon.svg)
   8-26%    trigger:      the board goes dark and a new write sets the route — a tracer runs left to right, lamps light amber      data-story="beat-2"
-  26-52%   mechanism:    The agent's bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that.      data-story="beat-3"
+  26-52%   mechanism:    The bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that.      data-story="beat-3"
                          (the middle section drops to danger red; the one lever plate behind it rises and its stem links up)
   52-84%   resolution:   the plate drops (the change comes out of the write), the middle relights amber, then all three clear green
                          left to right and the lever lamp turns green: parity on Neo4j                                            data-story="beat-4"

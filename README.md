@@ -2,7 +2,7 @@
   <img src="docs/assets/icon.svg" alt="Dry run icon" width="144">
   <h1>Dry run 🔦</h1>
   <p><em>Rehearse an agent's Neo4j write in Relate before it lands: see which pinned answers change, and what push cannot carry.</em></p>
-  <img src="docs/assets/readme-hero-animated.svg" alt="Dry run: the agent's bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that." width="100%">
+  <img src="docs/assets/readme-hero-animated.svg" alt="Dry run: the bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that." width="100%">
 
   <br/>
 
