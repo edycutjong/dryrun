@@ -71,3 +71,17 @@ def test_mcp_rehearse_neo4j_unreachable_writes_nothing(tmp_path):
     out = Service(env, Path("pinned"), runs).rehearse("MATCH (f:Flag {id: 'x'}) SET f.note = 'y'")
     assert out["nothing_written"] is True and "unreachable" in out["error"]
     assert list(runs.iterdir()) == []
+
+
+def test_missing_credentials_and_missing_run_exit_2(tmp_path, capsys):
+    """First-run error states: no credentials file -> exit 2 naming `dryrun init`; a run directory that does not exist ->
+    exit 2 naming the missing file. No traceback."""
+    from dryrun import cli
+
+    empty = tmp_path / "empty.env"
+    empty.write_text("# nothing here\n")
+    empty.chmod(0o600)
+    assert cli.main(["verify", "runs/demo", "--env", str(empty)]) == 2
+    assert "dryrun init" in capsys.readouterr().err
+    assert cli.main(["rehearse", str(tmp_path / "no-such-run"), "--env", str(empty)]) == 2
+    assert "not found" in capsys.readouterr().err

@@ -8,11 +8,14 @@ const TITLES = { "bulk-fix": "Bulk text fix", dedupe: "Dedupe flags" };
 
 const S = { index: [], rules: [], data: {}, inWorker: new Set(), scenario: null, preset: null, on: new Set(), last: null, busy: false, seq: 0 };
 const WATCHDOG_MS = 20000; // a runaway write: the worker is stopped and restarted, the verdict is HOLD (like --write-timeout)
-let worker, pending = new Map(), msgId = 0;
+let worker, pending = new Map(), started = new Map(), msgId = 0;
 
 function startWorker() {
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
-  worker.onmessage = (e) => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); p(e.data); } };
+  worker.onmessage = (e) => {
+    if (e.data.started) { const s = started.get(e.data.id); if (s) { started.delete(e.data.id); s(); } return; }
+    const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); p(e.data); }
+  };
   worker.onerror = (e) => status(`the engine failed to start: ${e.message || "worker error"}`, true);
   S.inWorker = new Set();
 }
@@ -22,7 +25,14 @@ async function ensureLoaded(id) {
   if (res.ok) { S.inWorker.add(id); S.data[id] = res.data; }
   return res;
 }
-const call = (msg) => new Promise((resolve) => { const id = ++msgId; pending.set(id, resolve); worker.postMessage({ id, ...msg }); });
+const call = (msg, onStart) => new Promise((resolve) => {
+  const id = ++msgId; pending.set(id, resolve); if (onStart) started.set(id, onStart); worker.postMessage({ id, ...msg });
+});
+function restartWorker(reason) { // every waiting call gets an answer; nothing hangs on a dead worker
+  worker.terminate();
+  for (const resolve of pending.values()) resolve({ ok: false, error: reason, restarted: true });
+  pending.clear(); started.clear(); startWorker();
+}
 
 function status(text, bad = false) { const el = $("status"); el.textContent = text; el.style.color = bad ? "var(--hold-text)" : ""; }
 
@@ -44,23 +54,21 @@ async function boot() {
   $("allon").addEventListener("click", () => { const w = presetWrite(); if (!w) return; S.on = new Set(w.changes.map((_, i) => i)); renderPlates(); schedule(); });
   $("alloff").addEventListener("click", () => { if (!presetWrite()) return; S.on = new Set(); renderPlates(); schedule(); });
   $("write").addEventListener("input", () => { renderPresetButtons(); renderPlates(); renderNames(); });
-  $("write").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") rehearse(); });
+  $("write").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !S.busy) rehearse(); });
   const want = new URLSearchParams(location.search).get("s");
   await selectScenario(index.some((s) => s.id === want) ? want : index[0].id);
 }
 
 async function selectScenario(id) {
-  S.scenario = id;
-  for (const sc of S.index) {
-    const b = $(`tab-${sc.id}`);
-    b.setAttribute("aria-pressed", String(sc.id === id));
-  }
+  if (S.busy) return;
   if (!S.inWorker.has(id)) {
     status(`loading the ${TITLES[id] || id} slice…`); setBusy(true);
     const res = await ensureLoaded(id);
     setBusy(false);
-    if (!res.ok) { status(`could not load the slice: ${res.error}`, true); return; }
+    if (!res.ok) { status(`could not load the slice: ${res.error}`, true); return; } // stay on the current scenario
   }
+  S.scenario = id;
+  for (const sc of S.index) $(`tab-${sc.id}`).setAttribute("aria-pressed", String(sc.id === id));
   const d = S.data[id];
   S.last = null;
   renderStrip(null);
@@ -170,7 +178,7 @@ function renderPlates() {
 }
 
 let timer = null;
-function schedule() { clearTimeout(timer); timer = setTimeout(() => rehearse(), 220); }
+function schedule() { clearTimeout(timer); timer = setTimeout(() => (S.busy ? (S.rerun = true) : rehearse()), 220); }
 function setBusy(b) { S.busy = b; $("run").disabled = b; }
 
 async function rehearse() {
@@ -200,14 +208,15 @@ async function rehearse() {
     : { statement: text, params };
   const loaded = await ensureLoaded(S.scenario);
   if (!loaded.ok) { setBusy(false); status(`could not load the slice: ${loaded.error}`, true); return; }
-  let timer;
+  let timer, fire;
   const res = await Promise.race([
-    call({ type: "rehearse", scenario: S.scenario, args }),
-    new Promise((resolve) => { timer = setTimeout(() => resolve({ ok: false, timeout: true }), WATCHDOG_MS); }),
+    call({ type: "rehearse", scenario: S.scenario, args }, () => { timer = setTimeout(() => fire(), WATCHDOG_MS); }),
+    new Promise((resolve) => { fire = () => resolve({ ok: false, timeout: true }); }),
   ]);
   clearTimeout(timer);
   if (res.timeout) {
-    worker.terminate(); pending.clear(); startWorker();
+    restartWorker("the engine was restarted after a write ran too long");
+    if (seq !== S.seq) return;
     const v = { verdict: "HOLD", reasons: [`the write did not finish in ${WATCHDOG_MS / 1000} s in this tab; the engine was stopped and restarted (the CLI ends a runaway write the same way: --write-timeout)`], axes: ["write"], answers: "answers: not read", transport: "transport: not checked", unasked: [] };
     S.last = { r: null, v, full: false, custom: !w };
     setBusy(false); renderVerdict(v, null, w, false); renderStrip(null); logRow(label, 0, "HOLD", WATCHDOG_MS);
@@ -217,8 +226,12 @@ async function rehearse() {
   if (seq !== S.seq) return; // a newer click superseded this one (it owns the busy state)
   setBusy(false);
   if (!res.ok) {
-    status(res.trap ? "the engine trapped and cannot be reused: reload the page" : `error: ${res.error}`, true);
-    if (res.trap) { worker.terminate(); pending.clear(); startWorker(); }
+    if (res.trap) restartWorker("the engine trapped");
+    const v = { verdict: "HOLD", reasons: [res.trap ? "the engine crashed on this write (a WebAssembly trap); it has been restarted"
+      : `could not rehearse: ${res.error}`], axes: ["write"], answers: "answers: not read", transport: "transport: not checked", unasked: [] };
+    S.last = { r: null, v, full: false, custom: !w };
+    renderVerdict(v, null, w, false); renderStrip(null); logRow(label, 0, "HOLD", 0);
+    status(res.trap ? "the engine crashed and was restarted" : `error: ${res.error}`, true);
     return;
   }
   const r = res.r;
@@ -231,6 +244,7 @@ async function rehearse() {
   renderPlates();
   logRow(label, r.changes.length, v.verdict, r.ms.total);
   status(`done in ${fmt(Math.round(r.ms.total))} ms`);
+  if (S.rerun) { S.rerun = false; rehearse(); }
 }
 
 function renderVerdict(v, r, w, full) {

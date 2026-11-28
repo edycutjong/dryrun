@@ -29,6 +29,14 @@ def _print_json_or(a: argparse.Namespace, obj: dict, text: str) -> None:
         print(text)
 
 
+def _need(run: Path, name: str, before: str) -> bool:
+    """A missing run file is an answer, not a traceback: say which file and which step makes it (exit 2)."""
+    if (run / name).exists():
+        return True
+    print(f"dryrun: {run / name} not found. Is the run directory right? `{before}` writes it.", file=sys.stderr)
+    return False
+
+
 def cmd_init(a: argparse.Namespace) -> int:
     """Write the local Neo4j credentials file for the compose demo (chmod 600; loopback only; never committed)."""
     env = _env(a)
@@ -68,6 +76,8 @@ def cmd_pull(a: argparse.Namespace) -> int:
 def cmd_rehearse(a: argparse.Namespace) -> int:
     from dryrun import pipeline
 
+    if not _need(Path(a.run), "write.json", "dryrun pull"):
+        return 2
     run = Path(a.run)
     with pipeline.neo4j(_env(a)) as db:
         out = pipeline.do_rehearse(run, db, a.trial_cap, a.trial_timeout, a.expect or None,
@@ -79,6 +89,8 @@ def cmd_rehearse(a: argparse.Namespace) -> int:
 def cmd_approve(a: argparse.Namespace) -> int:
     from dryrun import pipeline
 
+    if not _need(Path(a.run), "rehearsal.json", "dryrun rehearse"):
+        return 2
     try:
         ap = pipeline.do_approve(Path(a.run), a.yes)
     except PermissionError as e:
@@ -110,6 +122,8 @@ def push_lines(P: dict) -> str:
 def cmd_push(a: argparse.Namespace) -> int:
     from dryrun import pipeline
 
+    if not _need(Path(a.run), "rehearsal.json", "dryrun rehearse"):
+        return 2
     try:
         with pipeline.neo4j(_env(a)) as db:
             P = pipeline.do_push(Path(a.run), db, _env(a))
@@ -123,6 +137,8 @@ def cmd_push(a: argparse.Namespace) -> int:
 def cmd_verify(a: argparse.Namespace) -> int:
     from dryrun import pipeline
 
+    if not _need(Path(a.run), "rehearsal.json", "dryrun rehearse"):
+        return 2
     with pipeline.neo4j(_env(a)) as db:
         V = pipeline.do_verify(Path(a.run), db)
     par = V["parity"]
@@ -304,11 +320,22 @@ def main(argv: list[str] | None = None) -> int:
         rc = a.fn(a)
     except httpx.HTTPError as e:
         env = getattr(a, "env", None)
-        print(f"dryrun: cannot reach Neo4j ({type(e).__name__}: {e}). Start it with `docker compose up -d`, "
+        after = ("If this happened during the push, the push may have landed: run `dryrun verify RUN` once Neo4j answers."
+                 if a.cmd in ("push", "demo") else "Nothing was written to Neo4j.")
+        print(f"dryrun: Neo4j did not answer ({type(e).__name__}: {e}). Start it with `docker compose up -d`, "
               "or point --env at the credentials "
-              f"file of a running Neo4j{f' (used: {env})' if env else ''}. Nothing was pulled, rehearsed or pushed.",
-              file=sys.stderr)
+              f"file of a running Neo4j{f' (used: {env})' if env else ''}. {after}", file=sys.stderr)
         return EXIT_UNREACHABLE
+    except KeyError as e:
+        if "NEO4J_" not in str(e):
+            raise
+        print(f"dryrun: Neo4j credentials missing ({e}). Run `dryrun init` (writes the local demo's credentials file), "
+              "or pass --env with NEO4J_URI, NEO4J_USERNAME and NEO4J_PASSWORD.", file=sys.stderr)
+        return 2
+    except FileNotFoundError as e:
+        print(f"dryrun: {e.filename or e}: not found. Is the run directory right? A run needs `dryrun pull` first "
+              "(rehearse), `dryrun rehearse` (approve, push, verify).", file=sys.stderr)
+        return 2
     if os.environ.get("DRYRUN_TIMING"):
         print(f"[{a.cmd} {time.perf_counter() - t0:.2f} s]", file=sys.stderr)
     return int(rc or 0)

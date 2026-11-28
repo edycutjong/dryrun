@@ -17,6 +17,7 @@ initSync({ module: readFileSync(join(site, "wasm", "relate_bg.wasm")) });
 const args = process.argv.slice(2);
 const outPath = args.includes("--out") ? args[args.indexOf("--out") + 1] : null;
 const reps = args.includes("--reps") ? Number(args[args.indexOf("--reps") + 1]) : 3;
+const method = args.includes("--method") ? args[args.indexOf("--method") + 1] : "node tests/wasm/parity.mjs";
 const index = JSON.parse(readFileSync(join(site, "try", "data", "index.json"), "utf8"));
 const rules = JSON.parse(readFileSync(join(site, "try", "data", "guard.json"), "utf8"));
 const version = JSON.parse(readFileSync(join(site, "wasm", "VERSION.json"), "utf8"));
@@ -110,11 +111,14 @@ for (const sc of index) {
   check(row, "float_write_rehearses", !fl.error && fl.changes.length === 1 && fl.changes[0].kind === "PropSet", fl.error ?? "");
   const rf = guard("LOAD CSV FROM 'file:///x.csv' AS r CREATE (:Flag {id: r[0]})", rules);
   check(row, "guard_refuses_load_csv", rf.length === 1 && rf[0].startsWith("LOAD CSV"));
+  const url = guard("MATCH (p:Page {id: 'x'}) SET p.url = 'https://relatedb.ai/a', p.r = rand()", rules);
+  check(row, "guard_sees_past_a_url_literal", url.some((x) => x.startsWith("rand()")), JSON.stringify(url));
+  check(row, "guard_ignores_a_comment_marker_inside_a_string", guard("MATCH (p:Page) SET p.t = '// rand()'", rules).length === 0);
   results.push(row);
 }
 
 const report = {
-  at: new Date().toISOString(), relate_wasm: version, node: process.version,
+  at: new Date().toISOString(), method, relate_wasm: version, node: process.version,
   machine: `${os.type()} ${os.arch()} ${os.cpus()[0]?.model ?? ""}`.trim(),
   failures, results,
 };

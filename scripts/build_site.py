@@ -57,7 +57,7 @@ def main() -> int:
     calls = [
         ("relate pull", "beat 1 slice", f"{n(pc['slice']['nodes'])} nodes / {n(pc['slice']['rels'])} rels in {pc['seconds']} s; "
          f"Neo4j count of the same statements {n(pc['neo4j_same_statements']['nodes'])} / {n(pc['neo4j_same_statements']['rels'])} "
-         f"(match: {pc['counts_match']})", "runs/cypherlite/pull.json", "uv run dryrun pull --write writes/cypherlite-first.cypher --out runs/cypherlite"),
+         f"(match: {pc['counts_match']})", "runs/cypherlite/pull.json", "uv run dryrun pull --write writes/cypherlite-first.cypher --out runs/cypherlite --replace"),
         ("Relate transaction, rolled back", "beat 1 rehearsal", f"{cl['verdict']['verdict']}: {cl['verdict']['answers_line']}; "
          f"{cl['push_summary']}; write {cl['write_seconds']} s; rollback restored {cl['rollback_restored']}; replay {cl['replay_ok']}",
          "runs/cypherlite/rehearsal.json", "uv run dryrun rehearse runs/cypherlite"),
@@ -140,9 +140,9 @@ Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
     for t in tasks:
         H.append(f"<tr><td>{e(t)}</td><td>{e(kind[t])}</td><td>{e(_cell(by.get((t, 'A'))))}</td><td>{e(_cell(by.get((t, 'B'))))}</td></tr>")
     H.append("</tbody></table></div></details>")
-    H.append("""<h2>Run it without Docker</h2><p>The committed slices and records replay with no Neo4j and no network. Push is shown as the recorded <code>relate push --dry-run</code> plan, labelled as a plan; <code>replay --write</code> cannot check coverage, so its best verdict is UNCHECKED.</p>
+    H.append("""<h2>Run it without Docker</h2><p>The committed slices and records replay with no Neo4j. Push is shown as the recorded <code>relate push --dry-run</code> plan, labelled as a plan; <code>replay --write</code> cannot check coverage, so its best verdict is UNCHECKED.</p>
 <pre><code>git clone https://github.com/edycutjong/dryrun &amp;&amp; cd dryrun
-uv sync                               # relate-db from PyPI; no Relate CLI, no network after install
+uv sync                               # relate-db from PyPI; no Neo4j, no Relate CLI
 uv run dryrun demo --no-docker        # the three committed rehearsals, re-run from their slices and compared
 uv run dryrun replay runs/demo --write writes/try-delete-flag.cypher --expect flags-of-push   # your own write</code></pre>""")
     H.append("""<h2>Reused code</h2><p>Dry run and Witness are separate entries by the same author. The files adapted from Witness are

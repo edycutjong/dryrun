@@ -1,0 +1,32 @@
+{
+ "first_verdict_s": 0.98,
+ "bulk_verdict": "HOLD",
+ "bulk_proof": "rebuilt 2,637 nodes / 3,065 rels in 483 ms · canonical slice hash 8166968419b8… = dryrun's hash of runs/cypherlite/slice.rl · write 7 ms · post-state de5de15bd002… = record",
+ "bulk_recorded": "Recorded live run (cypherlite/rehearsal.json, coverage checked against Neo4j): HOLD — answers: 1 changed (1 unasked); transport: push can carry all 11 changes.",
+ "bulk_unasked": [
+  "lock-file-sections"
+ ],
+ "bulk_L01_off_still": "HOLD",
+ "bulk_L01_off_verdict": "UNCHECKED",
+ "bulk_L01_off_unasked": [],
+ "dedupe_first": "HOLD",
+ "dedupe_gap": "PUSH CANNOT CARRY 172 OF 215\n150 × RelDelete: push never deletes on the remote\n22 × NodeDelete: push never deletes on the remote",
+ "dedupe_revised": "UNCHECKED",
+ "dedupe_revised_recorded": "Recorded live run (demo/rehearsal.json, coverage checked against Neo4j): PASS — answers: 1 changed (0 unasked); transport: push can carry all 65 changes.",
+ "refused": "REFUSED",
+ "refused_lines": "refused before running: LOAD CSV (needs a server-side CSV directory; cannot be rehearsed faithfully)",
+ "custom": "UNCHECKED",
+ "custom_lines": "answers: 0 changed (0 unasked)\ntransport: push can carry the 1 change\npasses on the slice; coverage against Neo4j is not checked in the tab (no Neo4j here)",
+ "custom_plates": 1,
+ "read": "REFUSED",
+ "anchor_miss": "HOLD",
+ "anchor_miss_lines": "answers: 0 changed (0 unasked)\ntransport: nothing to carry\nthe write changed nothing on the slice: check its anchors",
+ "names_note": "· your edited write names no pinned question, so any changed answer counts as unasked",
+ "runaway": "HOLD",
+ "runaway_lines": "the write did not finish in 20 s in this tab; the engine was stopped and restarted (the CLI ends a runaway write the same way: --write-timeout)",
+ "after_restart": "HOLD",
+ "register_rows": 11,
+ "m375_scrollWidth": 375,
+ "errors": [],
+ "_about": "Scripted headless-Chromium run of site/try/ (Playwright): presets, a change switched off, the switch-off-alone button, a refused LOAD CSV, an edited write, a read, an anchor miss, a runaway write stopped by the 20 s watchdog and the engine restarted, then a preset after the restart; 375 px width. Served locally from site/, 2026-11-28."
+}

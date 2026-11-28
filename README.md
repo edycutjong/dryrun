@@ -1,7 +1,7 @@
 # Dry run
 
 **For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run runs before
-the write lands. It:
+the write lands. It does four things:
 
 1. pull the slice of the graph the write can touch into Relate (`relate pull`);
 2. rehearse the write in a Relate transaction that is rolled back;
@@ -60,7 +60,7 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   rehearsal; a canonical diff of the whole Neo4j graph equals exactly the rehearsed changes; a second push left Neo4j
   unchanged. The 22 duplicate nodes remain on Neo4j, marked `superseded_by`: deleting them is a delete run that push
   cannot carry, and Dry run does not perform it.
-- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2, and `evidence/fresh-clone-docker-p1e-2026-11-28.txt` the Docker path (compose up, demo, tests, your own write, reset) at cae8e84.
+- The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2, and `evidence/fresh-clone-docker-p1e-2026-11-28.txt` the Docker path (compose up, demo, tests, your own write, reset) at cae8e84: one test failed there, was fixed in 3b33f7a, and the log ends with the re-run at 57 passed.
 
 ## Relate in the browser tab (`site/try/`)
 
@@ -73,16 +73,17 @@ registry's sha512).
 
 Measured by `node tests/wasm/parity.mjs` on the same files the page loads (`evidence/wasm-parity-2026-11-28.json`,
 Node 22, Apple M1 Max): the tab shows the full CLI slices, not reduced ones (2,637 nodes / 3,065 relationships rebuilt in
-a median 471 ms, a whole click 864 ms; 951 / 3,380 in 250 ms, a click 463 ms), and the rebuilt slice's canonical hash
+a median 495 ms, a whole click 890 ms; 951 / 3,380 in 259 ms, a click 477–501 ms), and the rebuilt slice's canonical hash
 equals `dryrun`'s hash of the pulled `slice.rl` (`dryrun replay` prints that content hash). On a slow CPU it is slower:
 the same run held to the M1 Max's efficiency cores (`taskpolicy -c background`, a pessimistic stand-in for a low-end
-laptop; `evidence/wasm-parity-ecores-2026-11-28.json`) rebuilds the bulk-fix slice in 2.9 s (a click 4.8 s) and the
-dedupe slice in 1.6 s (a click 2.8 s). No mid-range laptop was measured.
+laptop; `evidence/wasm-parity-ecores-2026-11-28.json`, the command recorded in its `method` field) rebuilds the
+bulk-fix slice in 4.9 s (a click 6.3 s) and the dedupe slice in 2.4 s (a click 3.3–4.3 s); an earlier run of the same
+command measured about 40% less, so treat these as rough. No mid-range laptop was measured.
 
-All 43 checks pass: answers before and after, post-state hash, change set and push gap equal the committed records; the
+All 45 checks pass: answers before and after, post-state hash, change set and push gap equal the committed records; the
 verdict equals the record for the two HOLDs and reads UNCHECKED where the record says PASS; the merge-key statements
 reproduce the same post-state; each recorded 1-minimal set changes its answer; an edited write whose anchor matches
-nothing is a HOLD, a read is refused, a float value rehearses. The tab cannot check coverage (no Neo4j there), so a write
+nothing is a HOLD, a read is refused, a float value rehearses, the guard sees past a URL string. The tab cannot check coverage (no Neo4j there), so a write
 that passes on the slice reads UNCHECKED, never PASS. A write still running after 20 s is stopped and reads HOLD.
 
 ## The round-trip spike (2026-11-28)
@@ -151,7 +152,7 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 docker compose up -d
 uv sync
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
-uv run pytest -rs             # 57 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
+uv run pytest -rs             # 58 tests on real Relate, the seeded Neo4j and Relate WASM (1 skips without uv sync --extra mcp; seed-only ones skip after a demo push)
 docker compose down -v && docker compose up -d     # back to the seed
 ```
 
@@ -161,7 +162,7 @@ ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--
 ends HOLD), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
 each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28.txt`. MCP: `uv sync --extra mcp`,
 then `uv run dryrun mcp`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
-seed service's bind mounts arrive empty otherwise.
+seed service's bind mounts may arrive empty otherwise.
 
 The spike (`bench/spike.py`) still runs:
 
@@ -208,9 +209,9 @@ on 2026-11-28.
 | File | Origin | What changed |
 |---|---|---|
 | `.github/actions/setup-relate/action.yml` | `edycutjong/witness@8ad2141` | Relate version 1.0.1 → 1.4.0 |
-| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure and lint jobs; new Docker Neo4j round-trip job |
-| `.gitignore` | `edycutjong/witness@8ad2141` | most entries kept; `.tools/`, the `/runs/` rules and `!.env.example` added, a few Witness entries dropped |
-| `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, dependencies, scripts, line-length and target-version are Dry run's |
+| `.github/workflows/ci.yml` | `edycutjong/witness@8ad2141` | kept the structure, the quality and secret-scan jobs; dropped the Python matrix, coverage gate and the audit, build, performance and deploy-gate stages; new Docker Neo4j round-trip job |
+| `.gitignore` | `edycutjong/witness@8ad2141` | most entries kept; `.env`, `.tools/`, the `/runs/` rules and `!.env.example` added; `out/` and `/export/` dropped |
+| `pyproject.toml` | `edycutjong/witness@8ad2141` | skeleton kept; name, description, dependencies, dev dependencies, requires-python, scripts, line-length, target-version and pytest markers are Dry run's; the coverage config and per-file ruff ignores dropped |
 | `LICENSE` | `edycutjong/witness@8ad2141` | none (Apache-2.0 text) |
 
 Techniques re-implemented without copying code, and the full table: `docs/DISCLOSURE.md`.

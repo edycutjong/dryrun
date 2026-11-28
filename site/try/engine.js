@@ -225,7 +225,7 @@ export function decide(r, expect, refusals) {
   const unasked = r.flipped.filter((q) => !expect.includes(q));
   const n = r.changes.length, k = r.gap.filter((g) => !g.carried).length;
   const answers = `answers: ${r.flipped.length} changed (${unasked.length} unasked)`;
-  const transport = k ? `transport: push cannot carry ${k} of ${n} changes`
+  const transport = k ? `transport: push cannot carry ${k} of ${n} changes` : n === 0 ? "transport: nothing to carry"
     : n === 1 ? "transport: push can carry the 1 change" : `transport: push can carry all ${n} changes`;
   const out = (verdict, reasons, axes) => ({ verdict, reasons, axes, answers, transport, unasked });
   if (refusals.length) return out("REFUSED", ["refused before running: " + refusals.join("; ")], []);
@@ -240,9 +240,10 @@ export function decide(r, expect, refusals) {
 }
 
 // DR2 token guard: the same patterns as src/dryrun/cypher.py guard(), exported to data/guard.json by scripts/export_try.py.
+// One pass, like cypher.py: a // inside a string literal is not a comment (URLs are common in this graph).
 export function stripAndMask(text) {
-  return text.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''");
+  return text.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`]*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+    (m) => (m[0] === "/" ? " " : m[0] === "`" ? m : "''"));
 }
 export function looksLikeWrite(text) {
   return /\b(CREATE|MERGE|SET|DELETE|REMOVE|DETACH|FOREACH)\b/i.test(stripAndMask(text));

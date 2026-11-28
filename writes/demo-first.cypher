@@ -1,4 +1,4 @@
-// The agent's first write for the dedupe request: move each duplicate flag's links onto the survivor, then delete it.
+// The first write for the dedupe request: move each duplicate flag's links onto the survivor, then delete it.
 // $pairs: one {old, new} per retired Flag node (17 names carried by 39 nodes; survivor = most DOCUMENTS, ties -> lowest id).
 UNWIND $pairs AS pr
 MATCH (old:Flag {id: pr.old})

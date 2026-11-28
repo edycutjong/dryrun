@@ -263,5 +263,5 @@ def test_cli_neo4j_unreachable_exits_8(tmp_path: Path, capsys: pytest.CaptureFix
     run = tmp_path / "run"
     rc = cli.main(["pull", "--env", str(env), "--write", "writes/demo-revised.cypher", "--out", str(run)])
     assert rc == 8
-    assert "cannot reach Neo4j" in capsys.readouterr().err
+    assert "Neo4j did not answer" in capsys.readouterr().err
     assert not (run / "slice.rl").exists()

@@ -20,6 +20,7 @@ self.onmessage = async (e) => {
       const { load, ...sliceMeta } = data.slice;
       self.postMessage({ id, ok: true, data: { ...data, slice: { ...sliceMeta, statements: load.length } }, fetchMs });
     } else if (type === "rehearse") {
+      self.postMessage({ id, started: true }); // the page starts its watchdog now, not while the job waits in the queue
       const r = await engines[scenario].rehearse(args);
       self.postMessage({ id, ok: true, r });
     }

@@ -22,6 +22,8 @@ def decide(R: dict[str, Any], coverage: dict[str, Any] | None) -> dict[str, Any]
     answers = f"answers: {len(flipped)} changed ({len(unasked)} unasked)"
     if k:
         transport = f"transport: push cannot carry {k} of {n} changes"
+    elif n == 0:
+        transport = "transport: nothing to carry"
     else:
         transport = "transport: push can carry the 1 change" if n == 1 else f"transport: push can carry all {n} changes"
     reasons: list[str] = []
@@ -62,7 +64,7 @@ def decide(R: dict[str, Any], coverage: dict[str, Any] | None) -> dict[str, Any]
     if reasons:
         return _out("HOLD", reasons, axes, answers, transport, unasked)
     if coverage is None:
-        return _out("UNCHECKED", ["passes on the slice; coverage against Neo4j not checked (no network)"], [], answers,
+        return _out("UNCHECKED", ["passes on the slice; coverage against Neo4j not checked (no Neo4j here)"], [], answers,
                     transport, unasked)
     return _out("PASS", ["every changed answer was expected and push can carry every change"], [], answers, transport,
                 unasked)

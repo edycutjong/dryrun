@@ -1,5 +1,6 @@
 {
-  "at": "2026-11-28T03:24:18.193Z",
+  "at": "2026-11-28T03:42:00.119Z",
+  "method": "node tests/wasm/parity.mjs",
   "relate_wasm": {
     "package": "@relate/relate-wasm",
     "version": "1.4.0",
@@ -18,11 +19,11 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        542.8,
-        458.5,
-        471
+        564.1,
+        494.5,
+        479.8
       ],
-      "rebuild_ms_median": 471,
+      "rebuild_ms_median": 494.5,
       "nodes": 2637,
       "rels": 3065
     },
@@ -44,9 +45,9 @@
       },
       "changes": 11,
       "ms": {
-        "rebuild": 452.7,
+        "rebuild": 476.9,
         "write": 7.1,
-        "total": 863.6
+        "total": 890.2
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -74,11 +75,11 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        247.1,
-        249.6,
-        249.9
+        257.1,
+        258.9,
+        263.8
       ],
-      "rebuild_ms_median": 249.6,
+      "rebuild_ms_median": 258.9,
       "nodes": 951,
       "rels": 3380
     },
@@ -100,9 +101,9 @@
       },
       "changes": 215,
       "ms": {
-        "rebuild": 250.9,
-        "write": 12.8,
-        "total": 463.1
+        "rebuild": 283.8,
+        "write": 13.3,
+        "total": 500.5
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -139,9 +140,9 @@
       },
       "changes": 65,
       "ms": {
-        "rebuild": 263.3,
-        "write": 9.7,
-        "total": 481.4
+        "rebuild": 268.2,
+        "write": 8.8,
+        "total": 476.9
       },
       "verdict_tab": "UNCHECKED",
       "verdict_recorded": "PASS",
@@ -167,7 +168,9 @@
         "anchor_miss_is_hold_changed_nothing": true,
         "read_is_refused_as_read": true,
         "float_write_rehearses": true,
-        "guard_refuses_load_csv": true
+        "guard_refuses_load_csv": true,
+        "guard_sees_past_a_url_literal": true,
+        "guard_ignores_a_comment_marker_inside_a_string": true
       }
     }
   ]

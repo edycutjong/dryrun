@@ -1,5 +1,6 @@
 {
-  "at": "2026-11-28T03:25:35.653Z",
+  "at": "2026-11-28T03:44:00.410Z",
+  "method": "taskpolicy -c background node tests/wasm/parity.mjs --reps 5 (macOS: background QoS, efficiency cores only)",
   "relate_wasm": {
     "package": "@relate/relate-wasm",
     "version": "1.4.0",
@@ -18,13 +19,13 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        4602.7,
-        2753.3,
-        2938.8,
-        2543.8,
-        6979.4
+        9031.8,
+        4852.3,
+        4998.2,
+        4570.2,
+        4133.2
       ],
-      "rebuild_ms_median": 2938.8,
+      "rebuild_ms_median": 4852.3,
       "nodes": 2637,
       "rels": 3065
     },
@@ -46,9 +47,9 @@
       },
       "changes": 11,
       "ms": {
-        "rebuild": 2851.3,
-        "write": 21.8,
-        "total": 4783.3
+        "rebuild": 3297.1,
+        "write": 21.2,
+        "total": 6348.6
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -76,13 +77,13 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        1737.3,
-        1633.5,
-        1367.8,
-        1840,
-        1511.9
+        2425.3,
+        2063.9,
+        2976.2,
+        2028.1,
+        9538.8
       ],
-      "rebuild_ms_median": 1633.5,
+      "rebuild_ms_median": 2425.3,
       "nodes": 951,
       "rels": 3380
     },
@@ -104,9 +105,9 @@
       },
       "changes": 215,
       "ms": {
-        "rebuild": 1515.5,
-        "write": 73.2,
-        "total": 2790.9
+        "rebuild": 2282.1,
+        "write": 107.5,
+        "total": 4256.2
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -143,9 +144,9 @@
       },
       "changes": 65,
       "ms": {
-        "rebuild": 1614.3,
-        "write": 58,
-        "total": 2573.5
+        "rebuild": 1759.7,
+        "write": 112.9,
+        "total": 3287.5
       },
       "verdict_tab": "UNCHECKED",
       "verdict_recorded": "PASS",
@@ -171,7 +172,9 @@
         "anchor_miss_is_hold_changed_nothing": true,
         "read_is_refused_as_read": true,
         "float_write_rehearses": true,
-        "guard_refuses_load_csv": true
+        "guard_refuses_load_csv": true,
+        "guard_sees_past_a_url_literal": true,
+        "guard_ignores_a_comment_marker_inside_a_string": true
       }
     }
   ]

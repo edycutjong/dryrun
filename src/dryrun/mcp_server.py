@@ -94,8 +94,9 @@ class Service:
         try:
             with pipeline.neo4j(self.env_file) as db:
                 P = pipeline.do_push(run, db, self.env_file)
-        except httpx.HTTPError as e:
-            return {"pushed": False, **unreachable(e)}
+        except httpx.HTTPError as e:  # the push itself may have landed before Neo4j stopped answering
+            return {"pushed": None, "error": f"neo4j stopped answering during push ({type(e).__name__}: {e})",
+                    "hint": "the push may have landed: call verify once Neo4j answers"}
         except (PermissionError, RuntimeError, ValueError) as e:
             return {"pushed": False, "refused": str(e)}
         return {"pushed": P.get("push", {}).get("exit") == 0, "approved_by": P.get("approved_by"),
