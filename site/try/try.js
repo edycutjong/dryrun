@@ -27,7 +27,7 @@ async function boot() {
   const tabs = $("tabs");
   for (const sc of index) {
     const b = document.createElement("button");
-    b.className = "btn"; b.type = "button"; b.setAttribute("role", "tab"); b.id = `tab-${sc.id}`;
+    b.className = "btn"; b.type = "button"; b.id = `tab-${sc.id}`;
     b.innerHTML = `${esc(TITLES[sc.id] || sc.id)} <span class="data" style="font-size:12px;letter-spacing:0">${fmt(sc.nodes)} n · ${fmt(sc.rels)} r</span>`;
     b.addEventListener("click", () => selectScenario(sc.id));
     tabs.appendChild(b);
@@ -45,7 +45,7 @@ async function selectScenario(id) {
   S.scenario = id;
   for (const sc of S.index) {
     const b = $(`tab-${sc.id}`);
-    b.setAttribute("aria-selected", String(sc.id === id)); b.setAttribute("aria-pressed", String(sc.id === id));
+    b.setAttribute("aria-pressed", String(sc.id === id));
   }
   if (!S.data[id]) {
     status(`loading the ${TITLES[id] || id} slice…`); setBusy(true);

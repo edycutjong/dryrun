@@ -41,6 +41,7 @@ code, pre, .data { font-family: var(--font-data); font-size: .88em; }
 .btn:hover { border-color: var(--before); color: var(--before); }
 .btn:active { transform: translateY(1px); box-shadow: none; }
 .btn[aria-pressed="true"] { border-color: var(--before); background: #3a3420; color: var(--before); }
+.btn[aria-pressed="true"]:hover { background: #4a4126; color: #ffc85c; }
 .btn.primary { background: var(--before); color: #1F2620; border-color: var(--before); }
 .btn.primary:hover { background: #ffc85c; color: #1F2620; }
 .btn:disabled { opacity: .5; cursor: progress; }
