@@ -9,3 +9,9 @@ Apache-2.0 text). See docs/DISCLOSURE.md.
 data/docs-graph.cypher is the Relate documentation graph, published by the Relate project
 (https://relatedb.ai/docs/graph.cypher). The Relate project is licensed under the Apache
 License 2.0; no separate licence is stated for the graph file itself. See data/SOURCE.md.
+
+site/wasm/ holds @relate/relate-wasm 1.4.0 from the npm registry, unmodified (Apache License 2.0, the Relate project);
+scripts/fetch_wasm.sh fetches it and checks the registry's sha512 integrity.
+
+site/assets/fonts/ holds Saira Extra Condensed, Commissioner and Commit Mono (SIL Open Font License 1.1; the licence
+texts sit beside the font files), from the @fontsource packages, unmodified.

@@ -1,0 +1,51 @@
+/* Dry run — shared tokens and base. Direction: a signal-box mimic panel (enamelled olive, lamp states). */
+@font-face { font-family: "Saira Extra Condensed"; font-weight: 400; font-display: swap; src: url("fonts/saira-extra-condensed-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Saira Extra Condensed"; font-weight: 700; font-display: swap; src: url("fonts/saira-extra-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Commissioner"; font-weight: 400; font-display: swap; src: url("fonts/commissioner-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Commissioner"; font-weight: 600; font-display: swap; src: url("fonts/commissioner-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Commit Mono"; font-weight: 400; font-display: swap; src: url("fonts/commit-mono-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --bg: #1F2620;  --panel: #2A332B;  --ink: #ECE5D0;  --muted: #8E978A;
+  --before: #F2B33D;  /* state: route set — rehearsed in Relate, not yet proven on Neo4j */
+  --after: #45CC85;   /* state: route proven — answers re-asked on Neo4j equal the rehearsal */
+  --hold: #F0503A;    /* state: danger — a pinned answer changes unasked, or push cannot carry a change */
+  --hold-text: #FF6A4D; --unlit: #4A544B; --rule: #39433A;
+  --font-display: "D-DIN Condensed", "Saira Extra Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Commissioner", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "Commit Mono", "Reddit Mono", "SF Mono", Menlo, monospace; /* ONLY Cypher, keys, counts, verdict lines */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font-body); overflow-x: hidden; }
+a { color: var(--ink); text-decoration-color: var(--muted); text-underline-offset: 3px; transition: color var(--t) var(--ease), text-decoration-color var(--t) var(--ease); }
+a:hover { color: var(--before); text-decoration-color: var(--before); }
+a:active { color: #fff; }
+:focus-visible { outline: 2px solid var(--before); outline-offset: 3px; border-radius: 2px; }
+code, pre, .data { font-family: var(--font-data); font-size: .88em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.top { display: flex; align-items: center; gap: 24px; padding: 14px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 22px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+.brand .lamp { width: 12px; height: 12px; border-radius: 50%; background: var(--before); box-shadow: 0 0 10px rgba(242, 179, 61, .55); transition: transform var(--t) var(--ease); }
+.brand:hover .lamp { transform: scale(1.25); }
+.nav { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.nav a { font: 400 17px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; padding: 8px 12px; border: 1px solid transparent; border-radius: 3px; transition: border-color var(--t) var(--ease), color var(--t) var(--ease), background var(--t) var(--ease); }
+.nav a:hover { border-color: var(--rule); }
+.nav a:active { background: var(--panel); }
+.nav a[aria-current="page"] { border-color: var(--rule); background: var(--panel); }
+
+.btn { appearance: none; cursor: pointer; font: 700 16px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); padding: 11px 16px; border-radius: 3px; transition: border-color var(--t) var(--ease), transform var(--t) var(--ease), background var(--t) var(--ease), color var(--t) var(--ease); }
+.btn:hover { border-color: var(--before); color: var(--before); }
+.btn:active { transform: translateY(1px); box-shadow: none; }
+.btn[aria-pressed="true"] { border-color: var(--before); background: #3a3420; color: var(--before); }
+.btn.primary { background: var(--before); color: #1F2620; border-color: var(--before); }
+.btn.primary:hover { background: #ffc85c; color: #1F2620; }
+.btn:disabled { opacity: .5; cursor: progress; }
+
+.foot { border-top: 1px solid var(--rule); padding: 18px clamp(16px, 4vw, 40px) 28px; color: var(--muted); font-size: 14px; }
+.foot p { margin: 4px 0; max-width: 1000px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

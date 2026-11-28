@@ -149,7 +149,7 @@ def load_statements(rows: dict[str, Any], keys: dict[str, tuple[str, ...]]) -> l
 
 
 def export_write(conn: Any, s0: Snapshot, keyer: Keyer, qs: list[pinned.Question], write: str, params: dict[str, Any],
-                 recorded: dict[str, Any]) -> dict[str, Any]:
+                 recorded: dict[str, Any], before: dict[str, list[str]]) -> dict[str, Any]:
     statements = cypher.split_statements(write)
     if len(statements) != 1:
         raise ValueError("the tab applies a write as one statement (DR8)")
@@ -184,11 +184,39 @@ def export_write(conn: Any, s0: Snapshot, keyer: Keyer, qs: list[pinned.Question
     if not all(checks.values()):
         raise AssertionError(f"export does not reproduce the committed rehearsal: {checks}")
     deps = requires(changes)
+
+    def closure(i: int) -> set[int]:
+        on, stack = {i}, [i]
+        while stack:
+            for d in deps[stack.pop()]:
+                if d not in on:
+                    on.add(d)
+                    stack.append(d)
+        return on
+
+    # per changed answer: the changes that change it on their own (each with its dependencies), by merge-key statements
+    alone: dict[str, list[int]] = {}
+    flipped = [q for q in qs if before[q.id] != after[q.id]]
+    for q in flipped:
+        alone[q.id] = []
+        for i in range(len(changes)):
+            on = closure(i)
+
+            def trial(on: set[int] = on, q: pinned.Question = q) -> bool:
+                for j in order:
+                    if j in on:
+                        conn.execute(stmts[j]["q"], stmts[j]["p"]).fetchall()
+                return pinned.ask_relate(conn, [q])[q.id] != before[q.id]
+
+            if _txn(conn, trial):
+                alone[q.id].append(i)
     return {
+        "alone_flips": alone,
         "statement": statements[0], "params": params,
         "post_canon_sha256": h1,
         "after": after,
-        "changes": [{"n": i + 1, "kind": c.kind, "key": c.key, "prop": c.prop, "label": c.label, "describe": c.describe(), "carried": v.carried,
+        "changes": [{"n": i + 1, "kind": c.kind, "key": c.key, "prop": c.prop, "label": c.label,
+                     "describe": c.describe(), "carried": v.carried,
                      "reason": v.reason, "requires": deps[i], "stmt": stmts[i]}
                     for i, (c, v) in enumerate(zip(changes, verdicts, strict=True))],
         "apply_order": order,
@@ -216,7 +244,7 @@ def export_scenario(run: Path, writes: list[dict[str, Any]]) -> dict[str, Any]:
                 rec = canon_load(w["run"] / "rehearsal.json")
                 wj = canon_load(w["run"] / "write.json")
                 entry = export_write(conn, s0, keyer, qs, (w["run"] / "write.cypher").read_text(encoding="utf-8"),
-                                     wj.get("params") or {}, rec)
+                                     wj.get("params") or {}, rec, before)
                 entry.update(id=w["id"], title=w["title"], task=wj.get("task", ""), expect=sorted(wj.get("expect") or []),
                              recorded={k: rec.get(k) for k in ("verdict", "flipped", "push_summary", "reductions",
                                                                 "kind_counts", "meta")},

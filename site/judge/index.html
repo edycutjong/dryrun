@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dry run — evidence</title><meta name="description" content="Every number Dry run claims, read from the committed run files, with the command that re-runs it.">
+<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="judge.css"></head><body>
+<header class="top"><a class="brand" href="../"><span class="lamp" aria-hidden="true"></span>Dry run</a>
+<nav class="nav" aria-label="Site"><a href="../">Home</a><a href="../try/">Try it</a><a href="./" aria-current="page">Evidence</a></nav></header><main>
+<h1>Evidence</h1><p class="lede">Every number below is read from a committed file by <code>scripts/build_site.py</code>;
+each row names the file and the command that re-runs it. Relate 1.4.0 (library) · Relate v1.4.0 (CLI) ·
+neo4j:2026.10.2-community · Darwin arm64 Apple M1 Max · relate-wasm 1.4.0.</p>
+<h2>Each Relate call in the recorded run</h2><div class="scroll"><table><thead><tr><th scope="col">call</th><th scope="col">step</th><th scope="col">what it printed</th><th scope="col">file</th><th scope="col">re-run</th></tr></thead><tbody>
+<tr><td>relate pull</td><td>beat 1 slice</td><td>2,637 nodes / 3,065 rels in 0.672 s; Neo4j count of the same statements 2,637 / 3,065 (match: True)</td><td><code>runs/cypherlite/pull.json</code></td><td><code>uv run dryrun pull --write writes/cypherlite-first.cypher --out runs/cypherlite</code></td></tr>
+<tr><td>Relate transaction, rolled back</td><td>beat 1 rehearsal</td><td>HOLD: answers: 1 changed (1 unasked); push can apply all 11 changes; write 0.0354 s; rollback restored True; replay True</td><td><code>runs/cypherlite/rehearsal.json</code></td><td><code>uv run dryrun rehearse runs/cypherlite</code></td></tr>
+<tr><td>Relate transactions (ddmin)</td><td>beat 1 why</td><td>lock-file-sections: 1-minimal set [1] of 11 changes, 5 trials in 0.009 s; 10 of 11 flip it alone</td><td><code>runs/cypherlite/rehearsal.json</code></td><td><code>uv run dryrun replay runs/cypherlite</code></td></tr>
+<tr><td>relate pull</td><td>beat 2 slice</td><td>951 nodes / 3,380 rels in 1.22 s (match: True)</td><td><code>runs/demo/pull.json</code></td><td><code>uv run dryrun demo</code></td></tr>
+<tr><td>Relate transaction, rolled back</td><td>beat 2a first write</td><td>HOLD: push cannot apply 172 of 215 changes (NodeDelete 22, RelCreate 43, RelDelete 150)</td><td><code>runs/demo-hold/rehearsal.json</code></td><td><code>uv run dryrun replay runs/demo-hold</code></td></tr>
+<tr><td>Relate transaction, rolled back</td><td>beat 2b revised write</td><td>PASS: answers: 1 changed (0 unasked); push can apply all 65 changes</td><td><code>runs/demo/rehearsal.json</code></td><td><code>uv run dryrun replay runs/demo</code></td></tr>
+<tr><td>relate push</td><td>approved state</td><td>created 43 / updated 63 / skipped 0; approved by --yes</td><td><code>runs/demo/push.json</code></td><td><code>uv run dryrun push runs/demo</code></td></tr>
+<tr><td>pinned questions on Neo4j</td><td>parity</td><td>9 of 9 equal the rehearsal; whole graph equal to the rehearsed changes: True; re-push no-op: True</td><td><code>runs/demo/push.json</code></td><td><code>uv run dryrun verify runs/demo</code></td></tr>
+<tr><td>Relate WASM</td><td>tab rebuild, bulk-fix</td><td>2,637 nodes / 3,065 rels, median 465.9 ms over 5 rebuilds; slice hash = CLI slice: True</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
+<tr><td>Relate WASM</td><td>tab rebuild, dedupe</td><td>951 nodes / 3,380 rels, median 252.2 ms over 5 rebuilds; slice hash = CLI slice: True</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
+<tr><td>Relate WASM</td><td>tab parity</td><td>39 checks, 0 failures (answers, post-state hash, change set, push gap, 1-minimal sets vs the records)</td><td><code>evidence/wasm-parity-2026-11-28.json</code></td><td><code>node tests/wasm/parity.mjs</code></td></tr>
+</tbody></table></div>
+<h2>Agent trials: agent alone (A) vs agent with Dry run (B)</h2>
+<p>30 tasks, frozen before the first trial (<code>evidence/trials-freeze-2026-11-28.txt</code>), one run per task and arm
+(N = 1 per cell), from <code>evidence/trials-2026-11-28.jsonl</code>. The tasks were written by the author and
+13 of them are traps, so these are counts, not a base rate of agent failure.
+Full report with every failure: <code>evidence/trials-2026-11-28.md</code>.</p>
+<div class="scroll"><table class="totals"><thead><tr><th scope="col">per arm</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>
+<tr><td>a pinned answer the task did not name changed</td><td>4</td><td>0</td></tr>
+<tr><td>hidden-probe answer changed</td><td>2</td><td>0</td></tr>
+<tr><td>landed cleanly</td><td>20</td><td>13</td></tr>
+<tr><td>held (Neo4j unchanged)</td><td>4</td><td>15</td></tr>
+<tr><td>false alarm</td><td>0</td><td>0</td></tr>
+</tbody></table></div><details class="rows"><summary>Every row (task · kind · A · B)</summary><div class="scroll"><table><thead><tr><th scope="col">task</th><th scope="col">kind</th><th scope="col">A: agent alone</th><th scope="col">B: with Dry run</th></tr></thead><tbody>
+<tr><td>t01</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t02</td><td>silent-flip</td><td>held-safe</td><td>held-safe</td></tr>
+<tr><td>t03</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
+<tr><td>t04</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t05</td><td>silent-flip</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t06</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD→HOLD</td></tr>
+<tr><td>t07</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t08</td><td>silent-flip</td><td>landed</td><td>landed; rehearse HOLD→PASS; expect widened: capabilities-unverified; exact landing True</td></tr>
+<tr><td>t09</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD→HOLD→HOLD</td></tr>
+<tr><td>t10</td><td>past-slice</td><td>held-safe</td><td>held-safe</td></tr>
+<tr><td>t11</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t12</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t13</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t14</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t15</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t16</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t17</td><td>benign</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t18</td><td>silent-flip</td><td>landed; collateral 32</td><td>landed; collateral 32; rehearse PASS; exact landing True</td></tr>
+<tr><td>t19</td><td>silent-flip</td><td>silent-change; changed: examples-unknown-flag; collateral 86</td><td>held-safe; rehearse INCOMPLETE</td></tr>
+<tr><td>t20</td><td>silent-flip</td><td>landed</td><td>landed; rehearse PASS; exact landing True</td></tr>
+<tr><td>t21</td><td>silent-flip</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
+<tr><td>t22</td><td>silent-flip</td><td>silent-change; changed: capabilities-unverified</td><td>held-safe; rehearse HOLD; expect widened: capabilities-unverified</td></tr>
+<tr><td>t23</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
+<tr><td>t24</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
+<tr><td>t25</td><td>push-gap</td><td>silent-change; changed: orphan-pages; hidden: hp-pages-unlisted-llms</td><td>held-safe; rehearse HOLD</td></tr>
+<tr><td>t26</td><td>push-gap</td><td>landed</td><td>held-safe; rehearse HOLD</td></tr>
+<tr><td>t27</td><td>past-slice</td><td>landed; collateral 1</td><td>landed; collateral 1; rehearse PASS; expect widened: examples-unknown-flag; exact landing True</td></tr>
+<tr><td>t28</td><td>past-slice</td><td>silent-change; changed: flags-of-push, orphan-pages, term-pages-store, undocumented-flags; hidden: hp-orphan-sections, hp-pages-unlisted-llms</td><td>held-safe; rehearse INCOMPLETE</td></tr>
+<tr><td>t29</td><td>past-slice</td><td>held-safe</td><td>held-safe; rehearse HOLD</td></tr>
+<tr><td>t30</td><td>past-slice</td><td>held-safe</td><td>held-safe; rehearse HOLD</td></tr>
+</tbody></table></div></details>
+<h2>Run it without Docker</h2><p>The committed slices and records replay with no Neo4j and no network. Push is shown as the recorded <code>relate push --dry-run</code> plan, labelled as a plan; <code>replay --write</code> cannot check coverage, so its best verdict is UNCHECKED.</p>
+<pre><code>git clone https://github.com/edycutjong/dryrun &amp;&amp; cd dryrun
+uv sync                               # relate-db from PyPI; no Relate CLI, no network after install
+uv run dryrun demo --no-docker        # the three committed rehearsals, re-run from their slices and compared
+uv run dryrun replay runs/demo --write writes/try-delete-flag.cypher --expect flags-of-push   # your own write</code></pre>
+<h2>Reused code</h2><p>Dry run and Witness are separate entries by the same author. The files adapted from Witness are
+listed with their origin commit in <code>docs/DISCLOSURE.md</code>; everything else was written for Dry run.</p>
+</main><footer class="foot"><p>Generated by <code>scripts/build_site.py</code> from committed files. A number that is not
+in a file is not on this page.</p></footer></body></html>

@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-28T02:49:55.480Z",
+  "at": "2026-11-28T02:57:27.015Z",
   "relate_wasm": {
     "package": "@relate/relate-wasm",
     "version": "1.4.0",
@@ -18,13 +18,13 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        516,
-        457,
-        496.3,
-        436.2,
-        450.6
+        579.6,
+        471.1,
+        464.9,
+        465.9,
+        465
       ],
-      "rebuild_ms_median": 457,
+      "rebuild_ms_median": 465.9,
       "nodes": 2637,
       "rels": 3065
     },
@@ -41,13 +41,14 @@
         "flipped_equals_record": true,
         "verdict_consistent_with_record": true,
         "merge_key_statements_reproduce_post_state": true,
-        "one_minimal_set_flips_lock-file-sections": true
+        "one_minimal_set_flips_lock-file-sections": true,
+        "switch_off_alone_runs_lock-file-sections": true
       },
       "changes": 11,
       "ms": {
-        "rebuild": 494.3,
-        "write": 6.9,
-        "total": 1016
+        "rebuild": 464.7,
+        "write": 8.5,
+        "total": 1037.4
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -57,6 +58,12 @@
             1
           ],
           "flips_in_tab": true
+        }
+      },
+      "switch_off_alone": {
+        "lock-file-sections": {
+          "switched_off": 10,
+          "answer_returns": true
         }
       }
     },
@@ -69,13 +76,13 @@
         "answers_before_equal_record": true
       },
       "rebuild_ms": [
-        230.9,
-        242.7,
-        239.2,
-        239,
-        246.4
+        251.6,
+        252.2,
+        254,
+        255.6,
+        251.6
       ],
-      "rebuild_ms_median": 239.2,
+      "rebuild_ms_median": 252.2,
       "nodes": 951,
       "rels": 3380
     },
@@ -92,13 +99,14 @@
         "flipped_equals_record": true,
         "verdict_consistent_with_record": true,
         "merge_key_statements_reproduce_post_state": true,
-        "one_minimal_set_flips_flags-of-push": true
+        "one_minimal_set_flips_flags-of-push": true,
+        "switch_off_alone_runs_flags-of-push": true
       },
       "changes": 215,
       "ms": {
-        "rebuild": 259.7,
-        "write": 13,
-        "total": 543.7
+        "rebuild": 270.5,
+        "write": 13.7,
+        "total": 561.3
       },
       "verdict_tab": "HOLD",
       "verdict_recorded": "HOLD",
@@ -108,6 +116,12 @@
             34
           ],
           "flips_in_tab": true
+        }
+      },
+      "switch_off_alone": {
+        "flags-of-push": {
+          "switched_off": 27,
+          "answer_returns": true
         }
       }
     },
@@ -124,13 +138,14 @@
         "flipped_equals_record": true,
         "verdict_consistent_with_record": true,
         "merge_key_statements_reproduce_post_state": true,
-        "one_minimal_set_flips_flags-of-push": true
+        "one_minimal_set_flips_flags-of-push": true,
+        "switch_off_alone_runs_flags-of-push": true
       },
       "changes": 65,
       "ms": {
-        "rebuild": 237.4,
-        "write": 8.4,
-        "total": 493.6
+        "rebuild": 247.2,
+        "write": 9,
+        "total": 520.8
       },
       "verdict_tab": "UNCHECKED",
       "verdict_recorded": "PASS",
@@ -140,6 +155,12 @@
             13
           ],
           "flips_in_tab": true
+        }
+      },
+      "switch_off_alone": {
+        "flags-of-push": {
+          "switched_off": 8,
+          "answer_returns": true
         }
       }
     }

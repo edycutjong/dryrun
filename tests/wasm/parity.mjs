@@ -82,6 +82,16 @@ for (const sc of index) {
       row.one_minimal[qid] = { kept: red.kept.map((i) => i + 1), flips_in_tab: flips };
       check(row, `one_minimal_set_flips_${qid}`, !sub.error && flips, sub.error ?? "");
     }
+    // the page's "switch off the changes that change it on their own" button: record whether the answer returns
+    row.switch_off_alone = {};
+    for (const [qid, alone] of Object.entries(w.alone_flips || {})) {
+      const on = new Set(w.changes.map((_, i) => i));
+      const drop = (i) => { const st = [i]; while (st.length) { const j = st.pop(); if (on.has(j)) { on.delete(j); w.changes.forEach((c, k) => { if (c.requires.includes(j)) st.push(k); }); } } };
+      alone.forEach(drop);
+      const sub = await eng.rehearse({ stmts: w.apply_order.filter((i) => on.has(i)).map((i) => w.changes[i].stmt) });
+      row.switch_off_alone[qid] = { switched_off: w.changes.length - on.size, answer_returns: !sub.error && jdump(sub.after[qid]) === jdump(data.before[qid]) };
+      check(row, `switch_off_alone_runs_${qid}`, !sub.error, sub.error ?? "");
+    }
     results.push(row);
   }
 }

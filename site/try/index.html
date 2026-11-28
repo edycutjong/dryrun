@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Dry run — an agent's graph write, rehearsed in the tab with Relate WASM</title>
+<meta name="description" content="The committed slice of the Relate docs graph, rebuilt in your browser with Relate WASM: apply the agent's write, see which pinned answers change, switch changes off and re-run.">
+<link rel="preload" href="../assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="try.css">
+<link rel="modulepreload" href="../wasm/relate.js">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><span class="lamp" aria-hidden="true"></span>Dry run</a>
+  <nav class="nav" aria-label="Site">
+    <a href="../">Home</a>
+    <a href="./" aria-current="page">Try it</a>
+    <a href="../judge/">Evidence</a>
+  </nav>
+</header>
+
+<main>
+  <p class="band">Your agent's write, rehearsed in this tab with Relate (WASM). Nothing leaves the page.</p>
+
+  <section class="scenarios" aria-label="Scenario">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <p class="task" id="task"></p>
+  </section>
+
+  <div class="grid">
+    <section class="left" aria-label="The write and its changes">
+      <div class="presets" id="presets" role="group" aria-label="Preset writes"></div>
+      <label class="lbl" for="write">The write <span class="hint">(one statement; edit it and rehearse your own)</span></label>
+      <textarea id="write" spellcheck="false" autocomplete="off" autocapitalize="off" rows="10"></textarea>
+      <p class="params" id="params"></p>
+      <div class="actions">
+        <button class="btn primary" id="run" type="button">Rehearse</button>
+        <span class="status data" id="status" role="status" aria-live="polite">loading Relate WASM…</span>
+      </div>
+
+      <div class="plates-head">
+        <h2 class="h">Changes <span class="count data" id="pcount"></span></h2>
+        <div class="plate-tools">
+          <button class="btn small" type="button" id="allon">All on</button>
+          <button class="btn small" type="button" id="alloff">All off</button>
+        </div>
+      </div>
+      <p class="note" id="platenote"></p>
+      <ol class="plates" id="plates"></ol>
+      <p class="note">1-minimal sets come from the committed record, computed by <code>dryrun</code> in Python with Relate
+        transactions; Relate WASM has no transactions, so this tab rebuilds the slice per click.</p>
+    </section>
+
+    <section class="right" aria-label="Verdict and pinned questions">
+      <div class="verdict" id="verdict" aria-live="polite">
+        <div class="vword" id="vword">—</div>
+        <div class="vlines data" id="vlines"></div>
+        <p class="recorded" id="recorded"></p>
+      </div>
+      <p class="proof data" id="proof"></p>
+      <h2 class="h">Pinned questions</h2>
+      <ol class="strip" id="strip"></ol>
+      <div id="gap"></div>
+    </section>
+  </div>
+
+  <section class="register" aria-label="Rehearsal log">
+    <h2 class="h">Register</h2>
+    <table>
+      <thead><tr><th scope="col">time</th><th scope="col">write</th><th scope="col">changes</th><th scope="col">verdict</th><th scope="col">ms</th></tr></thead>
+      <tbody id="log"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Engine: <code>@relate/relate-wasm</code> <span id="wver"></span>, self-hosted from this site (sha512 checked against the npm registry).
+    The slice is the one <code>relate pull</code> copied from Neo4j in the recorded run; the tab rebuilds it from rows exported by
+    <code>scripts/export_try.py</code>.</p>
+  <p>No coverage check here: coverage needs the Neo4j the slice came from, so a write that passes on the slice reads
+    UNCHECKED in the tab, never PASS. The CLI (<code>dryrun rehearse</code>) checks it.</p>
+</footer>
+<script type="module" src="try.js"></script>
+</body>
+</html>

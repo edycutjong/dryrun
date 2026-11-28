@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dry run — rehearse an agent's Neo4j write in Relate before it lands</title>
+<meta name="description" content="Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j.">
+<link rel="preload" href="assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/home.css"></head><body>
+<header class="top"><a class="brand" href="./"><span class="lamp" aria-hidden="true"></span>Dry run</a>
+<nav class="nav" aria-label="Site"><a href="./" aria-current="page">Home</a><a href="try/">Try it</a><a href="judge/">Evidence</a></nav></header>
+<main>
+<section class="hero">
+<p class="eyebrow">For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent</p>
+<h1>The agent's bulk fix looks fine. <span class="hl">10</span> sections naming the lock files would lose them. Nobody asked for that.</h1>
+<p class="sub">Dry run pulls the slice of the graph a write can touch into Relate, rehearses the write in a Relate transaction that
+is rolled back, and shows which of your pinned questions would change their answers, and which changes <code>relate push</code>
+could not carry. Only the approved, rehearsed state is pushed back to Neo4j, and the pinned questions are asked again there.</p>
+<div class="cta"><a class="btn primary" href="try/">Rehearse it in your browser</a><a class="btn" href="judge/">See the evidence</a></div>
+</section>
+<section class="strip" aria-label="Measured">
+<div class="cell"><div class="num data">10 → 0</div><div class="lab">rows of the pinned question <code>lock-file-sections</code> after the bulk text fix, rehearsed: HOLD, nothing pushed</div></div>
+<div class="cell"><div class="num data">172 of 215</div><div class="lab">changes of the agent's dedupe write that <code>relate push</code> cannot carry (it never deletes): HOLD before the push</div></div>
+<div class="cell"><div class="num data">9 / 9</div><div class="lab">pinned questions equal on Neo4j after pushing the revised write, as rehearsed</div></div>
+<div class="cell"><div class="num data">4 vs 0</div><div class="lab">of 30 frozen agent tasks ended with a pinned answer changed that the task never named: agent alone vs with Dry run (13 built as traps; N = 1 per cell)</div></div>
+</section>
+<section class="steps"><h2>The loop</h2><ol>
+<li><b>Pull</b> the slice the write and the pinned questions touch: <code>relate pull</code> into a fresh single-file store.</li>
+<li><b>Rehearse</b> the write in a Relate transaction, ask the pinned questions before and after, roll back.</li>
+<li><b>Explain</b>: every change keyed by merge key, the 1-minimal set behind each changed answer, and what push cannot carry.</li>
+<li><b>Push</b> only the approved state, then ask the pinned questions again on Neo4j. If the slice does not cover the write, the verdict is INCOMPLETE.</li>
+</ol></section>
+</main><footer class="foot"><p>Built on <a href="https://relatedb.ai/">Relate</a>. Numbers on this page are read from the committed run files by <code>scripts/build_site.py</code>.</p></footer></body></html>
