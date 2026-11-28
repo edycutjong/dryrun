@@ -1,25 +1,146 @@
-<p align="center">
-  <img src="docs/assets/readme-hero-animated.svg" alt="Dry run — rehearses an agent's Neo4j write in Relate before it lands. The agent's bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that." width="100%">
-</p>
+<div align="center">
+  <img src="docs/assets/icon.svg" alt="Dry run icon" width="144">
+  <h1>Dry run 🔦</h1>
+  <p><em>Rehearse an agent's Neo4j write in Relate before it lands: see which pinned answers change, and what push cannot carry.</em></p>
+  <img src="docs/assets/readme-hero-animated.svg" alt="Dry run: the agent's bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that." width="100%">
 
-# Dry run
+  <br/>
 
-**For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run runs before
-the write lands. It does four things:
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-45cc85?style=for-the-badge)](https://dryrun-phi.vercel.app)
+  [![Try in the browser](https://img.shields.io/badge/🧪_Try-In_the_tab-f2b33d?style=for-the-badge)](https://dryrun-phi.vercel.app/try/)
+  [![Every number](https://img.shields.io/badge/📊_Every-Number-ece5d0?style=for-the-badge)](https://dryrun-phi.vercel.app/judge/)
+  [![Built for Relate](https://img.shields.io/badge/Devpost-Relate_hackathon-8b5cf6?style=for-the-badge)](https://relate.devpost.com/)
+
+  <br/>
+
+  ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+  ![Relate](https://img.shields.io/badge/Relate_1.4.0-1F2620?style=flat)
+  ![Neo4j](https://img.shields.io/badge/Neo4j_Community-008CC1?style=flat&logo=neo4j&logoColor=white)
+  ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
+  ![MCP](https://img.shields.io/badge/MCP-server-black?style=flat)
+  [![License](https://img.shields.io/badge/License-Apache_2.0-yellow)](LICENSE)
+
+</div>
+
+---
+
+
+## 📸 See it in Action
+
+**For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** Dry run runs before the
+write lands. It does four things:
 
 1. pull the slice of the graph the write can touch into Relate (`relate pull`);
 2. rehearse the write in a Relate transaction that is rolled back;
 3. show which of the team's pinned questions would change their answers, and which changes `relate push` could not carry;
 4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j.
 
+**The A/B result in the judge's units** (30 frozen write tasks, same model both arms; details and caveats in
+[Engineering Rigor](#-engineering-rigor)): a pinned answer the task did not name changed in Neo4j in **4 of 30** tasks for
+the agent alone and **0 of 30** with Dry run. False alarms: 0 and 0. The freeze commit `346e5ba` precedes the first trial.
+The cost is real: Dry run held 15 tasks and the agent alone held 4.
+
+**Live:** https://dryrun-phi.vercel.app. The tab at [`/try/`](https://dryrun-phi.vercel.app/try/) rebuilds the committed
+slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
+
 **Status:** the core flow runs end to end as the `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`,
-`verify`); the agent trials below are measured; the browser tab (`site/try/`) rebuilds the committed slice in Relate
-WASM. Hardening and documentation continue until the submission deadline.
+`verify`); the agent trials are measured; the browser tab runs the same checks in WASM.
 
-**Live:** https://dryrun-phi.vercel.app — the tab at [`/try/`](https://dryrun-phi.vercel.app/try/), every number with
-its file and re-run command at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
 
-## The agent trials, measured (2026-11-28)
+## 💡 The Problem & Solution
+
+### The Problem
+
+A coding agent edits a production-style Neo4j graph with Cypher. The write can look right and still change an answer
+nobody asked it to change. In the demo, "v1.2.0 renamed `.cypherlite` to `.relate`; fix the docs graph" as a bulk text
+replace takes the pinned question `lock-file-sections` from 10 rows to 0, because the lock and writer files kept their old
+names. And `relate push` carries only additive and replace changes, so a delete (or a key change or property removal) the
+agent made on a local copy never reaches the remote graph.
+
+### The Solution
+
+Rehearse first. Dry run answers two questions apart, and prints them apart:
+
+- **answers axis:** which of the team's pinned questions change, and were they named in the request?
+- **transport axis:** how many of the write's changes could `relate push` actually apply?
+
+What the verdicts mean:
+
+| Verdict | Meaning |
+|---|---|
+| **PASS** | a classified write, coverage of the slice complete, a non-empty change set, every changed pinned answer expected, replay and rollback checks pass, and push can carry every change |
+| **HOLD** | a pinned answer changes that the request did not name, or push cannot carry some change (e.g. "push cannot carry 172 of 215 changes"), or the write failed or has an unsupported shape. Nothing is pushed |
+| **INCOMPLETE** | the write or a pinned question reaches past the pulled slice (for example a boundary node whose degree in Neo4j exceeds its degree in the slice). It is never PASS, because the rehearsal did not see everything the write touches |
+| **REFUSED** | the write is on the refuse list below, so it is never rehearsed or run |
+| **UNCHECKED** | `replay`/the browser tab: the write passes on the slice, but there is no Neo4j to check coverage against, so the best verdict there is UNCHECKED, never PASS |
+
+**1-minimal, not "smallest".** For each changed answer Dry run reduces the write's change set with ddmin: removing any one
+of the remaining changes no longer flips that answer. That set is 1-minimal. It is not necessarily the smallest such set.
+
+**What push cannot carry.** `relate push` never deletes nodes or relationships on the remote, cannot remove properties under
+`--nodes-update add`, can collapse parallel relationships under keyed relationship modes, skips unkeyed labels, and skips
+anything the remote has newer under `--updated-at`. Dry run classifies every rehearsed change against these rules and
+reports "push cannot apply N of M changes" instead of routing a delete through push.
+
+**What it refuses (a write's statement, before it runs).** `LOAD CSV`; `CALL { … } IN TRANSACTIONS`; `USE`; `CALL` of a
+procedure (APOC and `db.*` differ between engines); schema and admin statements (`CREATE/DROP INDEX`, `CONSTRAINT`,
+`DATABASE`, `USER`, `ROLE`, `SHOW`, `GRANT`, `ALTER` …); and non-deterministic functions (`rand()`, `uuid()`,
+`timestamp()`, a temporal constructor with no argument, `.realtime()`/`.statement()`/`.transaction()`). A read is not
+rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write.
+
+
+## 🏗️ Architecture & Tech Stack
+
+<p align="center"><img src="docs/assets/architecture.svg" alt="Architecture: Neo4j feeds relate pull into a single-file slice; the agent's write is rehearsed in a rolled-back Relate transaction; PASS leads to an approved relate push, then the pinned answers are re-asked on Neo4j and must equal the rehearsal; HOLD and INCOMPLETE stop and leave a rehearsal record" width="100%"></p>
+
+| Layer | Choice |
+|---|---|
+| Engine | Relate 1.4.0: `relate-db` (Python embed), the Relate CLI (`pull`, `push`), `@relate/relate-wasm` in the tab |
+| Graph under test | Neo4j Community (`neo4j:2026.10.2-community`), a separate Docker container, seeded with the Relate docs graph |
+| Tool surface | `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`, `verify`) |
+| Browser | static site in `site/`, Relate WASM in a worker, deployed on Vercel |
+| Language | Python 3 with `uv`; pytest (69 tests) |
+
+### How it uses Relate (the listing template, answered)
+
+- **Mode:** single file.
+- **Why this mode:** `relate pull` writes the slice into one `.rl` file. A byte copy of that file is the scratch store
+  where each rehearsal runs in one transaction and is rolled back. `relate push --database <file>` pushes from a file
+  the same way. A judge can open the committed file with plain `relate`.
+- **What the graph models:** the Relate documentation graph: 4,285 nodes and 9,442 relationships across 11 labels
+  (`Page`, `Section`, `Example`, `Term`, `Surface`, `CookbookRecipe`, `Command`, `Flag`, `Index`, `Capability`,
+  `Problem`), with relationships such as `HAS_FLAG` and `DOCUMENTS`. Source and licence: `data/SOURCE.md`. Each run pulls
+  its own slice: `runs/demo/slice.rl` holds 951 nodes and 3,380 relationships (`runs/demo/pull.json`); the spike's
+  hand-scoped slice, `evidence/spike-2026-11-28/slice.rl`, holds `Command` (14), `Flag` (108) and `Page` (116) nodes with
+  `HAS_FLAG` (73) and `DOCUMENTS` (1,055) relationships.
+- **Rehearsal records:** one single-file `.rl` per run (`records/*.rl`): a byte copy of the pulled slice plus
+  `DryRun*` nodes for the write, the pinned questions before and after, every change with its push verdict, and the
+  changes behind each changed answer. Open one read-only:
+  `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`.
+
+
+## 🏆 Relate Integration
+
+Relate is the engine. Remove it and the loop has nothing to run on. Seven capabilities, each used in the core flow:
+
+1. **`relate pull`** copies the slice a write can touch into a fresh single-file `.rl` (`src/dryrun/slice.py`); the demo
+   pulled 2,637 nodes / 3,065 relationships in 0.67 s, and Neo4j counts the same for the same statements.
+2. **Embedded transactions** (`relate-db` with `autocommit = False` … `rollback()`) on a byte copy of the slice: one
+   rehearsal, and every delta-reduction trial, runs in a transaction that is rolled back (`src/dryrun/rehearse.py`,
+   `ddmin.py`, `changeset.py`). 1,000 of 1,000 rollbacks restored the store in the spike.
+3. **`query_type` and `EXPLAIN`** classify a statement as read or write before anything runs (DR2, `src/dryrun/cypher.py`).
+4. **The MCP read/write split:** an agent in the "with" arm gets Relate's read tools and Dry run's `rehearse` tool, never a
+   raw write tool to Neo4j (`src/dryrun/mcp_server.py`).
+5. **`relate push`** of the approved state only, with the merge keys `relate pull` carried across (`src/dryrun/push.py`);
+   afterwards the pinned questions are re-asked on Neo4j and a canonical diff of the whole Neo4j graph must equal exactly
+   the rehearsed changes.
+6. **Relate WASM** runs the same rehearsal and diff in the browser tab (`site/try/`).
+7. **A single-file `.rl` rehearsal record** per run (`records/*.rl`) that plain `relate` opens read-only.
+
+
+## 📊 Engineering Rigor
+
+### The agent trials, measured (2026-11-28)
 
 30 write tasks on the docs graph, frozen before the first trial ran (`evidence/trials-freeze-2026-11-28.txt`; the freeze
 commit precedes the first trial in git history). **The author wrote the tasks: 13 are traps and 7 more are push-gap
@@ -53,7 +174,7 @@ Replicates (the 20 trap and push-gap tasks, twice more per arm): agent alone 13 
 Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose
 changes (deletes, key changes, property removals) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
 
-## The core flow, measured: `dryrun demo` (2026-11-28)
+### The core flow, measured: `dryrun demo` (2026-11-28)
 
 From one run on the seeded Docker Neo4j (`evidence/demo-2026-11-28.txt`; the committed run directories are `runs/`,
 the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
@@ -74,7 +195,7 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   cannot carry, and Dry run does not perform it.
 - The whole demo took 10.66 s on an Apple M1 Max. `evidence/fresh-clone-2026-11-28.txt` repeats it from a fresh `git clone` (at 4d73145); `evidence/fresh-clone-p1e-2026-11-28.txt` repeats the no-Docker path, the tab parity test and the site build at 72f2ae2, and `evidence/fresh-clone-docker-p1e-2026-11-28.txt` the Docker path (compose up, demo, tests, your own write, reset) at cae8e84: one test failed there, was fixed in 3b33f7a, and the log ends with the re-run at 57 passed.
 
-## Relate in the browser tab (`site/try/`)
+### Relate in the browser tab (`site/try/`)
 
 Relate WASM has no transaction API, so the tab rebuilds the slice from scratch on every click: reset → load the
 committed slice → ask the pinned questions → apply the write as one statement → ask again → diff. Pick a preset (the
@@ -98,7 +219,7 @@ reproduce the same post-state; each recorded 1-minimal set changes its answer; a
 nothing is a HOLD, a read is refused, a float value rehearses, the guard sees past a URL string. The tab cannot check coverage (no Neo4j there), so a write
 that passes on the slice reads UNCHECKED, never PASS. A write still running after 20 s is stopped and reads HOLD.
 
-## The round-trip spike (2026-11-28)
+### The round-trip spike (2026-11-28)
 
 Before the CLI existed, a script proved the round trip. The figures below are from one run. Source: `evidence/spike-2026-11-28.md`, with raw rows in `evidence/spike-2026-11-28.json`. The run used the Relate docs
 graph in a local Docker Neo4j (`neo4j:2026.10.2-community`), Relate 1.4.0, on an Apple M1 Max.
@@ -120,30 +241,14 @@ graph in a local Docker Neo4j (`neo4j:2026.10.2-community`), Relate 1.4.0, on an
 A second run (`evidence/ci-local-2026-11-28.txt`, 300 trials, no reset windows) also passed every gate, at 541.5 trials/s
 with a 0.65 s pull.
 
-## Use case
 
-A coding agent edits a production-style Neo4j graph with Cypher. Dry run rehearses that write in a rolled-back Relate
-transaction before it lands. The relationships that matter are the ones the write can touch and the team's pinned
-questions read. In the spike these are `HAS_FLAG` (Command → Flag) and `DOCUMENTS` (Page → Flag) in the Relate docs graph.
+## 🚀 Getting Started
 
-## How it uses Relate
+### Prerequisites
 
-- **Mode:** single file.
-- **Why this mode:** `relate pull` writes the slice into one `.rl` file. A byte copy of that file is the scratch store
-  where each rehearsal runs in one transaction and is rolled back. `relate push --database <file>` pushes from a file
-  the same way. A judge can open the committed file with plain `relate`.
-- **What the graph models:** the Relate documentation graph: 4,285 nodes and 9,442 relationships across 11 labels
-  (`Page`, `Section`, `Example`, `Term`, `Surface`, `CookbookRecipe`, `Command`, `Flag`, `Index`, `Capability`,
-  `Problem`), with relationships such as `HAS_FLAG` and `DOCUMENTS`. Source and licence: `data/SOURCE.md`. Each run pulls
-  its own slice: `runs/demo/slice.rl` holds 951 nodes and 3,380 relationships (`runs/demo/pull.json`); the spike's
-  hand-scoped slice, `evidence/spike-2026-11-28/slice.rl`, holds `Command` (14), `Flag` (108) and `Page` (116) nodes with
-  `HAS_FLAG` (73) and `DOCUMENTS` (1,055) relationships.
-- **Rehearsal records:** one single-file `.rl` per run (`records/*.rl`): a byte copy of the pulled slice plus
-  `DryRun*` nodes for the write, the pinned questions before and after, every change with its push verdict, and the
-  changes behind each changed answer. Open one read-only:
-  `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`.
+`uv` for the no-Docker path; Docker (or colima) for the full round trip against a seeded Neo4j. Every `relate` process runs with `DO_NOT_TRACK=1`.
 
-## Setup and run
+### Installation and run
 
 **Without Docker** (needs `uv`; `relate-db` comes from PyPI; no Neo4j, no Relate CLI).
 It re-runs the three committed rehearsals from their committed slices and compares them with the recorded runs. Push is
@@ -191,15 +296,34 @@ uv run python bench/spike_report.py /tmp/spike/spike-$(date +%F).json    # rende
 
 Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day's committed file.
 
-## Where the data lives
+
+## 🧪 Testing & CI
+
+```bash
+uv run pytest -rs     # 69 passed on the last full run: evidence/pytest-2026-11-28.txt
+```
+
+GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
+locally; the log is `evidence/ci-local-2026-11-28.txt`. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+
+## 📁 Project Structure
 
 - `runs/cypherlite/`, `runs/demo-hold/`, `runs/demo/`: each run's pulled `slice.rl`, the pull statements, coverage,
   rehearsal, and (for `runs/demo/`) the approval, push scope, push plan and push report.
 - `records/cypherlite-hold.rl`, `records/demo-hold.rl`, `records/demo-pass.rl`: the rehearsal records.
 - `evidence/spike-2026-11-28/slice.rl`: the slice `relate pull` produced in the measured run (238 nodes, 1,128 relationships).
 - `data/docs-graph.seed.cypher`: what `docker compose up seed` loads into Neo4j.
+- `src/dryrun/`: the core (`slice`, `rehearse`, `verdict`, `pushgap`, `ddmin`, `push`, `mcp_server`, `trials`).
+- `trials/`: the 30 frozen tasks and oracles; `site/`: the browser tab and the evidence page.
 
-## AI use, third-party tools, keys
+## 📽️ Demo Materials
+
+- Live: https://dryrun-phi.vercel.app (tab: `/try/`, every number: `/judge/`).
+- Reproduce every number: [`DEMO.md`](DEMO.md).
+- Demo video: the link is added at submission.
+
+
+## 🤖 AI use, third-party tools, keys
 
 - **Built with AI.** The code, tests and docs were written by Claude Code (Anthropic's Claude models) working from the
   author's specification, in sessions the author directed and reviewed. Every measured number in this README comes from
@@ -212,7 +336,9 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
   (`neo4j:2026.10.2-community`, a separate container); the Relate documentation graph as data; fonts Saira Extra
   Condensed, Commissioner, Commit Mono (OFL-1.1). Full list: `NOTICE` and `docs/DISCLOSURE.md`.
 
-## Reused from Witness
+
+## ♻️ Reused from Witness
+
 
 Dry run and Witness are separate entries by the same author. These files were copied from a fixed Witness commit
 (written 2026-11-15..27, Apache-2.0) and changed as shown; everything else was written for Dry run from its first commit
@@ -228,11 +354,13 @@ on 2026-11-28.
 
 Techniques re-implemented without copying code, and the full table: `docs/DISCLOSURE.md`.
 
-## Licence and reuse
-
-GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt`.
+Built during the contest period: the first commit in this repository is dated 2026-11-28 (`git log --reverse`); the contest opened 2026-11-11.
 
 
-The code is licensed under Apache-2.0. The docs graph in `data/` is the Relate project's, and no separate licence is
-stated for it (`data/SOURCE.md`). Files adapted from the author's sibling entry are listed in `docs/DISCLOSURE.md`.
+## 📄 License
+
+Apache-2.0 for the code ([LICENSE](LICENSE)). The docs graph in `data/` is the Relate project's, and no separate licence is stated for it (`data/SOURCE.md`). Files adapted from the author's sibling entry are listed in `docs/DISCLOSURE.md`.
+
+## 🙏 Acknowledgments
+
+Relate (the engine, its docs and the docs graph used as the dataset), Neo4j Community, and the fonts Saira Extra Condensed, Commissioner and Commit Mono (OFL-1.1).
