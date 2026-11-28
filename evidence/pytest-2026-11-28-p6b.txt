@@ -1,0 +1,4 @@
+# pytest at 6614c0e + working tree (nonce-scoped pull termination, crash-safe timeout cleanup, budget read per call, expect-widened memory kept in the runs directory), 2026-11-28 18:43 WIB; relate-db 1.4.0, neo4j:2026.10.2-community (Docker, colima), Darwin arm64
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 31.01s

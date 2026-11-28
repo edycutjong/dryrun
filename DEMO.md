@@ -26,7 +26,7 @@ Setup once: `docker compose up -d && uv sync` (full round trip), or `uv sync` al
 | Efficiency-core timings (4.9 s, 2.4 s) | `evidence/wasm-parity-ecores-2026-11-28.json` | `taskpolicy -c background node tests/wasm/parity.mjs --reps 5` (macOS only; rough) |
 | Arm A's writes replayed through Dry run (best case: oracle `expect`): 13 of 13 harmful runs stopped, 19 of 38 clean runs and 2 of 2 partial runs held; arm B's 79 rehearsals: 78 same verdict | `evidence/counterfactual-2026-11-28.md`, `-A.jsonl`, `-B.jsonl` | `uv run python bench/counterfactual_replay.py --arm A` (and `--arm B`, then `--report`; needs the trials Neo4j: `docker compose --profile trials up -d neo4j-trials && uv run dryrun init --trials`) |
 | Expect-widened rule over the 70 B sessions: 1 flagged (t27 rep 2, change allowed by the task) | `evidence/expect-widened-replay-2026-11-28.txt`, `.json` | `uv run python bench/expect_widened_replay.py` (no Neo4j) |
-| 80 tests | `evidence/pytest-2026-11-28-1645.txt` | `uv run pytest -rs` |
+| 84 tests | `evidence/pytest-2026-11-28-p6b.txt` | `uv run pytest -rs` |
 | Fresh-clone runs | `evidence/fresh-clone-2026-11-28.txt`, `fresh-clone-p1e-2026-11-28.txt`, `fresh-clone-docker-p1e-2026-11-28.txt` | `git clone` into a new directory and follow README "Getting Started" |
 
 `dryrun demo` rewrites `runs/` and `records/` with your own run; `git checkout -- runs records` restores the committed ones.

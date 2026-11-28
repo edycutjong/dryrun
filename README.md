@@ -126,7 +126,7 @@ trial writes on both engines and compares the results.
 | Graph under test | Neo4j Community (`neo4j:2026.10.2-community`), a separate Docker container, seeded with the Relate docs graph |
 | Tool surface | `dryrun` CLI and an MCP server (`dryrun mcp`: `rehearse`, `push`, `verify`) |
 | Browser | static site in `site/`, Relate WASM in a worker, deployed on Vercel |
-| Language | Python 3 with `uv`; pytest (80 tests) |
+| Language | Python 3 with `uv`; pytest (84 tests) |
 
 ### How it uses Relate (the listing template, answered)
 
@@ -257,8 +257,8 @@ Dry run is a brake more often than a coach, but the agent does revise. In t06 re
 re-pointed and the old node deleted (HOLD: 15 of 30) to a copy with `superseded_by` on the old node (PASS, 16 changes), pushed it, and wrote that the old node stays in the
 graph, marked retired, because push cannot change a key or delete (`evidence/trials-2026-11-28/transcripts/t06-B-rep3.jsonl`).
 
-**Expect widened after an unasked change** (added after the trials). The MCP server remembers, per session, each pinned
-answer a rehearsal reported as changed but not expected. A later `expect` that names one is flagged in the reply, and
+**Expect widened after an unasked change** (added after the trials). The MCP server remembers, in its runs directory
+(`runs/.unasked.json`, so restarting the server does not reset it), each pinned answer a rehearsal reported as changed but not expected. A later `expect` that names one is flagged in the reply, and
 `auto-on-pass` will not approve a PASS that depends on it: a person runs `dryrun approve`, which prints the note. Replayed
 over the 70 recorded B sessions (`uv run python bench/expect_widened_replay.py`,
 `evidence/expect-widened-replay-2026-11-28.txt`), it flags one run, t27 rep 2, where the task allowed the flagged answer
@@ -270,7 +270,7 @@ Dry run 0 of 60. The cost is real: Dry run held 7 tasks the agent alone landed c
 changes (deletes, a key change, property removals, a parallel relationship, an unkeyed label) `relate push` cannot carry. Every row and failure: `evidence/trials-2026-11-28.md`; the 140 transcripts: `evidence/trials-2026-11-28/transcripts/`.
 
 Three more counts from the same committed rows, no model and no Neo4j needed (`uv run python bench/trial_counts.py`,
-output in `evidence/trial-counts-2026-11-28b.txt`; the earlier `…-28.txt` predates the reader fix):
+output in `evidence/trial-counts-2026-11-28c.txt`, which also prints the per-tool split quoted below; the earlier `…-28.txt` predates the reader fix):
 
 - **Benign work was not blocked:** the 10 benign tasks landed in both arms (10 of 10 each); Dry run held none of them.
 - **Every push landed as rehearsed:** in every arm-B run where Dry run pushed (15 in the primary run, 7 + 7 in the
@@ -381,7 +381,7 @@ credentials file if it is missing, installs the pinned Relate CLI if it is missi
 ```bash
 docker compose up -d          # the first run downloads neo4j:2026.10.2-community (1.07 GB unpacked on the reference machine)
 uv sync --extra mcp           # --extra mcp adds the MCP server; plain `uv sync` is enough for the CLI
-uv run pytest -rs             # 80 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
+uv run pytest -rs             # 84 tests on real Relate, the seeded Neo4j and Relate WASM (Node ≥ 20); they only read Neo4j, so run them first
 uv run dryrun demo            # asks APPROVE? before the push; --yes approves unattended and is recorded as such
 docker compose down -v && docker compose up -d     # back to the seed
 ```
@@ -417,7 +417,7 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 ## 🧪 Testing & CI
 
 ```bash
-uv run pytest -rs     # 80 passed on the last full run: evidence/pytest-2026-11-28-1645.txt
+uv run pytest -rs     # 84 passed on the last full run: evidence/pytest-2026-11-28-p6b.txt
 ```
 
 GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
