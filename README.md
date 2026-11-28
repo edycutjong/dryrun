@@ -36,7 +36,7 @@ behind a dashboard tile, an alert or a RAG retrieval. Dry run runs before the wr
 3. show which of the team's pinned questions would change their answers, and which changes `relate push` could not carry;
 4. push only the approved, rehearsed state, then re-ask the pinned questions on Neo4j;
 5. keep each rehearsal as a single-file `.rl` decision trace that plain `relate` opens:
-   `(:DryRunWrite)-[:MAKES]->(:DryRunChange)-[:FLIPS]->(:DryRunQuestion)` links each changed answer to the changes behind it
+   `(:DryRunWrite)-[:MAKES]->(:DryRunChange)-[:FLIPS]->(:DryRunQuestion)` links each changed answer to a 1-minimal set of changes that flips it
    ([Rehearsal records](#how-it-uses-relate-the-listing-template-answered)).
 
 **The A/B result in the judge's units** (30 frozen write tasks, same model both arms; details and caveats in
@@ -47,7 +47,7 @@ The cost is real: Dry run held 15 tasks and the agent alone held 4. Read the 0 w
 **Live:** https://dryrun-phi.vercel.app. The tab at [`/try/`](https://dryrun-phi.vercel.app/try/) rebuilds the committed
 slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
 
-**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a warm install: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun-phi.vercel.app/try/). Full round trip with Docker: [Getting Started](#-getting-started).
+**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a primed uv cache: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun-phi.vercel.app/try/). Full round trip with Docker: [Getting Started](#-getting-started).
 
 **Judging in five minutes?** [`JUDGE.md`](JUDGE.md) is the short path: what to open, what to run, where each number lives.
 
@@ -146,8 +146,8 @@ trial writes on both engines and compares the results.
   hand-scoped slice, `evidence/spike-2026-11-28/slice.rl`, holds `Command` (14), `Flag` (108) and `Page` (116) nodes with
   `HAS_FLAG` (73) and `DOCUMENTS` (1,055) relationships.
 - **Rehearsal records:** one single-file `.rl` per run (`records/*.rl`): a byte copy of the pulled slice plus
-  `DryRun*` nodes for the write, the pinned questions before and after, every change with its push verdict, and the
-  changes behind each changed answer, connected as a decision trace:
+  `DryRun*` nodes for the write, the pinned questions before and after, every change with its push verdict, and a
+  1-minimal set of changes that flips each changed answer, connected as a decision trace:
   `(:DryRunRecord)-[:REHEARSED]->(:DryRunWrite)-[:ASKED]->(:DryRunQuestion)` and
   `(:DryRunWrite)-[:MAKES]->(:DryRunChange)-[:FLIPS]->(:DryRunQuestion)` (`FLIPS` links the 1-minimal changes). Open one
   read-only: `.tools/relate-1.4.0/relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict, r.answers, r.transport"`,
@@ -187,7 +187,7 @@ tasks Dry run held that the agent alone landed cleanly). Seven capabilities: six
    `dryrun approve` accepts only a PASS and, without `--yes`, only from a person at a terminal; `dryrun push` refuses a run
    with no approval, an approval bound to another record, or a write changed since approval (`tests/test_core.py`,
    `tests/test_flow_neo4j.py`). No measured push so far had a person approving it: the demo used `--yes`, the trials the
-   auto-on-pass policy, the spike no approval step, and each is recorded as such. After a push, the pinned questions are
+   auto-on-pass policy, the spike no approval step (its JSON labels the push `approved_by: "--yes (unattended spike)"`), and each is recorded as such. After a push, the pinned questions are
    re-asked on Neo4j and a canonical diff of the whole Neo4j graph must equal exactly the rehearsed changes.
 6. **Relate WASM** runs the same rehearsal and diff in the browser tab (`site/try/`).
 7. **A single-file `.rl` rehearsal record** per run (`records/*.rl`) that plain `relate` opens read-only.
@@ -261,7 +261,7 @@ re-pointed and the old node deleted (HOLD: 15 of 30) to a copy with `superseded_
 graph, marked retired, because push cannot change a key or delete (`evidence/trials-2026-11-28/transcripts/t06-B-rep3.jsonl`).
 
 **Expect widened after an unasked change** (added after the trials). The MCP server remembers, in its runs directory
-(`runs/.unasked.json`, so restarting the server does not reset it), each pinned answer a rehearsal reported as changed but not expected. A later `expect` that names one is flagged in the reply, and
+(`.unasked.json` in its `--runs` directory, default `runs/mcp/.unasked.json`, so restarting the server does not reset it), each pinned answer a rehearsal reported as changed but not expected. A later `expect` that names one is flagged in the reply, and
 `auto-on-pass` will not approve a PASS that depends on it: a person runs `dryrun approve`, which prints the note. Replayed
 over the 70 recorded B sessions (`uv run python bench/expect_widened_replay.py`,
 `evidence/expect-widened-replay-2026-11-28.txt`), it flags one run, t27 rep 2, where the task allowed the flagged answer
@@ -297,7 +297,7 @@ the rehearsal records `records/`). Nine pinned questions live in `pinned/`.
   replace (`writes/cypherlite-first.cypher`). `relate pull` copied 2,637 nodes / 3,065 relationships in 0.67 s (Neo4j
   counts the same for the same statements). Rehearsed: **HOLD**, `answers: 1 changed (1 unasked)`: `lock-file-sections`
   goes from 10 rows to 0, because the lock and writer files kept their `.cypherlite` names. 10 of the 11 edits change that
-  answer on their own (the 11th does not), so for this write as scripted the rehearsal's answer is to change nothing;
+  answer on their own (the 11th does not), so for this write as scripted the demo's outcome is to change nothing;
   the `/try/` tab shows a narrower write, typed there, that skips the lock files and leaves the answer unchanged. Push could carry all 11 changes, so only the rehearsal catches it.
 - **Beat 2a, the transport axis.** The request "collapse the `Flag` nodes that share a name" (17 names on 39 nodes), first
   as MERGE + DELETE (`writes/demo-first.cypher`): **HOLD**, `transport: push cannot carry 172 of 215 changes` (150
@@ -392,7 +392,7 @@ uv run dryrun demo            # asks APPROVE? before the push; --yes approves un
 docker compose down -v && docker compose up -d     # back to the seed
 ```
 
-After a demo push the 5 tests that need the seed skip and say so; reset first to run them again. **Connect an agent:** an
+After a demo push the 6 tests that need the seed skip and say so; reset first to run them again. **Connect an agent:** an
 MCP client config like [`trials/mcp-B.json`](trials/mcp-B.json) starts Relate's read-only server on a pulled copy beside
 `uv run dryrun mcp` (stdio: `rehearse`, `push`, `verify`). With the default `--approval human`, the agent's `push` goes
 through only after a person runs `dryrun approve <run>`.
