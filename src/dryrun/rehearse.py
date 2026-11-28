@@ -111,7 +111,8 @@ def apply_b(conn: Any, changes: list[Change], subset: list[int], s0: Snapshot, s
     current: dict[str, Any] = {}  # property maps (and removed labels) as earlier changes in this replay left them
     rel_now: dict[str, dict[str, Any]] = {}  # relationship property maps after earlier RelPropSet/RelPropRemove
     for i in idx:
-        c, p = changes[i], {}
+        c = changes[i]
+        p: dict[str, Any] = {}
         if c.kind == "NodeCreate":
             labels = ":".join(qname(lb) for lb in c.labels)
             head = f"CREATE (n:{labels})" if labels else "CREATE (n)"

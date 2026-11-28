@@ -139,8 +139,8 @@ def degrees(conn: Any, db: Any, fp: cypher.Footprint, changes: list[Change], s0:
             groups.setdefault(tuple(ts) if ts is not None else None, []).append(v)
         one = len(kps) == 1
         where = f"n.`{kps[0]}` = k" if one else " AND ".join(f"n.`{p}` = k[{i}]" for i, p in enumerate(kps))
-        for ts, vals in groups.items():
-            pat = "-[r]-" if ts is None else "-[r:" + "|".join(f"`{t}`" for t in ts) + "]-"
+        for gts, vals in groups.items():
+            pat = "-[r]-" if gts is None else "-[r:" + "|".join(f"`{t}`" for t in gts) + "]-"
             q = (f"UNWIND $ks AS k MATCH (n:`{lb}`) WHERE {where} OPTIONAL MATCH (n){pat}() "
                  f"RETURN k AS k, count(r) AS c")
             ks = vals if one else [list(v) for v in vals]
@@ -151,7 +151,7 @@ def degrees(conn: Any, db: Any, fp: cypher.Footprint, changes: list[Change], s0:
                 checked += 1
                 if a.get(v, 0) != b.get(v, 0):
                     key = dict(zip(kps, (v,) if one else v, strict=True))
-                    cov.miss("degree", label=lb, key=key, types=list(ts) if ts else "all", slice=a.get(v, 0),
+                    cov.miss("degree", label=lb, key=key, types=list(gts) if gts else "all", slice=a.get(v, 0),
                              neo4j=b.get(v, 0))
                     props = ", ".join(f"`{p}`: {cypher.literal(x)}" for p, x in key.items())
                     cov.scope_add.append(f"MATCH p = (n:`{lb}` {{{props}}}){pat}() RETURN p")

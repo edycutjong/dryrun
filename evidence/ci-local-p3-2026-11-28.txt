@@ -1,0 +1,30 @@
+# local CI, P3, 2026-11-28 12:51 +0700, base 5e3e1ce + working tree, Darwin arm64, relate-db 1.4.0, neo4j:2026.10.2-community
+$ uv run ruff check .
+All checks passed!
+exit 0
+$ uv run mypy src --ignore-missing-imports
+Success: no issues found in 24 source files
+exit 0
+$ uv run pytest -rs
+.....................................................................    [100%]
+69 passed in 22.92s
+exit 0
+$ uv run pytest -rs -m neo4j
+..............                                                           [100%]
+14 passed, 55 deselected in 8.62s
+exit 0
+$ uv build
+Building source distribution...
+Building wheel from source distribution...
+Successfully built dist/dryrun-0.1.0.tar.gz
+Successfully built dist/dryrun-0.1.0-py3-none-any.whl
+exit 0
+$ uv run python scripts/build_site.py
+site/judge/index.html: 13 call rows, 30 tasks
+site/index.html
+exit 0
+site drift: DIFF
+$ uvx pip-audit (requirements from uv export --locked)
+No known vulnerabilities found
+$ gitleaks detect --log-opts=--all
+[90m12:52PM[0m [32mINF[0m [1mno leaks found[0m

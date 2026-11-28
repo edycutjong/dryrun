@@ -48,3 +48,8 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/build_site.py" = ["E501"]  # HTML template lines
+
+[[tool.mypy.overrides]]
+# ToolAnnotations takes the camelCase MCP field names (pydantic aliases); mypy has no pydantic plugin here.
+module = ["dryrun.mcp_server", "dryrun.trials"]
+disable_error_code = ["call-arg"]

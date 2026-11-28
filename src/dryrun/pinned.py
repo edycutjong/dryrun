@@ -57,7 +57,9 @@ class Question:
 
 
 def parse(path: Path) -> Question:
-    qid, why, scope, body = path.stem, "", [], []
+    qid, why = path.stem, ""
+    scope: list[str] = []
+    body: list[str] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         s = line.strip()
         if s.startswith("// pinned:"):

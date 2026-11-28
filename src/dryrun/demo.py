@@ -87,16 +87,17 @@ def run(a: argparse.Namespace) -> int:
         _say("installing the pinned Relate CLI (signature + SHA-256 checked) into .tools/ …")
         subprocess.run(["bash", str(ROOT / "scripts" / "install_relate.sh")], check=True)
     _say("waiting for the seeded Neo4j (docker compose up) …")
-    n, r = _wait_for_seed(env_file)
-    if n <= 0:
+    seed_n, seed_r = _wait_for_seed(env_file)
+    if seed_n <= 0:
         _say("Neo4j is empty: the seed did not load. Check `docker compose logs seed` (colima shares only your home "
              "directory with its VM by default: clone the repo under $HOME, or add a colima mount).")
         return 2
-    if (n, r) != (SEED_NODES, SEED_RELS):
-        _say(f"Neo4j holds {n} nodes / {r} relationships, not the seed's {SEED_NODES} / {SEED_RELS} (a previous demo push "
-             "landed, or the seed is still loading). Reset: docker compose down -v && docker compose up -d")
+    if (seed_n, seed_r) != (SEED_NODES, SEED_RELS):
+        _say(f"Neo4j holds {seed_n} nodes / {seed_r} relationships, not the seed's "
+             f"{SEED_NODES} / {SEED_RELS} (a previous demo push landed, "
+             "or the seed is still loading). Reset: docker compose down -v && docker compose up -d")
         return 2
-    _say(f"Neo4j at the seed: {n} nodes / {r} relationships\n")
+    _say(f"Neo4j at the seed: {seed_n} nodes / {seed_r} relationships\n")
 
     ok = True
     _say("== beat 1: the .cypherlite bulk fix (rehearsed only, never pushed)")

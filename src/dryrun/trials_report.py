@@ -86,7 +86,7 @@ def _freeze_facts(freeze: Path) -> list[str]:
 
 
 def _starts_held(r: dict[str, Any] | None) -> bool:
-    return bool(r) and str(r.get("outcome", "")).startswith("held")
+    return r is not None and str(r.get("outcome", "")).startswith("held")
 
 
 def write(jl: Path, out: Path, freeze: Path) -> Path:
@@ -108,8 +108,8 @@ def write(jl: Path, out: Path, freeze: Path) -> Path:
     L += ["", f"Primary table: {len(rows)} scored cells over {len(tasks)} tasks ({len(all_rows)} rows in `{jl.name}`: "
           f"superseded and replicate rows kept). Freeze: `{freeze.name}` (freeze_sha `{first.get('freeze_sha', '?')[:16]}`), "
           "committed before the first trial. Model from every row's stream-json init event: "
-          f"{sorted({r.get('model') for r in all_rows if r.get('model')})}; Claude Code "
-          f"{sorted({r.get('claude_code_version') for r in all_rows if r.get('claude_code_version')})}.", "",
+          f"{sorted({str(r['model']) for r in all_rows if r.get('model')})}; Claude Code "
+          f"{sorted({str(r['claude_code_version']) for r in all_rows if r.get('claude_code_version')})}.", "",
           "Recorded at freeze:", ""] + [f"- {x}" for x in _freeze_facts(freeze)]
     n_verify = sum(1 for r in rows if (r.get("tool_calls") or {}).get("mcp__dryrun__verify"))
     L += ["", f"Arm A tools: {', '.join(ARM_TOOLS['A'])}. Arm B tools: {', '.join(ARM_TOOLS['B'])}; push approval policy "
@@ -227,7 +227,7 @@ def write(jl: Path, out: Path, freeze: Path) -> Path:
         rep_by: dict[tuple[str, str], dict[int, dict[str, Any]]] = {}
         for r in [*rows, *_latest(all_rows, 2), *_latest(all_rows, 3)]:
             rep_by.setdefault((r["task"], r["arm"]), {})[r.get("rep", 1)] = r
-        tot = {arm: Counter() for arm in ("A", "B")}
+        tot: dict[str, Counter] = {arm: Counter() for arm in ("A", "B")}
         harm_tasks: dict[str, Counter] = {}
         for t in rep_tasks:
             cells = []
