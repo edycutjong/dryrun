@@ -1,0 +1,9 @@
+# "Try it in 60 seconds", measured with an empty uv cache, 2026-11-28 15:19 WIB, Darwin arm64 (Apple M1 Max), uv 0.11.6, Python 3.13.13 already installed
+$ git clone <this repo at c12684a> repo && cd repo
+$ export UV_CACHE_DIR=<new empty directory> DO_NOT_TRACK=1
+$ time uv sync -q
+uv sync -q  0.73s user 0.67s system 102% cpu 1.373 total
+$ time uv run dryrun demo --no-docker
+uv run dryrun demo --no-docker  1.60s user 0.23s system 66% cpu 2.757 total
+last line of the demo output: "re-push: no-op (Neo4j canonical graph unchanged)" (the recorded run, replayed)
+Not measured: a machine without uv or Python (install uv first: https://docs.astral.sh/uv/), or a slow network.

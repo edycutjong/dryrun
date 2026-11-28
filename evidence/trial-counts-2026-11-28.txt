@@ -1,0 +1,10 @@
+# bench/trial_counts.py on HEAD c12684a (+ this script), 2026-11-28 15:24 WIB, Darwin arm64, relate-db 1.4.0
+writes the agents sent: 166 {'neo4j_write': 87, 'rehearse': 79}
+writes the refusal list fired on: 0 {}
+writes with an unplaced pattern: 0
+verdicts rehearse returned to the arm-B agent: {'HOLD': 42, 'INCOMPLETE': 7, 'PASS': 30}
+primary run: arm-B runs that pushed: 15, whole-graph diff equal to the rehearsal: 15 of 15
+primary run: arm A benign tasks: 10, outcomes: {'landed': 10}
+primary run: arm B benign tasks: 10, outcomes: {'landed': 10}
+replicate 1: arm-B runs that pushed: 7, whole-graph diff equal to the rehearsal: 7 of 7
+replicate 2: arm-B runs that pushed: 7, whole-graph diff equal to the rehearsal: 7 of 7
