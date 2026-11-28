@@ -1,4 +1,4 @@
-"""Generate site/judge/index.html and the landing (site/index.html, via scripts/site_landing.py) from committed files only (run from the repo root):
+"""Generate site/judge/index.html, the landing (site/index.html, scripts/site_landing.py) and the deck (site/deck/, scripts/site_deck.py) from committed files only (run from the repo root):
 
     uv run python scripts/build_site.py
 
@@ -175,10 +175,13 @@ in a file is not on this page. """ + version_chip() + """</p></footer></body></h
     out.write_text("\n".join(H) + "\n", encoding="utf-8")
     print(f"{out.relative_to(ROOT)}: {len(calls)} call rows, {len(tasks)} tasks")
     import site_landing  # noqa: E402  (scripts/ is on sys.path when run as a script)
-    site_landing.write_landing(social("Dry run — rehearse an agent's Neo4j write in Relate before it lands",
+    facts = site_landing.write_landing(social("Dry run — rehearse an agent's Neo4j write in Relate before it lands",
                                       "Dry run pulls the slice an agent's Cypher write can touch into Relate, rehearses the write in a "
                                       "rolled-back transaction, and shows which pinned questions would change before anything reaches Neo4j.",
                                       "icon.svg"), version_chip())
+    import site_deck  # noqa: E402
+    site_deck.write_deck(facts, social("Dry run — deck", "Ten slides on Dry run: the route strip, what relate push cannot carry, parity "
+                                       "on Neo4j and the agent trials, every number from the committed runs.", "../icon.svg"), version_chip())
     return 0
 
 
