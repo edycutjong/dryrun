@@ -14,7 +14,7 @@
   const mimic = d.getElementById("mimic");
   if (mimic) {
     const tabs = [...mimic.querySelectorAll("[role=tab]")];
-    const AT = [0, 0, 650, 1450, 2250, 2950, 3650, 4600, 5500];
+    const AT = [0, 0, 420, 1000, 1700, 2300, 2900, 3900, 4800];
     let timers = [], auto = true, cur = "r1";
     const runEl = (id) => d.getElementById("run-" + id);
     const steps = (r) => +r.dataset.steps;
@@ -49,12 +49,9 @@
       for (let i = 2; i <= steps(r); i++) timers.push(setTimeout(() => { r.classList.add("st" + i); if (i === 3) roll(r); }, AT[i]));
       timers.push(setTimeout(() => { settle(r); if (then) then(); }, AT[steps(r)] + 700));
     };
-    const chain = (order) => {
-      if (!order.length) return;
-      const [id, ...rest] = order;
-      play(id, () => { if (auto && rest.length) timers.push(setTimeout(() => auto && chain(rest), 2400)); });
-    };
-    const stopAuto = () => { auto = false; };
+    // Run 1 plays once and rests on its HOLD (the red section is the moment); runs 2 and 3 play when asked.
+    const cue = () => { const t2 = tabs.find((t) => t.dataset.run === "r2"); if (auto && t2) t2.classList.add("cue"); };
+    const stopAuto = () => { auto = false; tabs.forEach((t) => t.classList.remove("cue")); };
     tabs.forEach((t, k) => {
       t.addEventListener("click", () => { stopAuto(); play(t.dataset.run); });
       t.addEventListener("keydown", (ev) => {
@@ -67,7 +64,7 @@
     });
     const rp = d.getElementById("replay");
     if (rp) rp.addEventListener("click", () => { stopAuto(); play(cur); });
-    if (RM) { show("r1"); } else { seen(mimic, 0.35, () => chain(["r1", "r2", "r3"])); }
+    if (RM) { show("r1"); } else { seen(mimic, 0.35, () => play("r1", cue)); }
   }
 
   /* ---- receipts: count-ups from an already-visible final number ---- */

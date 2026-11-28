@@ -31,7 +31,7 @@ def version_chip() -> str:
 def social(title: str, desc: str, icon: str, path: str = "") -> str:
     """Favicon + Open Graph / Twitter card (the card image is docs/assets' og-image at 1200x630). og:description <= 125 chars."""
     assert len(desc) <= 125, (len(desc), desc)
-    alt = "Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after an agent's bulk fix; HOLD, nothing pushed"
+    alt = "Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after a scripted bulk fix; HOLD, nothing pushed"
     return (f'<link rel="icon" href="{icon}" type="image/svg+xml">'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="Dry run">'
             f'<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">'

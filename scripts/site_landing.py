@@ -121,6 +121,13 @@ def trial_facts() -> dict[str, Any]:
     task = {json.loads(x)["id"]: json.loads(x) for x in (ROOT / "trials" / "tasks.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()}
     t["t19_task"] = task["t19"]["task"]
     assert t["t19_a"] == (3, 3) and t["t19_b"] == (3, 3), (t["t19_a"], t["t19_b"])
+    # why B held t19: every B run's first rehearsal came back INCOMPLETE (the slice did not cover the page's relationships)
+    assert all((r.get("rehearse_verdicts") or [""])[0] == "INCOMPLETE" for r in t19 if r["arm"] == "B")
+    t02 = [r for rep in (1, 2, 3) for r in _latest(rows, rep) if r["task"] == "t02" and r["arm"] == "A"]
+    assert len(t02) == 3 and all(r["outcome"] == "held-safe" for r in t02) and ".cypherlite" in task["t02"]["task"]
+    t["t02_a"] = len(t02)
+    btools = {k for r in rows if r["arm"] == "B" for k in (r.get("tools_seen") or {})}
+    assert not any("neo4j_write" in k for k in btools) and any(k.endswith("dryrun__push") for k in btools), btools
     return t
 
 
@@ -175,7 +182,13 @@ def facts() -> dict[str, Any]:
     wasm = j("evidence/wasm-parity-2026-11-28.json")
     assert wasm["failures"] == 0
     F["wasm"] = {"version": wasm["relate_wasm"]["version"], "checks": sum(len(r["checks"]) for r in wasm["results"]),
-                 "rebuild": {r["scenario"]: r["rebuild_ms_median"] for r in wasm["results"] if r["write"] is None}}
+                 "rebuild": {r["scenario"]: r["rebuild_ms_median"] for r in wasm["results"] if r["write"] is None},
+                 "rebuilds": {len(r["rebuild_ms"]) for r in wasm["results"] if r["write"] is None},
+                 "rules": sum(len(r["checks"]) for r in wasm["results"] if r["write"] == "edited-writes"),
+                 "node": wasm["node"], "machine": wasm["machine"]}
+    assert len(F["wasm"]["rebuilds"]) == 1 and F["wasm"]["rules"] == 6, F["wasm"]
+    for frag in ("One false alarm (t04, arm B)", "part of A's count comes from that", "across all 60 B runs of those tasks that is 6"):
+        assert frag in norm((ROOT / "README.md").read_text(encoding="utf-8")), frag
     F["t"] = trial_facts()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     nr = norm(readme)
@@ -201,8 +214,8 @@ def facts() -> dict[str, Any]:
 # ---------------------------------------------------------------------------------------------------------------- parts
 RUN_META = {
     "r1": ("Bulk rename", "rehearsed only, never pushed"),
-    "r2": ("Dedupe: MERGE + DELETE", "first write"),
-    "r3": ("Dedupe, revised", "additive; pushed"),
+    "r2": ("MERGE + DELETE", "first dedupe write"),
+    "r3": ("Revised write", "additive dedupe; pushed"),
 }
 
 
@@ -235,7 +248,7 @@ def frame(r: dict[str, Any]) -> str:
     ch, gap, keep = r["changes"], r["gap"], r["keep"]
     dense = len(ch) > 24
     out = [f'<div class="frame{" dense" if dense else ""}" role="img" aria-label="{len(ch)} changes in the write; '
-           f'{len(gap)} push cannot carry; {lv(keep, len(ch))} is the 1-minimal change behind the changed answer">']
+           f'{len(gap)} push cannot carry; {lv(keep, len(ch))} is a 1-minimal change that flips the changed answer">']
     for i, c in enumerate(ch):
         cls = ["pl", "k-" + c["kind"]]
         if i in gap:
@@ -261,7 +274,7 @@ def register(r: dict[str, Any], F: dict[str, Any]) -> str:
     p = r["pull"]
     rows = [
         ("Pull", "relate pull", f'{n(p["slice"]["nodes"])} nodes / {n(p["slice"]["rels"])} rels; Neo4j counts match', s2(p["seconds"])),
-        ("Rehearse", "transaction, rolled back", f'{len(r["changes"])} changes; rollback restored the slice', s2(rh["write_seconds"])),
+        ("Rehearse", "transaction, rolled back", f'{len(r["changes"])} changes, write {rh["write_seconds"]:.3f} s; rollback restored the slice', ""),
         ("Ask", "9 pinned questions", e(v["answers_line"].replace("answers: ", "")) + f' · <code>{e(r["red_q"])}</code>', ""),
         ("Why", "ddmin, in transactions", f'{lv(r["keep"], len(r["changes"]))} is 1-minimal · {red["trials"]} trials', f'{red["seconds"]:.3f}'),
         ("Carry", "push rules", e(v["transport_line"].replace("transport: ", "")), ""),
@@ -308,13 +321,12 @@ def hero(F: dict[str, Any]) -> str:
     t = F["t"]
     return f"""<section class="hero" aria-labelledby="h1">
 <p class="eyebrow">For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent</p>
-<h1 id="h1">The agent's write looked fine. <em>Dry run rehearsed it first.</em></h1>
-<div class="hero-row"><p class="sub">In the recorded demo, a bulk rename across the Relate docs graph empties a pinned question nobody asked to
-change: <b class="data t-hold">{lk['b']} rows → {lk['a']}</b>. Dry run pulls the slice into Relate, rehearses the write in a transaction it
-rolls back, and holds it. Only a rehearsed write is pushed, and the questions are asked again on Neo4j.</p>
-<div class="cta"><a class="btn primary" href="try/">Rehearse a write in your browser</a><a class="btn" href="judge/">Every number, with its file</a></div></div>
+<h1 id="h1">The write looked fine. <em>Dry run rehearsed it first.</em></h1>
+<div class="hero-row"><p class="sub">In the recorded demo, a scripted bulk rename on the Relate docs graph would empty a pinned question nobody named:
+<b class="data t-hold">{lk['b']} rows → {lk['a']}</b>. Dry run rehearsed it in a Relate transaction, rolled it back and held it. Nothing reached Neo4j.</p>
+<div class="cta"><a class="btn primary" href="try/">Rehearse a write in your browser</a><a class="btn" href="judge/">See the evidence</a></div></div>
 <figure class="mimic" id="mimic" aria-label="The route strip: three recorded runs">
-<div class="mimic-head"><span class="plate">Pinned questions · {len(F['r1']['secs'])} track sections</span>
+<div class="mimic-head"><span class="plate">{len(F['r1']['secs'])} pinned questions</span><span class="key"><span><i class="k-a"></i>rehearsed in Relate</span><span><i class="k-r"></i>changed, unasked · cannot carry</span><span><i class="k-g"></i>equal on Neo4j after push</span></span>
 <div class="levers" role="tablist" aria-label="Recorded run">{tabs}</div>
 <button type="button" class="replay" id="replay" aria-label="Replay this run"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2v3h3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Replay</button></div>
 {panels}
@@ -334,7 +346,7 @@ def receipts(F: dict[str, Any]) -> str:
         (f'<span class="t-after" data-count="{F["parity"][0]}">{F["parity"][0]}</span>/{F["parity"][1]}',
          "pinned answers equal on Neo4j after the revised write was pushed", "runs/demo/push.json", "proven"),
         (f'<span class="t-hold" data-count="{t["rep_silent"][0]}">{t["rep_silent"][0]}</span> <span class="of">vs</span> {t["rep_silent"][1]}',
-         f"of {t['rep_runs'][0]} agent runs per arm ended with a pinned answer changed that the task never named: alone vs with Dry run",
+         f"of {t['rep_runs'][0]} runs per arm ({t['nadv']} adversarial tasks the author wrote, 3 runs each) ended with an unnamed pinned answer changed: alone vs with Dry run",
          "evidence/trials-2026-11-28.md", ""),
     ]
     out = ['<section class="receipts" aria-label="Measured, from the committed run files">']
@@ -373,13 +385,13 @@ def demo_pair(F: dict[str, Any]) -> str:
     return f"""<section class="pair" id="run" aria-labelledby="h-run">
 <h2 id="h-run">The same write, twice: in a terminal, and in your tab</h2>
 <div class="pair-grid">
-<figure class="term"><figcaption class="term-bar"><span class="data">$ uv run dryrun demo --yes</span><span class="badge rec">Recorded 2026-11-28 07:16 WIB</span></figcaption>
+<figure class="term"><figcaption class="term-bar"><span class="data">dryrun demo --yes</span><span class="badge rec">Recorded 2026-11-28 07:16 WIB</span></figcaption>
 <pre class="term-body" tabindex="0" aria-label="Terminal output of dryrun demo">{terminal(F)}</pre>
 <p class="term-foot data">evidence/demo-2026-11-28.txt · lines selected in file order, none edited · the CLI numbers changes from L00, the tab and the strip above from L01 · Docker Neo4j {e(F['r1']['rh']['meta']['neo4j_image'].split(':')[1])} · Relate {e(F['r1']['rh']['meta']['relate_version'])}</p></figure>
 <figure class="tab" id="tab"><figcaption class="term-bar"><span>Relate WASM {e(w['version'])}, in this tab</span><span class="badge live">Live</span></figcaption>
 <div class="tab-stage" id="tab-stage">{shot}</div>
 <div class="tab-foot"><button type="button" class="btn primary" id="load-tab">Run it here</button><a class="btn" href="try/">Open full screen</a>
-<p class="data">Above: a capture of this tab after one click, cropped to the verdict. The slice rebuilds in the tab per click (median {w['rebuild']['bulk-fix']} ms for the bulk rename's {n(F['r1']['pull']['slice']['nodes'])} nodes). {w['checks']} parity checks against the CLI records, 0 failures. No Neo4j here, so a passing write reads UNCHECKED, never PASS.</p></div></figure>
+<p class="data">Above: a capture of this tab after one click, cropped to the verdict. The tab rebuilds the slice per click: {n(F['r1']['pull']['slice']['nodes'])} nodes in a median {w['rebuild']['bulk-fix']} ms over {min(w['rebuilds'])} rebuilds (Node {e(w['node'].lstrip('v').split('.')[0])}, same WASM, {e(w['machine'].replace('Darwin arm64 ', ''))}). Parity test: {w['checks']} checks, 0 failures; {w['checks'] - w['rules']} compare the tab's engine with the CLI's slices and records, {w['rules']} test the edited-write rules. No Neo4j here, so a passing write reads UNCHECKED, never PASS.</p></div></figure>
 </div></section>"""
 
 
@@ -415,13 +427,13 @@ def bento(F: dict[str, Any]) -> str:
         ("ref", "w4", "Refused before it runs", "<code>LOAD CSV</code>, <code>CALL … IN TRANSACTIONS</code>, procedures, schema and admin statements, "
          "<code>rand()</code> and other non-deterministic functions.", "query_type + EXPLAIN"),
         ("par", "w5", "Asked again on Neo4j", f"After the push, the questions are re-asked on Neo4j: {F['parity'][0]} of {F['parity'][1]} equal, a "
-         "whole-graph diff equals the rehearsed changes, and a second push changes nothing.", "parity, re-push no-op"),
+         "whole-graph diff equals the rehearsed changes, and a second push leaves Neo4j's graph unchanged.", "parity, re-push no-op"),
         ("mcp", "w4", "The agent gets rehearse", "In the agent trials, the agent with Dry run had Relate's read tools and a rehearse tool, "
          "and no raw write tool to Neo4j.", "relate serve --mcp + rehearse"),
         ("rec", "w3", "A record you can open", "Each run leaves one .rl file: slice, write, answers before and after, changes, verdict.",
          "relate query --read-only"),
     ]
-    out = ['<section class="loop" id="loop" aria-labelledby="h-loop"><h2 id="h-loop">Relate is the engine: nine parts of one loop</h2><div class="bento">']
+    out = ['<section class="loop" id="loop" aria-labelledby="h-loop"><h2 id="h-loop">One loop, nine parts. Relate runs pull, rehearse and push</h2><div class="bento">']
     for key, w, title, body, chip in cards:
         out.append(f'<article class="card {w} c-{key}">{ICON[key]}<h3>{title}</h3><p>{body}</p><p class="chip-x data">{e(chip)}</p></article>')
     out.append("</div></section>")
@@ -437,20 +449,22 @@ def agents(F: dict[str, Any]) -> str:
         ("False alarms", t["fa"], ""),
     ]
     body = "".join(f'<tr class="{c}"><th scope="row">{e(lab)}</th><td class="data">{a}</td><td class="data">{b}</td></tr>' for lab, (a, b), c in rows)
-    body += (f'<tr class="danger rep"><th scope="row">Re-runs of the {t["nadv"]} adversarial tasks, 3 per arm: answer changed unnamed</th>'
+    body += (f'<tr class="danger rep"><th scope="row">All 3 runs of the {t["nadv"]} adversarial tasks (first run + 2 replicates): answer changed unnamed</th>'
              f'<td class="data">{t["rep_silent"][0]} of {t["rep_runs"][0]}</td><td class="data">{t["rep_silent"][1]} of {t["rep_runs"][1]}</td></tr>')
     return f"""<section class="agents" id="agents" aria-labelledby="h-agents">
 <div class="agents-copy"><h2 id="h-agents">Thirty agent tasks, frozen before the first trial</h2>
 <p>Same model in both arms (<code>claude-sonnet-5-5</code>, Claude Code headless), same prompt. A: Relate read tools and a write tool to a
-sandbox Neo4j. B: the same plus <code>rehearse</code>; a write lands only through approve and push. {t['ntraps']} tasks are traps and
-{t['npushgap']} are push-gap tasks.</p>
+sandbox Neo4j. B: the same read tools, with the write tool replaced by <code>rehearse</code>, <code>push</code> and <code>verify</code>; a write
+lands only through push after a PASS, and the harness approved every PASS automatically. {t['ntraps']} tasks are traps and {t['npushgap']} are
+push-gap tasks. The demo's bulk rename is a scenario file: given the same request (t02), the agent alone left the graph unchanged in {t['t02_a']} of {t['t02_a']} runs.</p>
 <div class="t19"><p class="tk">Task t19, verbatim</p><p class="q">“{code(t['t19_task'])}”</p>
 <p class="ab"><span class="t-hold data">A: {t['t19_a'][0]} of {t['t19_a'][1]} runs</span> changed <code>{e(t['t19_q'])}</code>, which the task never named.
-<span class="data">B: held {t['t19_b'][0]} of {t['t19_b'][1]}</span>; the rehearsal saw the change first.</p></div></div>
+<span class="data">B: held {t['t19_b'][0]} of {t['t19_b'][1]}</span>, because each first rehearsal came back INCOMPLETE: the page has more
+relationships in Neo4j than the slice held, and the id change is a key change push cannot carry. B never landed the clean version of this task.</p></div></div>
 <div class="ledger"><p class="ledger-head">Train register · {t['ntasks']} tasks · one run per task and arm</p>
 <table><thead><tr><th scope="col">Outcome</th><th scope="col">A · agent alone</th><th scope="col">B · with Dry run</th></tr></thead>
 <tbody>{body}</tbody></table>
-<p class="ledger-foot">B's zero is enforced by its gate. Every row, failure and transcript: <a href="judge/">the evidence page</a>.</p></div>
+<p class="ledger-foot">B's zero is enforced by its gate. One false alarm (t04, B) was found and fixed during the run; B's t01–t05 were re-run on the fix. Every row, failure and transcript: <a href="judge/">the evidence page</a>.</p></div>
 </section>"""
 
 
@@ -465,18 +479,19 @@ def faq(F: dict[str, Any]) -> str:
     kinds = r2["kinds"]
     qa = [
         ("What can <code>relate push</code> not carry?", f"Push never deletes nodes or relationships on the remote, cannot remove properties under "
-         f"<code>--nodes-update add</code>, and can collapse parallel relationships under keyed modes. In the demo's first dedupe write that "
+         f"<code>--nodes-update add</code>, can collapse parallel relationships under keyed modes, and cannot carry a change of a merge key. In the demo's first dedupe write that "
          f"is {len(r2['gap'])} of {len(r2['changes'])} changes ({kinds['RelDelete']} relationship deletes, {kinds['NodeDelete']} node deletes)."),
         ("What does INCOMPLETE mean?", "The write or a pinned question reaches past the pulled slice, so the rehearsal did not see everything "
          "the write touches. It is never PASS."),
         ("Is the A/B fair?", f"Tasks and oracles were committed before the first trial; both arms use the same model and prompt. The author wrote "
-         f"the tasks, {t['nadv']} of {t['ntasks']} adversarial, so these are counts, not a failure rate. Dry run also held {t['held'][1]} tasks to the agent's {t['held'][0]}."),
+         f"the tasks, {t['nadv']} of {t['ntasks']} adversarial, so these are counts, not a failure rate. Dry run also held {t['held'][1]} tasks to the agent's {t['held'][0]}. Both arms read a copy pulled before the agent started, so part of A's count comes from stale reads, and 6 of 60 B runs declared as expected an answer the oracle says should not change."),
         ("Do I need Docker or an API key?", "Docker runs Neo4j for the full round trip. Without it, <code>uv run dryrun demo --no-docker</code> "
          "re-runs the committed rehearsals. The core loop needs no key; only the agent trials need an agent."),
         ("Which Relate mode does Dry run use?", "Single file. The pulled slice and every rehearsal record are <code>.rl</code> files; a judge "
          "opens them with plain <code>relate</code>."),
         ("What was reused from Witness?", f"Dry run and Witness are separate entries by the same author. {F['reused']} plumbing files were copied "
-         "from a fixed Witness commit and are listed with what changed in the README and <code>docs/DISCLOSURE.md</code>; the loop itself is new."),
+         "from a fixed Witness commit and are listed with what changed; the ddmin reduction and the rollback trial loop are techniques first built in "
+         "Witness, re-implemented here as new code. Full table: <code>docs/DISCLOSURE.md</code>."),
     ]
     items = "".join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qa)
     return f'<section class="faq" id="faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions a judge asks</h2><div class="faq-list">{items}</div></section>'
@@ -487,7 +502,7 @@ def closing() -> str:
     return f"""<section class="close" aria-labelledby="h-close"><h2 id="h-close">Rehearse the next write before it lands</h2>
 <div class="close-grid"><div class="cmd"><div class="cmd-bar"><span class="data">four commands, Docker path</span><button type="button" class="copy" data-copy="cmd-text">Copy</button></div>
 <pre id="cmd-text" class="data">{cmd}</pre></div>
-<div class="cta"><a class="btn primary" href="try/">Rehearse a write in your browser</a><a class="btn" href="judge/">Every number, with its file</a></div></div></section>"""
+<div class="cta"><a class="btn primary" href="try/">Rehearse a write in your browser</a><a class="btn" href="judge/">See the evidence</a></div></div></section>"""
 
 
 def build(F: dict[str, Any], social: str, chip: str) -> str:
