@@ -1,0 +1,21 @@
+[
+  {
+    "id": "bulk-fix",
+    "file": "data/bulk-fix.json",
+    "nodes": 2637,
+    "rels": 3065,
+    "writes": [
+      "cypherlite-first"
+    ]
+  },
+  {
+    "id": "dedupe",
+    "file": "data/dedupe.json",
+    "nodes": 951,
+    "rels": 3380,
+    "writes": [
+      "demo-first",
+      "demo-revised"
+    ]
+  }
+]

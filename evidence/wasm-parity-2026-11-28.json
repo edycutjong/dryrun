@@ -1,0 +1,147 @@
+{
+  "at": "2026-11-28T02:49:55.480Z",
+  "relate_wasm": {
+    "package": "@relate/relate-wasm",
+    "version": "1.4.0",
+    "integrity": "sha512-lpnuS2iPzUaQPXNw8TRU1d53BJ122KiiOx8RTQSPAoWQvbqUqHm1xRxWpFn1tHl79azYOh+Gsje4oDHzIOV9rw=="
+  },
+  "node": "v22.22.0",
+  "machine": "Darwin arm64 Apple M1 Max",
+  "failures": 0,
+  "results": [
+    {
+      "scenario": "bulk-fix",
+      "write": null,
+      "checks": {
+        "slice_counts": true,
+        "slice_canon_sha256_equals_cli_slice": true,
+        "answers_before_equal_record": true
+      },
+      "rebuild_ms": [
+        516,
+        457,
+        496.3,
+        436.2,
+        450.6
+      ],
+      "rebuild_ms_median": 457,
+      "nodes": 2637,
+      "rels": 3065
+    },
+    {
+      "scenario": "bulk-fix",
+      "write": "cypherlite-first",
+      "checks": {
+        "guard_passes_preset": true,
+        "no_error": true,
+        "answers_after_equal_record": true,
+        "post_canon_sha256_equals_record": true,
+        "change_set_equals_record": true,
+        "push_gap_equals_record": true,
+        "flipped_equals_record": true,
+        "verdict_consistent_with_record": true,
+        "merge_key_statements_reproduce_post_state": true,
+        "one_minimal_set_flips_lock-file-sections": true
+      },
+      "changes": 11,
+      "ms": {
+        "rebuild": 494.3,
+        "write": 6.9,
+        "total": 1016
+      },
+      "verdict_tab": "HOLD",
+      "verdict_recorded": "HOLD",
+      "one_minimal": {
+        "lock-file-sections": {
+          "kept": [
+            1
+          ],
+          "flips_in_tab": true
+        }
+      }
+    },
+    {
+      "scenario": "dedupe",
+      "write": null,
+      "checks": {
+        "slice_counts": true,
+        "slice_canon_sha256_equals_cli_slice": true,
+        "answers_before_equal_record": true
+      },
+      "rebuild_ms": [
+        230.9,
+        242.7,
+        239.2,
+        239,
+        246.4
+      ],
+      "rebuild_ms_median": 239.2,
+      "nodes": 951,
+      "rels": 3380
+    },
+    {
+      "scenario": "dedupe",
+      "write": "demo-first",
+      "checks": {
+        "guard_passes_preset": true,
+        "no_error": true,
+        "answers_after_equal_record": true,
+        "post_canon_sha256_equals_record": true,
+        "change_set_equals_record": true,
+        "push_gap_equals_record": true,
+        "flipped_equals_record": true,
+        "verdict_consistent_with_record": true,
+        "merge_key_statements_reproduce_post_state": true,
+        "one_minimal_set_flips_flags-of-push": true
+      },
+      "changes": 215,
+      "ms": {
+        "rebuild": 259.7,
+        "write": 13,
+        "total": 543.7
+      },
+      "verdict_tab": "HOLD",
+      "verdict_recorded": "HOLD",
+      "one_minimal": {
+        "flags-of-push": {
+          "kept": [
+            34
+          ],
+          "flips_in_tab": true
+        }
+      }
+    },
+    {
+      "scenario": "dedupe",
+      "write": "demo-revised",
+      "checks": {
+        "guard_passes_preset": true,
+        "no_error": true,
+        "answers_after_equal_record": true,
+        "post_canon_sha256_equals_record": true,
+        "change_set_equals_record": true,
+        "push_gap_equals_record": true,
+        "flipped_equals_record": true,
+        "verdict_consistent_with_record": true,
+        "merge_key_statements_reproduce_post_state": true,
+        "one_minimal_set_flips_flags-of-push": true
+      },
+      "changes": 65,
+      "ms": {
+        "rebuild": 237.4,
+        "write": 8.4,
+        "total": 493.6
+      },
+      "verdict_tab": "UNCHECKED",
+      "verdict_recorded": "PASS",
+      "one_minimal": {
+        "flags-of-push": {
+          "kept": [
+            13
+          ],
+          "flips_in_tab": true
+        }
+      }
+    }
+  ]
+}

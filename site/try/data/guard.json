@@ -1,0 +1,67 @@
+[
+ [
+  "\\bLOAD\\s+CSV\\b",
+  "LOAD CSV (needs a server-side CSV directory; cannot be rehearsed faithfully)",
+  "im"
+ ],
+ [
+  "\\bIN\\s+(CONCURRENT\\s+)?TRANSACTIONS\\b",
+  "CALL { \u2026 } IN TRANSACTIONS (not allowed in an explicit transaction)",
+  "im"
+ ],
+ [
+  "^\\s*USE\\b|\\bUSE\\s+\\w",
+  "USE (the write must target the store being rehearsed)",
+  "im"
+ ],
+ [
+  "\\bCALL\\s+[A-Za-z_][\\w.]*\\s*\\(",
+  "CALL <procedure> in a write (APOC and db.* procedures differ between engines)",
+  "im"
+ ],
+ [
+  "\\bCALL\\s+[A-Za-z_]\\w*\\.[\\w.]+",
+  "CALL <procedure> in a write (APOC and db.* procedures differ between engines)",
+  "im"
+ ],
+ [
+  "\\b(CREATE|DROP)\\s+(OR\\s+REPLACE\\s+)?(INDEX|CONSTRAINT|RANGE\\s+INDEX|TEXT\\s+INDEX|POINT\\s+INDEX|FULLTEXT\\s+INDEX|VECTOR\\s+INDEX|LOOKUP\\s+INDEX|DATABASE|ALIAS|USER|ROLE|GRAPH\\s+TYPE)\\b",
+  "schema or admin statement",
+  "im"
+ ],
+ [
+  "\\bSHOW\\b",
+  "SHOW (admin)",
+  "im"
+ ],
+ [
+  "\\b(GRANT|REVOKE|DENY|ALTER|START\\s+DATABASE|STOP\\s+DATABASE)\\b",
+  "admin statement",
+  "im"
+ ],
+ [
+  "\\brand\\s*\\(",
+  "rand() is non-deterministic",
+  "i"
+ ],
+ [
+  "\\b(uuid|randomUUID)\\s*\\(\\s*\\)",
+  "uuid() / randomUUID() without arguments is non-deterministic",
+  "i"
+ ],
+ [
+  "\\btimestamp\\s*\\(",
+  "timestamp() reads the clock",
+  "i"
+ ],
+ [
+  "\\b(date|time|localtime|datetime|localdatetime|local_time|local_datetime|zoned_time|zoned_datetime)\\s*\\(\\s*\\)",
+  "a temporal constructor without an argument reads the clock",
+  "i"
+ ],
+ [
+  "\\.(realtime|statement|transaction)\\s*\\(",
+  "a clock variant (.realtime/.statement/.transaction) reads the clock",
+  "i"
+ ]
+]
