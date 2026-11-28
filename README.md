@@ -31,9 +31,14 @@ both arms (claude-sonnet-5-5 via Claude Code headless, effort medium), each task
 | held, Neo4j unchanged | 4 | 15 |
 | false alarms | 0 | 0 |
 
-How to read it. B's 0 is enforced by the gate: a write that changes an unnamed pinned answer cannot land, so the count
-measures bypasses instead, and 3 B rows (t08, t22, t27) declared a pinned answer as expected that the oracle says should not
-change. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
+How to read it. B's 0 is enforced by the gate, and the gate checks a declaration: a write that changes a pinned answer the
+agent did not list in `expect` cannot land. The agent writes that list itself, so the gate cannot tell a justified
+declaration from a convenient one; the oracle can, and 3 B rows (t08, t22, t27) declared a pinned answer as expected that
+the oracle says should not change. Every `rehearse` reply marks each question `expected` or not, so a reviewer sees the
+declaration next to the change. "Cleanly" uses the frozen scorer's collateral rule: a changed relationship is allowed when
+its type is one the task names and at least one endpoint is an element the task names, so a write that fans a named type
+out from a named node to other nodes would still count as clean. The scorer stays as frozen so the published rows remain
+reproducible; the rule is stated here instead of being changed after the runs. Both arms read a copy of the graph pulled before the agent started, so arm A could not see its own writes when it
 re-read: part of A's count comes from that blindness. One false alarm (t04, arm B) happened before a fix to the gate; B's
 t01–t05 were re-run on the fix and those rows are reported.
 
