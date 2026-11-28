@@ -110,7 +110,10 @@ diff after a push reads the whole graph, which suits that scale, not a large pro
 procedure (APOC and `db.*` differ between engines); schema and admin statements (`CREATE/DROP INDEX`, `CONSTRAINT`,
 `DATABASE`, `USER`, `ROLE`, `SHOW`, `GRANT`, `ALTER` …); and non-deterministic functions (`rand()`, `uuid()`,
 `timestamp()`, a temporal constructor with no argument, `.realtime()`/`.statement()`/`.transaction()`). A read is not
-rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write.
+rehearsed as a write: `query_type` and `EXPLAIN` decide read versus write. The rehearsal runs the write in Relate's
+Cypher, which differs from Neo4j's in places (Relate's "Differences from Neo4j" reference): a write Relate cannot parse
+or run holds as an unsupported shape, never PASS, and Dry run does not translate between the two. No test yet runs the
+trial writes on both engines and compares the results.
 
 
 ## 🏗️ Architecture & Tech Stack
@@ -366,8 +369,8 @@ through only after a person runs `dryrun approve <run>`.
 `dryrun demo` rewrites `runs/` and `records/` with your own run (`git checkout -- runs records` restores the committed
 ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
 4 INCOMPLETE, 5 REFUSED, 6 UNCHECKED from `replay --write`; 2 for a refused pull, approve or push; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
-ends HOLD), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
-each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-p5-2026-11-28.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
+ends HOLD; a pull still running after `DRYRUN_PULL_TIMEOUT`, default 120 s, ends INCOMPLETE and its queries are stopped on Neo4j), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
+each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-p5b-2026-11-28.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
 seed service's bind mounts may arrive empty otherwise.
 
 The spike (`bench/spike.py`) still runs:
