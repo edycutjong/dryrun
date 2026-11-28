@@ -107,7 +107,7 @@ def cmd_push(a: argparse.Namespace) -> int:
     try:
         with pipeline.neo4j(_env(a)) as db:
             P = pipeline.do_push(Path(a.run), db, _env(a))
-    except PermissionError as e:
+    except (PermissionError, RuntimeError, ValueError) as e:
         print(f"push refused: {e}")
         return 2
     _print_json_or(a, P, push_lines(P))

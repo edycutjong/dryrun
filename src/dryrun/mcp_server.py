@@ -86,7 +86,7 @@ class Service:
         try:
             with pipeline.neo4j(self.env_file) as db:
                 P = pipeline.do_push(run, db, self.env_file)
-        except (PermissionError, RuntimeError) as e:
+        except (PermissionError, RuntimeError, ValueError) as e:
             return {"pushed": False, "refused": str(e)}
         return {"pushed": P.get("push", {}).get("exit") == 0, "approved_by": P.get("approved_by"),
                 "report": P.get("totals"), "parity": P.get("parity"), "parity_ok": P.get("parity_ok"),
