@@ -136,7 +136,7 @@ class Change:
             v = getattr(self, f_)
             if v is not None:
                 d[f_] = v
-        if self.kind == "NodeCreate":
+        if self.kind in ("NodeCreate", "NodeDelete"):
             d["labels"], d["props"] = list(self.labels), self.props
         if self.kind in ("RelCreate", "RelDelete"):
             d["props"] = self.props

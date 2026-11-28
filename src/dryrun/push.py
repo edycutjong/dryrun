@@ -71,7 +71,7 @@ def scope(changes: list[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer) -> tu
     """The keyed push scope and the drift set: touched nodes by key; created/updated relationships by endpoint keys."""
     nodes: dict[tuple[str, str], set[str]] = {}
     rels: dict[tuple[str, str, str, str, str], set[tuple[str, str]]] = {}
-    drift: dict[str, Any] = {"nodes": {}, "created": []}
+    drift: dict[str, Any] = {"nodes": {}, "created": [], "rels": []}
 
     def rec(eid: str) -> NodeRec:
         return s1.nodes.get(eid) or s0.nodes[eid]
@@ -92,6 +92,9 @@ def scope(changes: list[Change], s0: Snapshot, s1: Snapshot, keyer: Keyer) -> tu
             la, pa, va = note(c.start or "")
             lb, pb, vb = note(c.end or "")
             rels.setdefault((la, pa, c.rtype or "", lb, pb), set()).add((json.dumps(va), json.dumps(vb)))
+            pulled = sorted(json.dumps(r.props, sort_keys=True) for r in s0.rels.values()
+                            if r.type == c.rtype and r.start == c.start and r.end == c.end)
+            drift["rels"].append([la, pa, va, c.rtype, lb, pb, vb, pulled])
         else:
             raise ValueError(f"{c.kind} is not push-applicable: never in a push scope")
     stmts = [f"MATCH (n:{qname(lb)}) WHERE n.{qname(kp)} IN [{', '.join(sorted(vs))}] RETURN n"
@@ -135,6 +138,11 @@ def drift_check(db: Any, drift: dict[str, Any], questions: list[pinned.Question]
             problems.append(f"key not unique on Neo4j: {lb}.{kp}={v!r} matches {len(rows)} nodes")
         elif not rows or rows[0][0] != props:
             problems.append(f"graph moved since pull: {lb}.{kp}={v!r} differs from the pulled values")
+    for la, pa, va, t, lb, pb, vb, pulled in drift.get("rels", []):
+        rows = db.query(f"MATCH (a:{qname(la)})-[r:{qname(t)}]->(b:{qname(lb)}) WHERE a.{qname(pa)} = $a AND "
+                        f"b.{qname(pb)} = $b RETURN properties(r)", {"a": va, "b": vb}).values
+        if sorted(json.dumps(r[0], sort_keys=True) for r in rows) != pulled:
+            problems.append(f"graph moved since pull: {t} between {la}.{pa}={va!r} and {lb}.{pb}={vb!r} differs from the pull")
     for lb, kp, v in drift["created"]:
         if db.query(f"MATCH (n:{qname(lb)}) WHERE n.{qname(kp)} = $v RETURN count(n)", {"v": v}).scalar():
             problems.append(f"graph moved since pull: {lb}.{kp}={v!r} already exists on Neo4j")

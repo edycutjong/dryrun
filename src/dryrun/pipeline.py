@@ -118,6 +118,8 @@ def do_rehearse(run: Path, db: Neo4j | None, trial_cap: int = 2000, trial_timeou
         cov = coverage.Coverage()
         if pull_info.get("too_large"):
             cov.miss("slice-too-large", detail=pull_info.get("notes"))
+        if pull_info and not pull_info.get("counts_match", False):
+            cov.miss("pull-counts", slice=pull_info.get("slice"), neo4j=pull_info.get("neo4j_same_statements"))
         ro = relate.connect(database=str(slice_rl), read_only=True)
         try:
             coverage.precheck(R["before"], pinned.ask_neo4j(db, qs), cov)
@@ -144,7 +146,8 @@ def do_rehearse(run: Path, db: Neo4j | None, trial_cap: int = 2000, trial_timeou
         shutil.copyfile(rec_path, record_name)
     public = {k: v for k, v in R.items() if not k.startswith("_")}
     out = {**public, "verdict": V, "coverage": cov_json, "meta": M, "record_sha256": rec_sha,
-           "write_sha256": canon.sha256_text(write), "pull": {k: pull_info.get(k) for k in
+           "write_sha256": canon.sha256_text(write), "params_sha256": canon.sha256_text(json.dumps(params, sort_keys=True)),
+           "pull": {k: pull_info.get(k) for k in
                                                               ("seconds", "slice", "neo4j_same_statements", "counts_match")}}
     if db is not None:
         save(run / "rehearsal.json", out)
@@ -165,6 +168,11 @@ def do_push(run: Path, db: Neo4j, env_file: Path) -> dict[str, Any]:
     reh = load_json(run / "rehearsal.json")
     if reh["verdict"]["verdict"] != "PASS":
         raise PermissionError(f"verdict is {reh['verdict']['verdict']}: only a PASS is pushed")
+    text_now, params_now, _e, _q = run_inputs(run)
+    if canon.sha256_text(text_now) != reh["write_sha256"] or \
+            canon.sha256_text(json.dumps(params_now, sort_keys=True)) != reh.get("params_sha256") or \
+            canon.sha256_file(run / "slice.rl") != reh["slice_sha256"]:
+        raise PermissionError("the write, its parameters or the slice changed since the approved rehearsal")
     ap_path = run / "approval.json"
     if not ap_path.exists():
         raise PermissionError("no approval.json: run `dryrun approve RUN` first")
@@ -175,13 +183,14 @@ def do_push(run: Path, db: Neo4j, env_file: Path) -> dict[str, Any]:
         raise PermissionError("already pushed (push.json): re-run the rehearsal for a new push")
     write, params, _expect, qs = run_inputs(run)
     R = rehearse.rehearse(run / "slice.rl", write, params, qs, reh["expect"], run, reduce=False)
-    if change_ids(R["changes"]) != change_ids(reh["changes"]):
-        raise RuntimeError("the change set differs from the approved rehearsal")
+    if change_ids(R["changes"]) != change_ids(reh["changes"]) or R["post_canon_sha256"] != reh.get("post_canon_sha256"):
+        raise PermissionError("the change set or the post-state differs from the approved rehearsal")
     if R["push_gap"]:
         raise PermissionError("push gap is not empty")
     P = push.push_and_parity(run, env_file, db, run / "slice.rl", R["statements"], params, R["_changes"], R["_s0"],
                              R["_s1"], R["_keyer"], qs, reh["before"], reh["after"])
     P["approved_by"] = ap["approved_by"]
+    P["record_sha256_approved"] = ap["record_sha256"]
     if "report" in P:
         P["record_sha256_after"] = record.add_push(run / "record.rl", P)
     save(run / "push.json", P)
@@ -201,8 +210,8 @@ def do_verify(run: Path, db: Neo4j) -> dict[str, Any]:
 
 def change_ids(changes: list[dict[str, Any]]) -> list[tuple[Any, ...]]:
     """A change set's identity for comparisons: kind, merge key, property, label and the new value."""
-    return [(c["kind"], c["key"], c.get("prop"), c.get("label"), json.dumps(c.get("new"), sort_keys=True, default=str))
-            for c in changes]
+    return [(c["kind"], c["key"], c.get("prop"), c.get("label"), c.get("rtype"),
+             json.dumps([c.get("new"), c.get("labels"), c.get("props")], sort_keys=True, default=str)) for c in changes]
 
 
 def neo4j(env_file: Path | None = None) -> Neo4j:

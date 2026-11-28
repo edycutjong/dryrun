@@ -182,7 +182,9 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
         scratch.unlink()
     shutil.copyfile(slice_path, scratch)
     conn = relate.connect(database=str(scratch))
-    R: dict[str, Any] = {"statements": statements, "params": params, "expect": sorted(expect)}
+    R: dict[str, Any] = {"statements": statements, "params": params, "expect": sorted(expect),
+                         "write_sha256": canon.sha256_text(write),
+                         "order": "deterministic: changes sorted by kind, merge key, property; no shuffle, no seed"}
     try:
         cl = classify(conn, statements, params)
         R["classification"] = cl.to_json()
@@ -227,6 +229,7 @@ def rehearse(slice_path: Path, write: str, params: dict[str, Any], questions: li
             return R
         s1, after = out
         R["after"] = after
+        R["post_canon_sha256"] = canon_hash(s1, keyer)
         changes = diff(s0, s1, keyer)
         kc = kind_counts(changes)
         cc = {kind: {"change_set": kc.get(kind, 0), "counter": stats.get(ctr, 0)}
