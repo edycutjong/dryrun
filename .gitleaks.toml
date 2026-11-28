@@ -1,0 +1,8 @@
+# Default rules plus one reviewed allowance (2026-11-28): the Relate docs graph quotes a curl example with the
+# placeholder credentials "ada:example-password"; the browser tab's slice export (site/try/data/) carries that text.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "placeholder credentials quoted from the published Relate docs"
+regexes = ['''ada:example-password''']
