@@ -51,9 +51,12 @@ def cmd_init(a: argparse.Namespace) -> int:
         return 0
     pw = os.environ.get("NEO4J_PASSWORD") or "dryrun-local-demo"
     env.parent.mkdir(parents=True, exist_ok=True)
-    env.write_text(f"NEO4J_URI=http://127.0.0.1:{port}\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD={pw}\nNEO4J_DATABASE=neo4j\n",
-                   encoding="utf-8")
-    env.chmod(0o600)
+    # The Relate CLI and the Neo4j driver read this file, so the password is stored as text by design. It is created
+    # owner-only (0600) before any byte is written, so there is no window where another user can read it.
+    fd = os.open(env, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    os.fchmod(fd, 0o600)  # O_CREAT's mode does not apply to a file that already existed (--force)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(f"NEO4J_URI=http://127.0.0.1:{port}\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD={pw}\nNEO4J_DATABASE=neo4j\n")
     print(f"wrote {env} (chmod 600) for the docker compose Neo4j on 127.0.0.1:{port}")
     return 0
 
