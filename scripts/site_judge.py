@@ -21,7 +21,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from site_landing import QUOTES, RUN_META, code, e, n, s2
+from site_landing import QUOTES, RUN_META, code, e, n, s2, where
 
 from dryrun.trials_report import _cell, _latest
 
@@ -50,8 +50,19 @@ def plain(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("**", "")).strip()
 
 
+def src(doc: str, q: str) -> str:
+    """The file a quote is shown as coming from: "README.md" means the README or a docs page it links (site_landing.DOCSET)."""
+    if doc != "README.md":
+        return doc
+    for d in ("README.md", "docs/HOW-IT-WORKS.md", "docs/EVIDENCE.md"):
+        if plain(q) in plain(text(d)):
+            return d
+    raise AssertionError(("quote in no doc", q[:70]))
+
+
 def quoted(doc: str, q: str) -> str:
     """A sentence that must appear verbatim (after plain()) in a committed doc; returned as HTML with code spans."""
+    doc = src(doc, q)
     assert plain(q) in plain(text(doc)), (doc, q[:70])
     return code(q)
 
@@ -466,7 +477,7 @@ def facts(F: dict[str, Any], calls: list[tuple[str, str, str, str, str]], wasm: 
     G["total"] = sum(c["points"] for c in crit["criteria"])
     assert G["total"] == 100 and len(crit["criteria"]) == 5, crit
     G["rec"] = records(F)
-    readme = text("README.md")
+    readme = "\n".join(text(d) for d in ("README.md", "docs/HOW-IT-WORKS.md", "docs/EVIDENCE.md"))  # README first, then the docs it links
     # the no-Docker path, timed on a fresh clone
     fc = text("evidence/fresh-clone-p1e-2026-11-28.txt")
     G["sync_s"] = float(grab(r"^uv sync -q .* ([\d.]+) total$", fc, "uv sync time").group(1))
@@ -735,7 +746,7 @@ def c_relate(F: dict[str, Any], G: dict[str, Any], c: dict[str, Any]) -> str:
                 cmd(f'.tools/relate-1.4.0/relate query --database {rc["path"]} --read-only "{trace_q}"', 2)
                 + f'<p class="note">The Relate CLI comes from <code>bash scripts/install_relate.sh</code> (pinned, signature-checked; {flink("JUDGE.md")} has a '
                   f'<code>uv run python</code> one-liner if you would rather not install it).</p>'))
-    o.append(ev("ev-mode", items[2][1], "single file", f'<p>{mode}</p>' + srcs(flink("README.md", "README.md · How it uses Relate"), flink("runs/demo/slice.rl"), flink("records/"))))
+    o.append(ev("ev-mode", items[2][1], "single file", f'<p>{mode}</p>' + srcs(flink("docs/HOW-IT-WORKS.md", "docs/HOW-IT-WORKS.md · How it uses Relate"), flink("runs/demo/slice.rl"), flink("records/"))))
     cs = G["cf_split"]
     o.append(ev("ev-pins", items[3][1], f'{len(G["pinned"])} <span class="u">pinned questions</span>',
                 f'<p>A pinned question is a read the team relies on, saved as a plain <code>.cypher</code> file. The slice is every question\'s scope plus '
@@ -831,8 +842,8 @@ def c_useful(F: dict[str, Any], G: dict[str, Any], c: dict[str, Any], trials: di
 
 
 def c_docs(F: dict[str, Any], G: dict[str, Any], c: dict[str, Any]) -> str:
-    readme = text("README.md")
-    dk = grab(r"\*\*With Docker, the full round trip\*\*.*?```bash\n(.*?)```", readme, "docker block", re.S)
+    readme = "\n".join(text(d) for d in ("README.md", "docs/HOW-IT-WORKS.md", "docs/EVIDENCE.md"))  # README first, then the docs it links
+    dk = grab(r"\*\*The full round trip\*\*.*?```bash\n(.*?)```", readme, "docker block", re.S)
     docker_block = re.sub(r" \([\d.]+ GB unpacked on the reference machine\)", "", dk.group(1).rstrip("\n"))  # no committed file measures it
     assert "GB" not in docker_block
     assert "docker compose up -d" in docker_block and "uv run dryrun demo" in docker_block
@@ -843,7 +854,10 @@ def c_docs(F: dict[str, Any], G: dict[str, Any], c: dict[str, Any]) -> str:
     for ln in nodock.splitlines()[1:]:
         assert strip_comment(ln) in readme, ln
     docs = [
-        ("README.md", "the problem, the verdicts, how it uses Relate, the measured trials with their caveats, setup"),
+        ("README.md", "the problem, a 60-second run, how it uses Relate, the verdicts, the results with their caveat, setup"),
+        ("docs/HOW-IT-WORKS.md", "every verdict rule, the push-gap rules, the refuse list, the seven Relate capabilities, every command"),
+        ("docs/EVIDENCE.md", "every measured number in full: the trials and their caveats, the demo, the browser tab, the spike"),
+        ("docs/COMPARISON.md", "the neighbouring entries that check a change before it lands, and the boundary with each"),
         ("JUDGE.md", "the five-minute path: what to open, what to run, where each number lives"),
         ("DEMO.md", f"{G['demo_rows']} rows: each README figure, the file it comes from and the command that re-runs it"),
         ("docs/DISCLOSURE.md", "what was adapted from the author's earlier entry, with the origin commit"),
@@ -959,10 +973,10 @@ LIMIT_FILES = {"Writes re-read with today's reader": "evidence/reclassify-trial-
 def honest(F: dict[str, Any], G: dict[str, Any]) -> str:
     rc = text(LIMIT_FILES["Writes re-read with today's reader"])
     assert re.search(r"^writes found 166$", rc, re.M) and re.search(r"^writes whose classification changed: 7$", rc, re.M)
-    lead = "".join(f'<li><p class="hl">{e(k)}</p><p class="hq">{code(q)}</p><p class="hs">{flink("README.md")}</p></li>' for k, q in QUOTES)
+    lead = "".join(f'<li><p class="hl">{e(k)}</p><p class="hq">{code(q)}</p><p class="hs">{flink(where(q))}</p></li>' for k, q in QUOTES)
     groups = []
     for g, rows in LIMITS:
-        li = "".join(f'<li><p class="hl">{e(lab)}</p><p class="hq">{"…" if q[:1].islower() else ""}{quoted(doc, q)}</p><p class="hs">{flink(doc)}'
+        li = "".join(f'<li><p class="hl">{e(lab)}</p><p class="hq">{"…" if q[:1].islower() else ""}{quoted(doc, q)}</p><p class="hs">{flink(src(doc, q))}'
                      + (f' · {flink(LIMIT_FILES[lab])}' if lab in LIMIT_FILES else "") + '</p></li>' for lab, doc, q in rows)
         groups.append(f'<div class="lg"><h3>{e(g)}</h3><ul class="lim">{li}</ul></div>')
     full = {r["scenario"]: r["rebuild_ms_median"] for r in G["wasm"]["results"] if r["write"] is None}

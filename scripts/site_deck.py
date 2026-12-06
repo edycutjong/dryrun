@@ -284,7 +284,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
 <h2 class="s-h2">What this does not prove</h2>
 <div class="s-qs">{qs}</div>
 <div class="s-reuse"><p>Reuse: {F['reused']} Witness files copied, ddmin re-implemented. <code>docs/DISCLOSURE.md</code></p></div>""",
-        notes(*[f"README: “{L.code(q)}”" for _, q in QUOTES],
+        notes(*[f"{L.where(q)}: “{L.code(q)}”" for _, q in QUOTES],
               f"Dry run and Witness are separate entries by the same author. The {F['reused']} copied files (build and CI configuration, and the licence text) are listed with their origin commit; the ddmin "
               "reduction and the rollback trial loop are techniques first built in Witness, re-implemented here as new code.")))
 

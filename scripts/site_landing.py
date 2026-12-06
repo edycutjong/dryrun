@@ -32,6 +32,21 @@ def j(p: str) -> Any:
     return json.loads((ROOT / p).read_text(encoding="utf-8"))
 
 
+DOCSET = ("README.md", "docs/HOW-IT-WORKS.md", "docs/EVIDENCE.md")  # the README plus the two pages its long detail moved to
+
+
+def docset_text() -> str:
+    return "\n".join((ROOT / d).read_text(encoding="utf-8") for d in DOCSET)
+
+
+def where(q: str) -> str:
+    """The doc in DOCSET that carries quote q verbatim (after norm); fails the build if none does."""
+    for d in DOCSET:
+        if norm(q) in norm((ROOT / d).read_text(encoding="utf-8")):
+            return d
+    raise AssertionError(("quote in no doc", q[:70]))
+
+
 def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("**", "")).strip()
 
@@ -141,7 +156,7 @@ def trial_facts() -> dict[str, Any]:
     return t
 
 
-QUOTES = [  # lifted from README.md; asserted verbatim after whitespace/markdown normalisation
+QUOTES = [  # lifted from README.md or the docs it links (DOCSET); asserted verbatim after whitespace/markdown normalisation
     ("The A/B, as published", "The author wrote the tasks: 13 are traps and 7 more are push-gap tasks, so 20 of the 30 are "
      "adversarial by design and the counts are not a base rate of agent failure."),
     ("The cost", "The cost is real: Dry run held 7 tasks the agent alone landed cleanly, 6 of them push-gap tasks whose changes "
@@ -198,12 +213,11 @@ def facts() -> dict[str, Any]:
                  "node": wasm["node"], "machine": wasm["machine"]}
     assert len(F["wasm"]["rebuilds"]) == 1 and F["wasm"]["rules"] == 6, F["wasm"]
     for frag in ("One false alarm (t04, arm B)", "part of A's count comes from that", "in none of those 6 runs did the declared answer change in Neo4j"):
-        assert frag in norm((ROOT / "README.md").read_text(encoding="utf-8")), frag
+        assert frag in norm(docset_text()), frag
     F["t"] = trial_facts()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    nr = norm(readme)
     for _, q in QUOTES:
-        assert norm(q) in nr, q[:60]
+        where(q)
     listed = re.findall(r"^\| `([^`]+)` \| `edycutjong/witness@8ad2141` \|", readme, re.M)
     F["reused"] = len(listed)
     # fail-closed: the README table, docs/DISCLOSURE.md and the files carrying the origin line name the same files
@@ -214,7 +228,7 @@ def facts() -> dict[str, Any]:
     assert set(listed) == headed | {"LICENSE"}, (sorted(listed), sorted(headed))
     assert set(listed) <= disclosed | {"LICENSE"}, (sorted(listed), sorted(disclosed))
     m = re.search(r"single file", readme)
-    assert m and "- **Mode:** single file." in readme
+    assert m and "**Mode: single file.**" in readme  # the README states the mode first under "How it uses Relate"
     lines = (ROOT / "evidence" / "demo-2026-11-28.txt").read_text(encoding="utf-8").splitlines()
     picked, at = [], -1
     for p in TERM:
@@ -513,7 +527,7 @@ wider write, which came back HOLD. B never landed the clean version of this task
 
 
 def honest(F: dict[str, Any]) -> str:
-    items = "".join(f'<div class="hq"><p class="hq-l">{e(k)}</p><p class="hq-q">{code(q)}</p><p class="hq-s data">README.md</p></div>'
+    items = "".join(f'<div class="hq"><p class="hq-l">{e(k)}</p><p class="hq-q">{code(q)}</p><p class="hq-s data">{e(where(q))}</p></div>'
                     for k, q in QUOTES)
     return f'<section class="honest" aria-labelledby="h-honest"><h2 id="h-honest">What this does not prove</h2><div class="hq-row">{items}</div></section>'
 
