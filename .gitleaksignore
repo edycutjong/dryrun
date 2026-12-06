@@ -16,3 +16,5 @@ aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:generic-api
 aec1d07098b8e9c641dba3cf6b5ac204fe0446dc:data/docs-graph.seed.cypher:generic-api-key:3876
 # Reviewed 2026-11-28: the install log prints the public Relate release-signing key fingerprint. No secret.
 9c7b2a44c3e0e0fe4074a19941107cda38a26558:evidence/fresh-clone-2026-11-28.txt:generic-api-key:3
+# Reviewed 2026-12-06: the public Relate release-signing key fingerprint printed by the signature check in a fresh-clone log. No secret.
+224a7bdb5f250d8579e227ddce4ef4a643b34aff:evidence/fresh-clone-p7-2026-11-28.txt:generic-api-key:22
