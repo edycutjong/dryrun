@@ -1,0 +1,43 @@
+{
+  "what": "The Relate hackathon's judging criteria, as published. scripts/build_site.py reads this file for the judge page (site/judge/); nothing here is a score.",
+  "source": "https://relate.devpost.com/",
+  "rules": "https://relate.devpost.com/rules",
+  "note": "Questions are quoted verbatim from the Devpost listing's Judging Criteria; Official Rules section 5 carries the same point values (100 points in all).",
+  "criteria": [
+    {
+      "id": "relate",
+      "name": "Relate and connected context",
+      "short": "Relate",
+      "points": 30,
+      "question": "How effectively does the project use Relate’s graph relationships to support its main use case? This includes how easily judges can use the submission of instructions, running, and exploring with Relate working as described."
+    },
+    {
+      "id": "function",
+      "name": "Functionality and completeness",
+      "short": "Works",
+      "points": 25,
+      "question": "How much of the project’s core use case works?"
+    },
+    {
+      "id": "useful",
+      "name": "Usefulness",
+      "short": "Useful",
+      "points": 20,
+      "question": "How clearly does the project address a real problem for an intended user? Who benefits and the does the project clearly show this."
+    },
+    {
+      "id": "docs",
+      "name": "Documentation and reproducibility",
+      "short": "Docs",
+      "points": 15,
+      "question": "How clearly does the README explain the project and how to try it?"
+    },
+    {
+      "id": "creative",
+      "name": "Creativity",
+      "short": "Creative",
+      "points": 10,
+      "question": "How fresh is the project idea or its use of Relate? Higher scores go to projects that present an original idea or an inventive way to use Relate."
+    }
+  ]
+}

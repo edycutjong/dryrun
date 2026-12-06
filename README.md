@@ -6,9 +6,9 @@
 
   <br/>
 
+  [![Every number](https://img.shields.io/badge/📊_Every-Number-ece5d0?style=for-the-badge)](https://dryrun.edycu.dev/judge/)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-45cc85?style=for-the-badge)](https://dryrun.edycu.dev)
   [![Try in the browser](https://img.shields.io/badge/🧪_Try-In_the_tab-f2b33d?style=for-the-badge)](https://dryrun.edycu.dev/try/)
-  [![Every number](https://img.shields.io/badge/📊_Every-Number-ece5d0?style=for-the-badge)](https://dryrun.edycu.dev/judge/)
   [![Built for Relate](https://img.shields.io/badge/Devpost-Relate_hackathon-8b5cf6?style=for-the-badge)](https://relate.devpost.com/)
 
   <br/>
@@ -18,9 +18,9 @@
   ![Neo4j](https://img.shields.io/badge/Neo4j_Community-008CC1?style=flat&logo=neo4j&logoColor=white)
   ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
   ![MCP](https://img.shields.io/badge/MCP-server-black?style=flat)
-  [![Release](https://img.shields.io/github/v/release/edycutjong/dryrun?style=flat&color=45cc85)](https://github.com/edycutjong/dryrun/releases/latest)
   [![CI/CD](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml)
   [![License](https://img.shields.io/badge/License-Apache_2.0-yellow)](LICENSE)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/dryrun?style=flat&color=45cc85)](https://github.com/edycutjong/dryrun/releases/latest)
 
 </div>
 
@@ -51,7 +51,7 @@ The cost is real: Dry run held 15 tasks and the agent alone held 4. Read the 0 w
 **Live:** https://dryrun.edycu.dev. The tab at [`/try/`](https://dryrun.edycu.dev/try/) rebuilds the committed
 slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun.edycu.dev/judge/).
 
-**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a primed uv cache: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun.edycu.dev/try/). Full round trip with Docker: [Getting Started](#-getting-started).
+**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a fresh clone, after a 0.51 s `uv sync`: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun.edycu.dev/try/). Full round trip with Docker: [Getting Started](#-getting-started).
 
 **Judging in five minutes?** [`JUDGE.md`](JUDGE.md) is the short path: what to open, what to run, where each number lives.
 
@@ -405,7 +405,7 @@ through only after a person runs `dryrun approve <run>`.
 ones). Step by step: `dryrun pull --write W --out RUN`, `dryrun rehearse RUN [--expect ID…]` (exit 0 PASS, 3 HOLD,
 4 INCOMPLETE, 5 REFUSED, 6 UNCHECKED from `replay --write`; 2 for a refused pull, approve or push; 8 when Neo4j does not answer; a write still running after `--write-timeout`, default 60 s,
 ends HOLD; a pull still running after `DRYRUN_PULL_TIMEOUT`, default 120 s, ends INCOMPLETE and its queries are stopped on Neo4j), `dryrun approve RUN`, `dryrun push RUN`, `dryrun verify RUN` (exit 1 on a parity mismatch, with the rows on
-each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28-p6b.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
+each side in `RUN/parity-mismatch.json` and a `.rl` repro beside it). The last full run: `evidence/pytest-2026-11-28-p7.txt`. With colima, clone under your home directory: by default colima mounts only `$HOME` into its VM, and the
 seed service's bind mounts may arrive empty otherwise.
 
 The spike (`bench/spike.py`) still runs:
@@ -427,7 +427,7 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 ## 🧪 Testing & CI
 
 ```bash
-uv run pytest -rs     # 84 passed on the last full run: evidence/pytest-2026-11-28-p6b.txt
+uv run pytest -rs     # 84 passed on the last full run: evidence/pytest-2026-11-28-p7.txt
 ```
 
 The [CI/CD Pipeline](.github/workflows/ci.yml) runs six stages on every push and pull request; stage 6 runs only on `main`, after stages 1–5 pass:

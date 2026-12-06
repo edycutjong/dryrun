@@ -62,3 +62,15 @@ code, pre, .data { font-family: var(--font-data); font-size: .88em; }
 
 .chip { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--rule); border-radius: 999px; font-family: var(--mono, monospace); font-size: 12px; color: var(--muted); text-decoration: none; }
 .chip:hover, .chip:focus-visible { color: var(--ink, inherit); border-color: currentColor; }
+
+/* Narrow screens: brand and the four nav links stay on one line (no second header row at 320-480px). */
+@media (max-width: 480px) {
+  .top { gap: 8px; }
+  .top .brand { font-size: 19px; gap: 8px; }
+  .top .nav { gap: 0; }
+  .top .nav a { font-size: 15px; letter-spacing: .05em; padding: 8px 6px; }
+}
+@media (max-width: 340px) {
+  .top .brand { font-size: 17px; }
+  .top .nav a { font-size: 14px; letter-spacing: .03em; padding: 8px 5px; }
+}
