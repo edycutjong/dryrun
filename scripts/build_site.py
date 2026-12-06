@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from dryrun.trials_report import _cell, _latest  # noqa: E402
 
-SITE_URL = "https://dryrun-phi.vercel.app"
+SITE_URL = "https://dryrun.edycu.dev"
 # cache-buster for link previews: a content hash of the served card, so a changed card gets a new URL
 OG_V = __import__("hashlib").sha256((ROOT / "site" / "og-image.png").read_bytes()).hexdigest()[:10]
 

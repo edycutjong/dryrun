@@ -1,12 +1,12 @@
 name: Live check
 
 # The links judges click must answer: the landing page, the in-browser try page and its data, the every-number page,
-# the deck and the social card on https://dryrun-phi.vercel.app. Daily, after each release, and on demand.
+# the deck and the social card on https://dryrun.edycu.dev. Daily, after each pipeline run, and on demand.
 on:
   schedule:
     - cron: '17 6 * * *'
   workflow_run:
-    workflows: ["Release"]
+    workflows: ["CI/CD Pipeline"]
     types: [completed]
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
       - name: Every judge-facing URL answers 200 with the expected page
         run: |
           set -euo pipefail
-          base=https://dryrun-phi.vercel.app
+          base=https://dryrun.edycu.dev
           fail=0
           check() {  # path, a string the page must contain ('' = any body)
             code=$(curl -sSL -o /tmp/body -w '%{http_code}' --retry 3 --retry-delay 5 "$base$1" || echo 000)

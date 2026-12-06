@@ -7,7 +7,7 @@ record per run.
 
 | You want to | Do this |
 |---|---|
-| See it with no install | Open https://dryrun-phi.vercel.app, then the **Try it** tab (https://dryrun-phi.vercel.app/try/, Relate WASM rebuilds the slice in your browser and re-asks the pinned questions) and the **Evidence** page (https://dryrun-phi.vercel.app/judge/: every number, with the file and command that re-runs it) |
+| See it with no install | Open https://dryrun.edycu.dev, then the **Try it** tab (https://dryrun.edycu.dev/try/, Relate WASM rebuilds the slice in your browser and re-asks the pinned questions) and the **Evidence** page (https://dryrun.edycu.dev/judge/: every number, with the file and command that re-runs it) |
 | Run it, no Docker | `uv sync && uv run dryrun demo --no-docker` replays the three committed rehearsals from their slices |
 | Run the full round trip | `docker compose up -d && uv sync && uv run dryrun demo --yes` (real Neo4j: pull, rehearse, push, parity) |
 | Open a rehearsal record in plain Relate | `relate query --database records/demo-pass.rl --read-only "MATCH (r:DryRunRecord) RETURN r.verdict"` (the Relate CLI: `bash scripts/install_relate.sh` puts the pinned, signature-checked 1.4.0 at `.tools/relate-1.4.0/relate`; `dryrun demo` runs it for you). Without the CLI, after `uv sync`: `uv run python -c "import relate; c = relate.connect(database='records/demo-pass.rl', read_only=True); print(c.execute('MATCH (r:DryRunRecord) RETURN r.verdict AS v').fetchall())"` |

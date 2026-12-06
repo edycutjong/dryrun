@@ -18,7 +18,7 @@ from site_landing import QUOTES, e, frame, lv, n, s2, track
 
 ROOT = Path(__file__).resolve().parent.parent
 PARTS = Path(__file__).resolve().parent / "site"
-LIVE = "https://dryrun-phi.vercel.app/"
+LIVE = "https://dryrun.edycu.dev/"
 
 
 def stmap(*steps: str) -> str:
@@ -122,7 +122,7 @@ def deck(F: dict[str, Any], chip: str) -> str:
 <div class="s-cover-foot">
 <div class="s-term" data-stage><p class="s-term-bar data">dryrun demo --yes <span class="s-rec">recorded 2026-11-28 07:16 WIB</span></p>
 <pre class="data">{term_lines(F, ["verdict: HOLD  (held on: answers)", "changed [UNASKED] lock-file-sections", "(10 of the 11 changes"])}</pre></div>
-<div class="s-qr-box"><div class="s-qr" data-stage>{qr}</div><p class="data">dryrun-phi.vercel.app</p></div>
+<div class="s-qr-box"><div class="s-qr" data-stage>{qr}</div><p class="data">dryrun.edycu.dev</p></div>
 <img class="s-icon" src="../icon.svg" width="120" height="120" alt="Dry run icon">
 </div>""", notes(
         "Agents can write Cypher straight into a graph. The write on screen is a scripted bulk rename that looks right: a scenario file, "
@@ -299,10 +299,10 @@ uv sync
 uv run dryrun demo
 
 <span class="tl gap"># no Docker: the committed rehearsals</span>uv run dryrun demo --no-docker</pre></div>
-<div class="s-qr-box s-qr-lg"><div class="s-qr" data-stage>{qr}</div><p class="data">dryrun-phi.vercel.app</p>
+<div class="s-qr-box s-qr-lg"><div class="s-qr" data-stage>{qr}</div><p class="data">dryrun.edycu.dev</p>
 <p class="s-links data">/try/ · in your browser<br>/judge/ · the evidence</p></div>
 </div>
-<p class="s-url data">dryrun-phi.vercel.app</p>""", notes(
+<p class="s-url data">dryrun.edycu.dev</p>""", notes(
         f"Clone, start Neo4j with Docker, run the demo: pull, rehearse, hold, push, parity. The demo itself takes 10–13 s on an M1 Max once Neo4j is up "
         f"and seeded: {t_rec} s recorded, {t_fc} s from a fresh clone and {t_fd} s wall-clock including uv run on another.",
         f"Or open the tab and edit the write yourself. Every measured number in this deck has a file in evidence/ or runs/ (the {F['reused']}-file reuse count is in docs/DISCLOSURE.md).")))

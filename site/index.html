@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dry run — rehearse an agent&#x27;s Neo4j write in Relate before it lands</title><meta name="description" content="Dry run rehearses an agent&#x27;s Neo4j write in Relate first: which pinned answers would change, and what relate push cannot carry, before anything lands."><meta name="author" content="edycutjong"><meta name="theme-color" content="#1F2620">
-<link rel="icon" href="icon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Dry run"><meta property="og:title" content="Dry run — rehearse an agent's Neo4j write in Relate before it lands"><meta property="og:description" content="Rehearse an agent's Neo4j write in Relate first: which pinned answers change, and what push cannot carry."><meta property="og:url" content="https://dryrun-phi.vercel.app/"><meta property="og:image" content="https://dryrun-phi.vercel.app/og-image.png?v=0996288e9f"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after a scripted bulk fix; HOLD, nothing pushed"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dryrun-phi.vercel.app/og-image.png?v=0996288e9f">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><meta property="og:type" content="website"><meta property="og:site_name" content="Dry run"><meta property="og:title" content="Dry run — rehearse an agent's Neo4j write in Relate before it lands"><meta property="og:description" content="Rehearse an agent's Neo4j write in Relate first: which pinned answers change, and what push cannot carry."><meta property="og:url" content="https://dryrun.edycu.dev/"><meta property="og:image" content="https://dryrun.edycu.dev/og-image.png?v=0996288e9f"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dry run: the pinned question lock-file-sections goes from 10 rows to 0 after a scripted bulk fix; HOLD, nothing pushed"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dryrun.edycu.dev/og-image.png?v=0996288e9f">
 <link rel="preload" href="assets/fonts/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/commit-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><style>/* Dry run landing. Direction: a signal-box mimic panel. Lamp colours carry one meaning each:
@@ -369,6 +369,24 @@ body.landing .nav a[aria-current="page"]:hover { border-color: var(--muted); bac
   .run *, .term-body .ln { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }
   .levers, .replay, .tab-foot .btn, .copy, .skip { display: none; }
   details > p { display: block; }
+}
+
+/* ------------------------------------------------------------------ one column edge
+   The header, the receipts band and the footer share the sections' content edge, so their left and right lines meet the
+   same column as the copy at every width (bands keep their full-width background and rules). */
+body.landing .top, body.landing .foot, .receipts {
+  padding-left: max(var(--pad), calc((100% - var(--w)) / 2)) !important;
+  padding-right: max(var(--pad), calc((100% - var(--w)) / 2)) !important;
+}
+body.landing .foot p { max-width: var(--w); }
+.receipts > .rc-cell:first-child { padding-left: 0; }
+.receipts > .rc-cell:last-child { padding-right: 0; }
+@media (max-width: 1100px) {
+  .receipts > .rc-cell:nth-child(odd) { padding-left: 0; }
+  .receipts > .rc-cell:nth-child(even) { padding-right: 0; }
+}
+@media (max-width: 640px) {
+  .receipts > .rc-cell { padding-left: 0; padding-right: 0; }
 }
 </style></head><body class="landing">
 <a class="skip" href="#main">Skip to content</a>
