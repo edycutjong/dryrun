@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="Dry run icon" width="144">
+  <img src="docs/assets/icon-animated.svg" alt="Dry run icon" width="144">
   <h1>Dry run 🔦</h1>
   <p><em>Rehearse an agent's Neo4j write in Relate before it lands: see which pinned answers change, and what push cannot carry.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="Dry run: the bulk fix looks fine. 10 sections naming the lock files would lose them. Nobody asked for that." width="100%">
@@ -10,7 +10,9 @@
   [![Demo video](https://img.shields.io/badge/▶_Demo-Video_1:58-f0503a?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/1NaNSytkgWI)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-45cc85?style=for-the-badge)](https://dryrun.edycu.dev)
   [![Try in the browser](https://img.shields.io/badge/🧪_Try-In_the_tab-f2b33d?style=for-the-badge)](https://dryrun.edycu.dev/try/)
-  [![Built for Relate](https://img.shields.io/badge/Devpost-Relate_hackathon-8b5cf6?style=for-the-badge)](https://relate.devpost.com/)
+  [![Devpost](https://img.shields.io/badge/Devpost-Submission-003E54?style=for-the-badge&logo=devpost&logoColor=white)](https://devpost.com/software/dry-run-rehearse-agent-writes-to-neo4j-in-relate)
+  [![dev.to](https://img.shields.io/badge/dev.to-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/my-agents-cypher-write-looked-fine-a-rolled-back-rehearsal-said-otherwise-3gcb)
+  [![X post](https://img.shields.io/badge/X-Thread-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2129667980258881766)
 
   <br/>
 
