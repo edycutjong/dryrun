@@ -29,6 +29,8 @@
 
 ## 📸 See it in Action
 
+<p align="center"><img src="docs/assets/broll.gif" alt="Dry run, replayed from the recorded demo run: the scripted bulk rename looks fine, the pinned question lock-file-sections goes from 10 rows to 0, the write is rehearsed in a Relate transaction and rolled back, HOLD; then the dedupe write: relate push cannot carry 172 of 215 changes, HOLD" width="100%"></p>
+
 **For the engineer whose agent writes Cypher to a production Neo4j graph, and for the agent.** An agent's write can run
 cleanly and still change an answer the team relies on: a *pinned question*, a read query saved as must-not-change, the kind
 behind a dashboard tile, an alert or a RAG retrieval. Dry run runs before the write lands. It does five things:
