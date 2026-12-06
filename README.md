@@ -10,6 +10,7 @@
   [![Demo video](https://img.shields.io/badge/▶_Demo-Video_1:58-f0503a?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/1NaNSytkgWI)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-45cc85?style=for-the-badge)](https://dryrun.edycu.dev)
   [![Try in the browser](https://img.shields.io/badge/🧪_Try-In_the_tab-f2b33d?style=for-the-badge)](https://dryrun.edycu.dev/try/)
+  [![Hackathon](https://img.shields.io/badge/Hackathon-Relate_by_Neo4j-8b5cf6?style=for-the-badge&logo=devpost&logoColor=white)](https://relate.devpost.com/)
   [![Devpost](https://img.shields.io/badge/Devpost-Submission-003E54?style=for-the-badge&logo=devpost&logoColor=white)](https://devpost.com/software/dry-run-rehearse-agent-writes-to-neo4j-in-relate)
   [![dev.to](https://img.shields.io/badge/dev.to-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/my-agents-cypher-write-looked-fine-a-rolled-back-rehearsal-said-otherwise-3gcb)
   [![X post](https://img.shields.io/badge/X-Thread-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2129667980258881766)
@@ -463,6 +464,10 @@ The runs up to 2026-11-28 show red because Actions jobs did not start on this ac
 - Live: https://dryrun.edycu.dev (tab: `/try/`, every number: `/judge/`).
 - Reproduce every number: [`DEMO.md`](DEMO.md).
 - Demo video (1:58, English captions, chapters): https://youtu.be/1NaNSytkgWI
+- Hackathon: [Relate by Neo4j Hackathon](https://relate.devpost.com/) on Devpost.
+- Submission: https://devpost.com/software/dry-run-rehearse-agent-writes-to-neo4j-in-relate
+- Write-up: https://dev.to/edycutjong/my-agents-cypher-write-looked-fine-a-rolled-back-rehearsal-said-otherwise-3gcb
+- X thread: https://x.com/edycutjong/status/2129667980258881766
 
 
 ## 🤖 AI use, third-party tools, keys
