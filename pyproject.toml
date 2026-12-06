@@ -1,7 +1,7 @@
 # Adapted from edycutjong/witness@8ad2141:pyproject.toml (Apache-2.0, same author)
 [project]
 name = "dryrun"
-version = "0.2.1"
+version = "0.2.2"
 description = "Before an agent's write reaches Neo4j: rehearse it in Relate, see which pinned answers change, push only what was rehearsed."
 readme = "README.md"
 license = "Apache-2.0"
