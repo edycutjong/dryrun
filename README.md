@@ -7,6 +7,7 @@
   <br/>
 
   [![Every number](https://img.shields.io/badge/📊_Every-Number-ece5d0?style=for-the-badge)](https://dryrun.edycu.dev/judge/)
+  [![Demo video](https://img.shields.io/badge/▶_Demo-Video_1:58-f0503a?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/1NaNSytkgWI)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-45cc85?style=for-the-badge)](https://dryrun.edycu.dev)
   [![Try in the browser](https://img.shields.io/badge/🧪_Try-In_the_tab-f2b33d?style=for-the-badge)](https://dryrun.edycu.dev/try/)
   [![Built for Relate](https://img.shields.io/badge/Devpost-Relate_hackathon-8b5cf6?style=for-the-badge)](https://relate.devpost.com/)
@@ -459,7 +460,7 @@ The runs up to 2026-11-28 show red because Actions jobs did not start on this ac
 
 - Live: https://dryrun.edycu.dev (tab: `/try/`, every number: `/judge/`).
 - Reproduce every number: [`DEMO.md`](DEMO.md).
-- Demo video: the link is added at submission.
+- Demo video (1:58, English captions, chapters): https://youtu.be/1NaNSytkgWI
 
 
 ## 🤖 AI use, third-party tools, keys
