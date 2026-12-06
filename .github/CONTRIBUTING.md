@@ -17,6 +17,9 @@ bash scripts/install_relate.sh && docker compose up -d && uv run dryrun init && 
 - `uv run pytest -rs` passes. A change to the rehearsal, push-gap or verdict logic comes with a test that runs against
   real Relate, not a mock.
 - If you change `scripts/build_site.py` or anything it reads, run it and commit the regenerated `site/` files.
+- Write commit messages as `type: summary` (Angular convention). `fix:`/`perf:` release a patch, `feat:` a minor version,
+  `feat!:` or a `BREAKING CHANGE:` footer a major one; `docs:`, `chore:`, `ci:`, `test:`, `refactor:` release nothing.
+  `release.yml` tags after CI passes on `main` and pushes a `chore(release)` commit, so `git pull --rebase` before pushing.
 - Do not commit secrets. `.env.example` holds the only credentials in the tree (a loopback-only demo password).
 - Numbers in docs come from committed files under `evidence/` or `runs/`; do not type a number the repo cannot reproduce.
 

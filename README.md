@@ -18,6 +18,8 @@
   ![Neo4j](https://img.shields.io/badge/Neo4j_Community-008CC1?style=flat&logo=neo4j&logoColor=white)
   ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
   ![MCP](https://img.shields.io/badge/MCP-server-black?style=flat)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/dryrun?style=flat&color=45cc85)](https://github.com/edycutjong/dryrun/releases/latest)
+  [![CI](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml)
   [![License](https://img.shields.io/badge/License-Apache_2.0-yellow)](LICENSE)
 
 </div>
@@ -426,8 +428,18 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 uv run pytest -rs     # 84 passed on the last full run: evidence/pytest-2026-11-28-p6b.txt
 ```
 
-GitHub Actions jobs do not start on this account (a payment failure), so CI shows red on GitHub. The same steps were run
-locally; the log is `evidence/ci-local-2026-11-28.txt` (run at commit 9b94dc4). After that, `ci.yml` gained a `dependency-audit` and a `build` job and a CodeQL workflow was added; those were run locally in `evidence/ci-local-p3-2026-11-28.txt` (ruff, mypy, 69 tests at that time, 84 now, wheel build, site regeneration, pip-audit, gitleaks), and none of the workflows has run on GitHub yet. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
+Six GitHub Actions workflows:
+
+| Workflow | Runs on | What it does |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | push, PR | quality (ruff, mypy, unit tests on real Relate) · round trip (Docker Neo4j, `relate pull`/`push`, spike gates) · gitleaks · pip-audit · build (wheel + site regenerates without drift) |
+| [`codeql.yml`](.github/workflows/codeql.yml) | push, PR, weekly | CodeQL over Python, JavaScript/TypeScript and the workflows |
+| [`release.yml`](.github/workflows/release.yml) | after CI passes on `main` | automatic semantic version from commit messages (`fix:` patch, `feat:` minor, `feat!:` major), writes it to `pyproject.toml`, regenerates the site, tags and publishes the wheel |
+| [`dependency-review.yml`](.github/workflows/dependency-review.yml) | PR | blocks a new dependency with a known vulnerability or an incompatible license |
+| [`gitleaks.yml`](.github/workflows/gitleaks.yml) | weekly, on demand | full-history secret scan |
+| [`live.yml`](.github/workflows/live.yml) | daily, after a release | the live landing, try, judge and deck pages answer 200 |
+
+The runs up to 2026-11-28 show red because Actions jobs did not start on this account then (a payment failure); the same steps were run locally in `evidence/ci-local-2026-11-28.txt` and `evidence/ci-local-p3-2026-11-28.txt`. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
 ## 📁 Project Structure
 

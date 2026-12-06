@@ -33,8 +33,8 @@ the standard licence text and carries no comment.
 `scripts/install_relate.sh` runs the same install checks as the adapted action (both follow the Relate CI guide); it
 is new code, not copied. `NOTICE` and `.gitleaksignore` follow the same format as Witness's; their content is new. The
 GitHub community files (`.github/CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PULL_REQUEST_TEMPLATE.md`,
-`ISSUE_TEMPLATE/*`) and `.github/workflows/release.yml` follow the same templates as Witness's, so headings and
-boilerplate lines match; their project text is Dry run's. `site/.gitignore` is one line (`.vercel`), identical to
+`ISSUE_TEMPLATE/*`) follow the same templates as Witness's, so headings and
+boilerplate lines match; their project text is Dry run's. `.github/workflows/release.yml` (automatic semantic versioning from commit messages, added 2026-12-06) and `.github/workflows/gitleaks.yml` (weekly full-history scan) follow `edycutjong/witness@188a234` (same author, Apache-2.0) and name it in their first line; the release workflow's version-writing and site-regeneration steps are Dry run's. `.github/workflows/dependency-review.yml` and `.github/workflows/live.yml` are new. `site/.gitignore` is one line (`.vercel`), identical to
 Witness's. No file under `src/`, `tests/`, `trials/`, `bench/`, `scripts/` or `data/` was copied: a line-by-line
 comparison with `witness@8ad2141` finds no shared run longer than an import block.
 Everything else was written for Dry run from 2026-11-28.

@@ -1,0 +1,23 @@
+# Follows edycutjong/witness@188a234:.github/workflows/gitleaks.yml (Apache-2.0, same author); see docs/DISCLOSURE.md
+name: gitleaks
+
+# The secret-scan job in ci.yml already scans the full history on every push and PR. This workflow re-scans the whole
+# history weekly (new rules, old commits) and on demand, e.g. right before the repository goes public.
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0   # the point is to scan the past
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

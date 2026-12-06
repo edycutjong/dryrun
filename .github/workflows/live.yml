@@ -1,0 +1,36 @@
+name: Live check
+
+# The links judges click must answer: the landing page, the in-browser try page and its data, the every-number page,
+# the deck and the social card on https://dryrun-phi.vercel.app. Daily, after each release, and on demand.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every judge-facing URL answers 200 with the expected page
+        run: |
+          set -euo pipefail
+          base=https://dryrun-phi.vercel.app
+          fail=0
+          check() {  # path, a string the page must contain ('' = any body)
+            code=$(curl -sSL -o /tmp/body -w '%{http_code}' --retry 3 --retry-delay 5 "$base$1" || echo 000)
+            if [ "$code" != 200 ]; then echo "::error::$1 -> $code"; fail=1; return; fi
+            if [ -n "$2" ] && ! grep -q -- "$2" /tmp/body; then echo "::error::$1 is missing '$2'"; fail=1; return; fi
+            echo "$1 -> 200"
+          }
+          check /        'Dry run'
+          check /try/    'Dry run'
+          check /judge/  'Dry run'
+          check /deck/   'Dry run'
+          check /og-image.png ''
+          exit $fail
