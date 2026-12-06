@@ -6,9 +6,9 @@
 
   <br/>
 
-  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-45cc85?style=for-the-badge)](https://dryrun-phi.vercel.app)
-  [![Try in the browser](https://img.shields.io/badge/🧪_Try-In_the_tab-f2b33d?style=for-the-badge)](https://dryrun-phi.vercel.app/try/)
-  [![Every number](https://img.shields.io/badge/📊_Every-Number-ece5d0?style=for-the-badge)](https://dryrun-phi.vercel.app/judge/)
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-45cc85?style=for-the-badge)](https://dryrun.edycu.dev)
+  [![Try in the browser](https://img.shields.io/badge/🧪_Try-In_the_tab-f2b33d?style=for-the-badge)](https://dryrun.edycu.dev/try/)
+  [![Every number](https://img.shields.io/badge/📊_Every-Number-ece5d0?style=for-the-badge)](https://dryrun.edycu.dev/judge/)
   [![Built for Relate](https://img.shields.io/badge/Devpost-Relate_hackathon-8b5cf6?style=for-the-badge)](https://relate.devpost.com/)
 
   <br/>
@@ -19,7 +19,7 @@
   ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
   ![MCP](https://img.shields.io/badge/MCP-server-black?style=flat)
   [![Release](https://img.shields.io/github/v/release/edycutjong/dryrun?style=flat&color=45cc85)](https://github.com/edycutjong/dryrun/releases/latest)
-  [![CI](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml)
+  [![CI/CD](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/dryrun/actions/workflows/ci.yml)
   [![License](https://img.shields.io/badge/License-Apache_2.0-yellow)](LICENSE)
 
 </div>
@@ -46,10 +46,10 @@ behind a dashboard tile, an alert or a RAG retrieval. Dry run runs before the wr
 the agent alone and **0 of 30** with Dry run. False alarms: 0 and 0. The freeze commit `346e5ba` precedes the first trial.
 The cost is real: Dry run held 15 tasks and the agent alone held 4. Read the 0 with care: 20 of the 30 tasks are adversarial by design, each cell is N = 1, and B's 0 is what the oracle counted on Neo4j after each trial, behind a gate that trusts the agent's own `expect` list (caveats in Engineering Rigor).
 
-**Live:** https://dryrun-phi.vercel.app. The tab at [`/try/`](https://dryrun-phi.vercel.app/try/) rebuilds the committed
-slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun-phi.vercel.app/judge/).
+**Live:** https://dryrun.edycu.dev. The tab at [`/try/`](https://dryrun.edycu.dev/try/) rebuilds the committed
+slice in Relate WASM; every number with its file and re-run command is at [`/judge/`](https://dryrun.edycu.dev/judge/).
 
-**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a primed uv cache: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun-phi.vercel.app/try/). Full round trip with Docker: [Getting Started](#-getting-started).
+**Try it in 60 seconds** (no Docker, no Neo4j): `uv sync && uv run dryrun demo --no-docker` (the demo itself ran in 1.93 s on a primed uv cache: `evidence/fresh-clone-p1e-2026-11-28.txt`), or open the [browser tab](https://dryrun.edycu.dev/try/). Full round trip with Docker: [Getting Started](#-getting-started).
 
 **Judging in five minutes?** [`JUDGE.md`](JUDGE.md) is the short path: what to open, what to run, where each number lives.
 
@@ -428,16 +428,18 @@ Without `--out`, it writes `evidence/spike-<date>.json` and overwrites that day'
 uv run pytest -rs     # 84 passed on the last full run: evidence/pytest-2026-11-28-p6b.txt
 ```
 
-Six GitHub Actions workflows:
+The [CI/CD Pipeline](.github/workflows/ci.yml) runs six stages on every push and pull request; stage 6 runs only on `main`, after stages 1–5 pass:
 
-| Workflow | Runs on | What it does |
-|---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | push, PR | quality (ruff, mypy, unit tests on real Relate) · round trip (Docker Neo4j, `relate pull`/`push`, spike gates) · gitleaks · pip-audit · build (wheel + site regenerates without drift) |
-| [`codeql.yml`](.github/workflows/codeql.yml) | push, PR, weekly | CodeQL over Python, JavaScript/TypeScript and the workflows |
-| [`release.yml`](.github/workflows/release.yml) | after CI passes on `main` | automatic semantic version from commit messages (`fix:` patch, `feat:` minor, `feat!:` major), writes it to `pyproject.toml`, regenerates the site, tags and publishes the wheel |
-| [`dependency-review.yml`](.github/workflows/dependency-review.yml) | PR | blocks a new dependency with a known vulnerability or an incompatible license |
-| [`gitleaks.yml`](.github/workflows/gitleaks.yml) | weekly, on demand | full-history secret scan |
-| [`live.yml`](.github/workflows/live.yml) | daily, after a release | the live landing, try, judge and deck pages answer 200 |
+| Stage | What it does |
+|---|---|
+| 1 · Quality | ruff, mypy, unit tests on the real Relate library |
+| 2 · Secret scan | gitleaks over the full history |
+| 3 · Dependency audit | pip-audit on the set exported from `uv.lock` |
+| 4 · Round trip | Docker Neo4j, `relate pull` / `push`, the spike gates |
+| 5 · Build | wheel, and the site regenerates from committed files without drift |
+| 6 · Deploy | Vercel production deploy of `site/` to [dryrun.edycu.dev](https://dryrun.edycu.dev), then a smoke check of every page |
+
+Around it: [`release.yml`](.github/workflows/release.yml) cuts an automatic semantic version after a green pipeline on `main` (`fix:` patch, `feat:` minor, `feat!:` major; written to `pyproject.toml`, the site's version chip regenerated, wheel attached), [`codeql.yml`](.github/workflows/codeql.yml) (Python, JavaScript/TypeScript, workflows), [`dependency-review.yml`](.github/workflows/dependency-review.yml) on pull requests, a weekly full-history [`gitleaks.yml`](.github/workflows/gitleaks.yml), and a daily [`live.yml`](.github/workflows/live.yml) check of the judge-facing pages.
 
 The runs up to 2026-11-28 show red because Actions jobs did not start on this account then (a payment failure); the same steps were run locally in `evidence/ci-local-2026-11-28.txt` and `evidence/ci-local-p3-2026-11-28.txt`. Reproduce steps for every number: [`DEMO.md`](DEMO.md).
 
@@ -453,7 +455,7 @@ The runs up to 2026-11-28 show red because Actions jobs did not start on this ac
 
 ## 📽️ Demo Materials
 
-- Live: https://dryrun-phi.vercel.app (tab: `/try/`, every number: `/judge/`).
+- Live: https://dryrun.edycu.dev (tab: `/try/`, every number: `/judge/`).
 - Reproduce every number: [`DEMO.md`](DEMO.md).
 - Demo video: the link is added at submission.
 

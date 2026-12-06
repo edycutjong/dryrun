@@ -1,12 +1,15 @@
 # Adapted from edycutjong/witness@8ad2141:.github/workflows/ci.yml (Apache-2.0, same author)
-name: CI
+name: CI/CD Pipeline
+
+# Six stages: 1 quality · 2 secret scan · 3 dependency audit · 4 Neo4j round trip · 5 build · 6 deploy.
+# Stage 6 runs only on main (push or dispatch) after stages 1-5 pass: Vercel production deploy of site/, then a smoke check.
 
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
-  workflow_call:   # the release workflow runs this whole suite (with Neo4j and Relate) before it publishes
+  workflow_dispatch:   # release.yml dispatches it after its version commit, so the new version chip deploys
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -20,7 +23,7 @@ env:
 
 jobs:
   quality:
-    name: "Quality · ruff, mypy, unit tests (real Relate)"
+    name: "1 · Quality · ruff, mypy, unit tests (real Relate)"
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -37,7 +40,7 @@ jobs:
         run: uv run pytest -rs
 
   roundtrip:
-    name: "Round trip · Docker Neo4j, relate pull/push, spike gates"
+    name: "4 · Round trip · Docker Neo4j, relate pull/push, spike gates"
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -64,7 +67,7 @@ jobs:
         run: uv run python bench/spike.py --trials 300 --out /tmp/spike-ci --skip-reset
 
   secret-scan:
-    name: "Secret scan · gitleaks (full history)"
+    name: "2 · Secret scan · gitleaks (full history)"
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -78,7 +81,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   dependency-audit:
-    name: "Dependency audit · pip-audit on the locked set"
+    name: "3 · Dependency audit · pip-audit on the locked set"
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -91,7 +94,7 @@ jobs:
           uvx pip-audit --requirement /tmp/requirements.txt --disable-pip --no-deps
 
   build:
-    name: "Build · package + static site regenerates without drift"
+    name: "5 · Build · package + static site regenerates without drift"
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -107,3 +110,39 @@ jobs:
           uv run python scripts/build_site.py
           git status --porcelain -- site   # every regenerated file under site/, untracked ones included
           test -z "$(git status --porcelain -- site)"
+
+  deploy:
+    name: "6 · Deploy · Vercel production + smoke check"
+    needs: [quality, secret-scan, dependency-audit, roundtrip, build]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://dryrun.edycu.dev
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Require the Vercel secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            test -n "${!v}" || { echo "::error::$v secret is not set"; exit 1; }
+          done
+      - name: Deploy site/ to production
+        working-directory: site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@53.2.0 deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Smoke-check the live pages
+        run: |
+          set -euo pipefail
+          for p in / /try/ /judge/ /deck/ /og-image.png; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 6 --retry-all-errors "https://dryrun.edycu.dev$p")
+            echo "$p -> $code"; test "$code" = 200
+          done

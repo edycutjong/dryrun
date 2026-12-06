@@ -1,14 +1,14 @@
 # Follows edycutjong/witness@188a234:.github/workflows/release.yml (Apache-2.0, same author); see docs/DISCLOSURE.md
 name: Release
 
-# Automatic semantic versioning. Runs only after CI (Neo4j and Relate included) succeeded on a push to main, so a red
+# Automatic semantic versioning. Runs only after the CI/CD Pipeline (Neo4j and Relate included) succeeded on a push to main, so a red
 # commit is never tagged. The bump comes from Angular commit messages since the last tag:
 #   fix:/perf: -> patch · feat: -> minor · feat!:/BREAKING CHANGE: -> major · docs/chore/ci/test/refactor -> no release.
 # The new version is written into pyproject.toml, src/dryrun/__init__.py and uv.lock, the site is regenerated (its
 # release chip reads pyproject.toml), and that commit is tagged. Notes are generated from the history; nothing is typed.
 on:
   workflow_run:
-    workflows: ["CI"]
+    workflows: ["CI/CD Pipeline"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -19,7 +19,7 @@ concurrency:
 
 permissions:
   contents: write   # push the version commit + tag and create the Release
-  actions: read     # a manual dispatch checks that CI passed on the commit first
+  actions: write    # read: a manual dispatch checks CI passed first; write: dispatch the pipeline after the version commit
 
 env:
   DO_NOT_TRACK: '1'
@@ -122,3 +122,5 @@ jobs:
           git tag -a "$TAG" -m "$TAG"
           git push origin HEAD:main "$TAG"
           gh release create "$TAG" dist/* --generate-notes --title "$TAG" --verify-tag
+          # a push made with GITHUB_TOKEN starts no workflow, so dispatch the pipeline: it tests and deploys the version commit
+          gh workflow run ci.yml --ref main
