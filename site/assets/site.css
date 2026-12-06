@@ -33,7 +33,10 @@ a:active { color: #fff; }
 code, pre, .data { font-family: var(--font-data); font-size: .88em; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.top { display: flex; align-items: center; gap: 24px; padding: 14px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+:root {  /* one content edge for every page: the landing's column (1320px, side gap clamp(16px, 4vw, 56px)) */
+  --pad: clamp(16px, 4vw, 56px); --w: 1320px; --edge: max(var(--pad), calc((100% - var(--w)) / 2));
+}
+.top { display: flex; align-items: center; gap: 24px; padding: 14px var(--edge); border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 22px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
 .brand .lamp { width: 12px; height: 12px; border-radius: 50%; background: var(--before); box-shadow: 0 0 10px rgba(242, 179, 61, .55); transition: transform var(--t) var(--ease); }
 .brand:hover .lamp { transform: scale(1.25); }
@@ -52,8 +55,8 @@ code, pre, .data { font-family: var(--font-data); font-size: .88em; }
 .btn.primary:hover { background: #ffc85c; color: #1F2620; }
 .btn:disabled { opacity: .5; cursor: progress; }
 
-.foot { border-top: 1px solid var(--rule); padding: 18px clamp(16px, 4vw, 40px) 28px; color: var(--muted); font-size: 14px; }
-.foot p { margin: 4px 0; max-width: 1000px; }
+.foot { border-top: 1px solid var(--rule); padding: 18px var(--edge) 28px; color: var(--muted); font-size: 14px; }
+.foot p { margin: 4px 0; max-width: var(--w); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 

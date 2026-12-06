@@ -1,4 +1,4 @@
-main { padding: 0 clamp(16px, 4vw, 40px) 32px; max-width: 1440px; margin: 0 auto; }
+main { padding: 0 var(--edge) 32px; }  /* same content edge as the landing, header and footer (site.css) */
 .band { margin: 22px 0 14px; font: 400 clamp(20px, 2.4vw, 28px)/1.2 var(--font-display); letter-spacing: .04em; }
 .h { font: 700 18px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; margin: 22px 0 10px; }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
