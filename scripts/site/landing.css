@@ -365,3 +365,21 @@ body.landing .nav a[aria-current="page"]:hover { border-color: var(--muted); bac
   .levers, .replay, .tab-foot .btn, .copy, .skip { display: none; }
   details > p { display: block; }
 }
+
+/* ------------------------------------------------------------------ one column edge
+   The header, the receipts band and the footer share the sections' content edge, so their left and right lines meet the
+   same column as the copy at every width (bands keep their full-width background and rules). */
+body.landing .top, body.landing .foot, .receipts {
+  padding-left: max(var(--pad), calc((100% - var(--w)) / 2)) !important;
+  padding-right: max(var(--pad), calc((100% - var(--w)) / 2)) !important;
+}
+body.landing .foot p { max-width: var(--w); }
+.receipts > .rc-cell:first-child { padding-left: 0; }
+.receipts > .rc-cell:last-child { padding-right: 0; }
+@media (max-width: 1100px) {
+  .receipts > .rc-cell:nth-child(odd) { padding-left: 0; }
+  .receipts > .rc-cell:nth-child(even) { padding-right: 0; }
+}
+@media (max-width: 640px) {
+  .receipts > .rc-cell { padding-left: 0; padding-right: 0; }
+}
