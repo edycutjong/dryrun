@@ -562,8 +562,8 @@ def build(F: dict[str, Any], social: str, chip: str) -> str:
 <link rel="preload" href="assets/fonts/commit-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><style>{css}</style></head><body class="landing">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="./"><span class="lamp" aria-hidden="true"></span>Dry run</a>
-<nav class="nav" aria-label="Site"><a href="./" aria-current="page">Home</a><a href="try/">Try it</a><a href="judge/">Evidence</a><a href="deck/">Deck</a></nav></header>
+<header class="top"><a class="brand" href="./" aria-current="page" aria-label="Dry run, home"><span class="lamp" aria-hidden="true"></span>Dry run</a>
+<nav class="nav" aria-label="Site"><a href="try/">Try it</a><a href="judge/">Evidence</a><a href="deck/">Deck</a></nav></header>
 <main id="main">
 {hero(F)}
 {receipts(F)}

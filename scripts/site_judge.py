@@ -1004,8 +1004,8 @@ def build(F: dict[str, Any], G: dict[str, Any], social: str, chip: str, meta_lin
 <link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="judge.css">
 <script>document.documentElement.classList.add("js")</script><script src="judge.js" defer></script></head><body class="judge">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="../"><span class="lamp" aria-hidden="true"></span>Dry run</a>
-<nav class="nav" aria-label="Site"><a href="../">Home</a><a href="../try/">Try it</a><a href="./" aria-current="page">Evidence</a><a href="../deck/">Deck</a></nav></header>
+<header class="top"><a class="brand" href="../" aria-label="Dry run, home"><span class="lamp" aria-hidden="true"></span>Dry run</a>
+<nav class="nav" aria-label="Site"><a href="../try/">Try it</a><a href="./" aria-current="page">Evidence</a><a href="../deck/">Deck</a></nav></header>
 <main id="main">
 {hero(F, G, meta_line)}
 {scorecard(F, G)}
