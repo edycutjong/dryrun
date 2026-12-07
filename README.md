@@ -208,6 +208,12 @@ write and carries it back to Neo4j with `relate push`. Neighbours and the bounda
 - Pins are plain `.cypher` files; the nine in `pinned/` were written by the author for the docs graph.
 - 1-minimal is not smallest: removing any one change un-flips the answer, but a smaller set may exist.
 
+## 🙋 Tried it?
+
+Tell us what happened, good or bad, in a two-minute
+[field report](https://github.com/edycutjong/dryrun/issues/new?template=field-report.yml). A verdict that was wrong is
+the most useful report there is.
+
 ## 🧪 Testing & CI
 
 `uv run pytest -rs`: 84 passed on the last full run (`evidence/pytest-2026-11-28-p7.txt`). The

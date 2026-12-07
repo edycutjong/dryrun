@@ -1,0 +1,62 @@
+name: "I tried Dry run"
+description: Tell us what happened when you ran it, good or bad. Two minutes; every answer helps.
+title: "Field report: "
+labels: ["field-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Dry run. What you saw is the most useful thing we can get, including "it didn't work" or "the verdict was wrong".
+        Please don't paste passwords, keys or private data.
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you run it?
+      options:
+        - "No Docker: uv sync && uv run dryrun demo --no-docker"
+        - "The browser tab: dryrun.edycu.dev/try/"
+        - "Full round trip with Docker and Neo4j"
+        - "On my own graph or my own write"
+    validations:
+      required: true
+  - type: textarea
+    id: write
+    attributes:
+      label: Which write did you rehearse?
+      description: A preset, an edited write, or your own Cypher (paste it if you can share it).
+    validations:
+      required: false
+  - type: textarea
+    id: saw
+    attributes:
+      label: What did Dry run say?
+      description: The verdict line (PASS / HOLD / INCOMPLETE / REFUSED / UNCHECKED) and anything else it printed that mattered.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: right
+    attributes:
+      label: Was the verdict right?
+      options:
+        - "Yes"
+        - "No, it held a write that was fine (false alarm)"
+        - "No, it let through a write that changed something it shouldn't"
+        - "Not sure"
+        - "It didn't run"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: What was confusing, what you'd want it to check, where it broke. How long did it take you?
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Quoting
+      options:
+        - label: The author may quote this report (with a link to it) in the README.
+          required: false
